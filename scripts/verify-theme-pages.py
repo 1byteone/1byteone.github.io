@@ -6,6 +6,9 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 ROOT = Path("public")
 ORIGIN = "https://1byteone.github.io"
+HOME_ANCHORS = {"hero", "projects", "skills", "experience", "blog", "contact"}
+# These previews share the root catalog rather than building their own in Hugo.
+SHARED_CATALOG = {"ai-lab", "termfolio", "matthewtrent"}
 errors = []
 
 
@@ -27,6 +30,9 @@ class Page(HTMLParser):
         self.options = {}
         self.visits = set()
         self.covers = set()
+        self.current = set()
+        self.ids = set()
+        self.links = set()
         file = require(path, path)
         if file.exists():
             self.feed(file.read_text(encoding="utf-8"))
@@ -35,6 +41,12 @@ class Page(HTMLParser):
         attrs = dict(attributes)
         if tag == "base" and attrs.get("href"):
             self.base = urljoin(self.base, attrs["href"])
+        if "data-theme-current" in attrs:
+            self.current.add(attrs["data-theme-current"])
+        if "id" in attrs:
+            self.ids.add(attrs["id"])
+        if tag == "a" and attrs.get("href"):
+            self.links.add(urljoin(self.base, attrs["href"]))
         if "data-theme-option" in attrs:
             self.options[attrs["data-theme-id"]] = attrs["data-theme-path"]
         if "data-theme-visit" in attrs:
@@ -54,22 +66,40 @@ class Page(HTMLParser):
 
 for language in ("", "en/"):
     home = Page("/" + language)
+    if home.current != {"lzw-archive"}:
+        errors.append(f"{home.path}: expected lzw-archive, got {home.current}")
+    missing = HOME_ANCHORS - home.ids
+    if missing:
+        errors.append(f"{home.path}: missing home anchors {sorted(missing)}")
     if len(home.options) < 18:
         errors.append(f"{home.path}: only {len(home.options)} themes")
+    if home.options.get("lzw-archive") != "/themes/lzw-archive/" + language:
+        errors.append(f"{home.path}: incorrect personal archive route")
     if home.options.get("ai-lab") != "/" + language + "ai-lab/":
         errors.append(f"{home.path}: incorrect lab route")
-    for route in home.options.values():
-        Page(route)
     centers = ["/" + language + "theme-center/"]
-    for folder in ROOT.glob("themes/**/theme-center/index.html"):
-        if folder.parent.parent.name == "en":
+    # Derive expected catalogs from registered routes. A directory scan alone
+    # would silently skip a preview if its entire catalog failed to build.
+    for theme, route in home.options.items():
+        preview = Page(route)
+        if theme == "ai-lab" and preview.current != {theme}:
+            errors.append(f"{route}: wrong theme for saved preferences")
+        if theme in SHARED_CATALOG:
             continue
-        prefix = "/" + folder.parent.parent.relative_to(ROOT).as_posix() + "/" + language
-        centers.append(prefix + "theme-center/")
-        Page(prefix + "blog/")
+        centers.append(route + "theme-center/")
+        blog = Page(route + "blog/")
+        if ORIGIN + route not in blog.links:
+            errors.append(f"{blog.path}: missing return link to {route}")
+    shared_covers = None
     for path in centers:
         catalog = Page(path)
-        if catalog.visits != set(home.options.values()) or len(catalog.covers) != len(home.options):
+        if shared_covers is None:
+            shared_covers = catalog.covers
+        if (
+            catalog.visits != set(home.options.values())
+            or len(catalog.covers) != len(home.options)
+            or catalog.covers != shared_covers
+        ):
             errors.append(f"{path}: mismatched catalog routes or covers")
     print(f"{home.path}: checked {len(home.options)} previews and {len(centers)} catalogs")
 

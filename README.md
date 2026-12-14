@@ -42,13 +42,13 @@ npm ci
 hugo server --disableFastRender
 ```
 
-构建生产文件：
+本地构建 Hugo 主站
 
 ```powershell
 hugo --gc --minify
 ```
 
-根路径默认使用「杨劲松个人档案」(`lzw-archive`)，中文版位于 `/`，英文版位于 `/en/`。已设置浏览器默认主题的访客会保留自己的选择。`config/_default/params.yaml` 中的 `site_theme` 控制默认主题，Minimal 的 `minimal_variant` 仅在 Minimal 主题下生效。`dev_theme_min` 的根路径默认是 Minimal，五个子主题预览位于：
+根路径默认使用「杨劲松个人档案」(`lzw-archive`)，中文版位于 `/`，英文版位于 `/en/`。已设置浏览器默认主题的访客会保留自己的选择。`config/_default/params.yaml` 中的 `site_theme` 控制默认主题，Minimal 的 `minimal_variant` 仅在 Minimal 主题下生效。Minimal 家族包含以下五个子主题预览。
 
 - `/themes/minimal/astro-blog/`
 - `/themes/minimal/astropaper/`
@@ -56,9 +56,7 @@ hugo --gc --minify
 - `/themes/minimal/pudding/`
 - `/themes/minimal/miniblog/`
 
-每个预览使用同一套文章、项目和联系方式数据，只替换首页信息架构与视觉令牌。
-
-`dev_theme_minimal-tech` 将 `minimal_variant` 设为 `astropaper`，根路径提供 YOYO Engineering Notes 首页、`/blog` 文章搜索与分页、`/projects` 项目案例、`/about` 关于页面，以及带目录、阅读进度和代码复制的文章详情页。
+Minimal 子主题共享文章、项目和联系方式。注册表中的「极简技术博客」仍在规划中。旧分支和归档标签的对应关系见[主题分支归档记录](docs/audit/theme-branches-20261214.md)。
 
 `ai-engineering` 是六种 AI 工程视觉方向共用的父级底座，统一内容模型与能力证据链，不依赖 Minimal 主题。个人档案首页链接到人物志 `/about.html` 与简历 `/resume.html`。文章、项目和 404 页面沿用 Engineer Terminal 模板。主题中心 `/theme-center/` 汇总注册主题，支持按场景和状态筛选、双语名称搜索、收藏、预览及设置浏览器默认主题；主题默认值保存在当前浏览器中。`Astro TUI 终端作品集`、`Termfolio` 与 `Emil 像素终端` 已作为终端家族的可预览子主题集中接入 `/themes/engineer-terminal/` 下，复用同一套文章、项目和双语内容源。
 
@@ -76,7 +74,11 @@ hugo --gc --minify
 
 ## 部署
 
-`.github/workflows/deploy.yml` 会在现有主题开发分支上执行 GitHub Pages 发布。各主题分支共享同一个 Pages 站点，最近一次成功发布的分支内容会显示在根路径；主题中心位于 `/theme-center/`，Minimal 家族预览位于 `/themes/minimal/<variant>/`，Engineer Terminal 预览位于 `/themes/engineer-terminal/`，Astro TUI、Termfolio 与 Emil Pixel 终端预览都位于 `/themes/engineer-terminal/<theme-id>/`。Agnes 等服务端 API 仍需使用 Next.js 服务部署。
+推送到 `main` 会触发 [GitHub Pages 工作流](.github/workflows/deploy.yml)。手动运行时也只有 `main` 可以上传发布包并部署。开发分支的推送不会改变线上首页。
+
+主站提供[主题中心](https://1byteone.github.io/theme-center/)和 AI 实验室。工作流还构建 15 个 Hugo 预览、Matthew Trent 镜像和 Termfolio 静态站点。Termfolio 的 Agnes 等服务端 API 仍需 Next.js 服务支持。
+
+完整发布包生成后，运行 `python scripts/verify-theme-pages.py` 可检查双语默认首页、六个历史锚点、主题入口、封面、博客返回链接和镜像资源。仅构建 Hugo 主站时缺少独立预览，无法执行完整验收。
 
 Minimal 五个子主题的实现方案与验收矩阵见 [`docs/design/MINIMAL_FAMILY_PLAN.md`](docs/design/MINIMAL_FAMILY_PLAN.md)。
 
