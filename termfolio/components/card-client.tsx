@@ -5,6 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { ArrowLeft, ArrowUpRight } from "lucide-react"
 import { QRCodeSVG } from "qrcode.react"
+import { generateVCard } from "@/lib/vcard"
 import type { DigitalCard } from "@/lib/card"
 import MinimalNav from "@/components/minimal-nav"
 import TerminalFooter from "@/components/terminal-footer"
@@ -226,7 +227,8 @@ export default function CardClient({ card, siteUrl, locale = "en" }: CardClientP
             {/* Actions */}
             <div className="border-t border-term-line px-5 py-5 space-y-3">
               <a
-                href="/api/card/vcard"
+                download="jinsong-yang.vcf"
+                href={`data:text/vcard;charset=utf-8,${encodeURIComponent(generateVCard(card))}`}
                 className="flex items-center justify-center gap-2 w-full border border-term-white bg-term-white px-4 py-3 text-sm text-term-black font-semibold transition-colors hover:bg-term-cyan hover:border-term-cyan"
               >
                 {labels.save}

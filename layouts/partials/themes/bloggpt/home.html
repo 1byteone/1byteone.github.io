@@ -42,7 +42,7 @@
             {{ $cover := .Resources.GetMatch "featured.*" }}
             <article class="bloggpt-post-row" data-search-item data-search-text="{{ .Title }} {{ .Summary | plainify }} {{ delimit (default (slice) .Params.tags) " " }}">
               <div class="bloggpt-post-copy"><div class="bloggpt-post-meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><span>·</span><span>{{ .ReadingTime }} {{ if $zh }}分钟{{ else }}min{{ end }}</span>{{ if .Params.featured }}<span class="bloggpt-featured">{{ if $zh }}精选{{ else }}FEATURED{{ end }}</span>{{ end }}</div><a class="bloggpt-post-title" href="{{ .RelPermalink }}">{{ .Title }} <span>↗</span></a><p>{{ with .Params.summary }}{{ . }}{{ else }}{{ .Summary | plainify | truncate 150 }}{{ end }}</p><div class="bloggpt-tag-row">{{ with .Params.tags }}{{ range first 3 . }}<span>{{ . }}</span>{{ end }}{{ end }}</div></div>
-              {{ with $cover }}<a class="bloggpt-post-cover" href="{{ $post.RelPermalink }}"><img src="{{ .RelPermalink }}" alt="" loading="lazy"></a>{{ end }}
+              {{ with $cover }}<a class="bloggpt-post-cover" aria-label="{{ $post.Title }}" href="{{ $post.RelPermalink }}"><img src="{{ .RelPermalink }}" alt="" loading="lazy"></a>{{ end }}
             </article>
           {{ end }}
           <p class="bloggpt-empty" data-search-empty hidden>{{ if $zh }}没有匹配的文章。{{ else }}No matching notes found.{{ end }}</p>

@@ -1,0 +1,82 @@
+categories:
+  - id: experiments
+    number: "01"
+    label: Experiments
+    label_zh: 实验记录
+    description: Reproducible model, prompt, and retrieval experiments.
+    description_zh: 可复现的模型、提示词与检索实验记录。
+  - id: research
+    number: "02"
+    label: Research
+    label_zh: 研究与原理
+    description: Technical reading notes, source analysis, and system models.
+    description_zh: 技术原理、源码分析与系统模型。
+  - id: engineering
+    number: "03"
+    label: Engineering
+    label_zh: 工程实践
+    description: Systems built with explicit boundaries and operational paths.
+    description_zh: 具有清晰边界、失败路径与运行机制的工程实践。
+  - id: benchmarks
+    number: "04"
+    label: Benchmarks
+    label_zh: 性能评测
+    description: Measurement protocols and verified comparisons.
+    description_zh: 可复核的评测方法与性能对比。
+  - id: playground
+    number: "05"
+    label: Playground
+    label_zh: 交互实验台
+    description: Small browser tools with clear demo and measurement limits.
+    description_zh: 明确标注能力边界的轻量浏览器工具。
+  - id: field-notes
+    number: "06"
+    label: Field Notes
+    label_zh: 工程手记
+    description: Failure analysis, debugging records, and implementation lessons.
+    description_zh: 故障分析、调试记录与实现复盘。
+home_cards:
+  - id: research
+    image: media/ai-lab/parallel-archives/patent-document-1f7e2ec567d9-ink-480.webp
+    label_en: Research / Principles
+    label_zh: 研究与原理
+    title_en: Models and foundations
+    title_zh: 模型与原理
+    alt_en: A patent document study rendered as a layered archival image.
+    alt_zh: 以档案层次呈现的专利文档研究图。
+    source_en: Parallel Archives reference · local learning asset
+    source_zh: Parallel Archives 参考 · 本地学习素材
+    source_url: https://archives.parallel.ai/
+  - id: experiments
+    image: media/ai-lab/parallel-archives/route-plan-1974-45d148f0f5c2-ink-480.webp
+    label_en: Experiments / Reproduction
+    label_zh: 实验与复现
+    title_en: Experiments in practice
+    title_zh: 实验与复现
+    alt_en: A route plan and field map arranged like a printed archive plate.
+    alt_zh: 如印刷档案图版般编排的路线规划与现场地图。
+    source_en: Parallel Archives reference · local learning asset
+    source_zh: Parallel Archives 参考 · 本地学习素材
+    source_url: https://archives.parallel.ai/
+  - id: engineering
+    image: media/ai-lab/parallel-archives/traffic-network-f0ca625fb325-ink-480.webp
+    label_en: Engineering / Systems
+    label_zh: 工程与系统
+    title_en: Systems from design to delivery
+    title_zh: 架构与落地
+    alt_en: A transit network study with layered routes and technical markings.
+    alt_zh: 带有分层路线与技术标记的交通网络研究图。
+    source_en: Parallel Archives reference · local learning asset
+    source_zh: Parallel Archives 参考 · 本地学习素材
+    source_url: https://archives.parallel.ai/
+  - id: benchmarks
+    image: media/ai-lab/parallel-archives/terrain-radar-5a2ba1cbe1cc-ink-480.webp
+    label_en: Evaluation / Evidence
+    label_zh: 评估与证据
+    title_en: Evaluation with evidence
+    title_zh: 评估与证据
+    alt_en: A terrain radar study combining contour lines and field measurements.
+    alt_zh: 结合等高线与现场测量信息的地形雷达研究图。
+    source_en: Parallel Archives reference · local learning asset
+    source_zh: Parallel Archives 参考 · 本地学习素材
+    source_url: https://archives.parallel.ai/

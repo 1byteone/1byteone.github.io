@@ -30,7 +30,7 @@
           <a class="wordmark" href="{{ .Site.Home.RelPermalink }}" aria-label="{{ if $zh }}{{ $site.identity.name }}首页{{ else }}{{ $site.identity.name_en }} home{{ end }}"><i></i>JINSO<span>NG</span></a>
         <div class="header-tools">
           <nav class="language-switch" aria-label="{{ if $zh }}语言{{ else }}Language{{ end }}">
-            {{ if $zh }}<a class="is-current" href="{{ "/" | relURL }}" lang="zh-Hans">中</a><a href="{{ "/en/" | relURL }}" lang="en">EN</a>{{ else }}<a href="{{ "/" | relURL }}" lang="zh-Hans">中</a><a class="is-current" href="{{ "/en/" | relURL }}" lang="en">EN</a>{{ end }}
+            {{ if $zh }}<a class="is-current" href="{{ "" | relURL }}" lang="zh-Hans">中</a><a href="{{ "en/" | relURL }}" lang="en">EN</a>{{ else }}<a href="{{ "" | relURL }}" lang="zh-Hans">中</a><a class="is-current" href="{{ "en/" | relURL }}" lang="en">EN</a>{{ end }}
           </nav>
           {{ partial "theme-switcher.html" . }}
           <a class="github-link" href="{{ $site.identity.github }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub {{ $site.identity.name_en }}">{{ $site.identity.github_label }} <span aria-hidden="true">↗</span></a>
@@ -40,7 +40,7 @@
       <main>
         <section class="hero" id="top" aria-labelledby="hero-title">
           <div class="hero-copy">
-            <h1 id="hero-title"><span class="lmask"><span>Yang<sup>®</sup></span></span><span class="lmask"><span>builds</span></span><span class="lmask"><span>things<i>.</i></span></span><span class="hero-illo" aria-hidden="true"><span class="hero-mascot-motion"><img class="hero-person" src="{{ "assets/hero/person.png" | relURL }}" alt="" fetchpriority="high"><span class="hero-dog-sequence"><span class="hero-dog-sprite"></span></span><span class="hero-eye eye-left"><i></i></span><span class="hero-eye eye-right"><i></i></span></span></span></h1>
+            <h1 id="hero-title"><span class="lmask"><span>Yang<sup>®</sup></span></span><span class="lmask"><span>builds</span></span><span class="lmask"><span>things<i>.</i></span></span><span class="hero-illo" aria-hidden="true"><span class="hero-mascot-motion"><img class="hero-person" src="/assets/hero/person.png" alt="" fetchpriority="high"><span class="hero-dog-sequence"><span class="hero-dog-sprite"></span></span><span class="hero-eye eye-left"><i></i></span><span class="hero-eye eye-right"><i></i></span></span></span></h1>
             <div class="hero-sub"><b>{{ if $zh }}{{ $site.identity.name }}{{ else }}{{ upper $site.identity.name_en }}{{ end }}</b><span>{{ $copy.role }}</span></div>
             <p class="hero-note">{{ $copy.hero_note }}</p>
           </div>
@@ -63,7 +63,7 @@
             <div class="project-list">
               <div class="card-hitbox reveal"><article class="project-card">
                 <a class="project-visual" href="{{ "projects/ecommerce-rag-search/" | relLangURL }}" aria-label="{{ if $zh }}分布式微云商城{{ else }}Micro Cloud Commerce Platform{{ end }}">
-                  {{ with $commercePage.Resources.GetMatch "featured.*" }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<img src="{{ "assets/products/logos/wolfcha.png" | relURL }}" alt="" loading="lazy">{{ end }}
+                  {{ with $commercePage.Resources.GetMatch "featured.*" }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<img src="/assets/products/logos/wolfcha.png" alt="" loading="lazy">{{ end }}
                   <span class="visual-number">01</span>
                   <span class="visual-arrow" aria-hidden="true">↗</span>
                 </a>
@@ -76,7 +76,7 @@
               </article></div>
               <div class="card-hitbox reveal"><article class="project-card">
                 <a class="project-visual" href="{{ "projects/agricultural-qa-agent/" | relLangURL }}" aria-label="{{ if $zh }}农业知识问答系统{{ else }}Agricultural Knowledge Agent{{ end }}">
-                  {{ with $agriPage.Resources.GetMatch "featured.*" }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<img src="{{ "assets/products/logos/vibe-hub.png" | relURL }}" alt="" loading="lazy">{{ end }}
+                  {{ with $agriPage.Resources.GetMatch "featured.*" }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<img src="/assets/products/logos/vibe-hub.png" alt="" loading="lazy">{{ end }}
                   <span class="visual-number">02</span>
                   <span class="visual-arrow" aria-hidden="true">↗</span>
                 </a>
@@ -89,28 +89,28 @@
               </article></div>
               <div class="card-hitbox reveal"><article class="project-card project-card-compact">
                 <a class="project-visual" href="{{ "blog/rag-basic-pipeline/" | relLangURL }}" aria-label="{{ if $zh }}RAG 工程实践笔记{{ else }}RAG Engineering Notes{{ end }}">
-                  {{ with $ragPage.Resources.GetMatch "featured.*" }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<img src="{{ "assets/articles/covers/five-ai-design-models.webp" | relURL }}" alt="" loading="lazy">{{ end }}
+                  {{ with $ragPage.Resources.GetMatch "featured.*" }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<img src="/assets/articles/covers/five-ai-design-models.webp" alt="" loading="lazy">{{ end }}
                   <span class="visual-number">03</span><span class="visual-arrow" aria-hidden="true">↗</span>
                 </a>
                 <div class="project-info"><span class="project-type">RAG / VECTOR SEARCH / EVIDENCE</span><h3><a href="{{ "blog/rag-basic-pipeline/" | relLangURL }}">{{ if $zh }}RAG 工程实践笔记{{ else }}RAG Engineering Notes{{ end }}</a></h3><p>{{ if $zh }}把文档切分、向量检索、重排与证据引用整理成可复用的工程方法。{{ else }}Reusable engineering notes for chunking, retrieval, reranking, and grounded answers.{{ end }}</p><div class="project-meta"><span>{{ if $zh }}持续记录{{ else }}Ongoing notes{{ end }}</span><a href="{{ "blog/rag-basic-pipeline/" | relLangURL }}">{{ if $zh }}阅读笔记{{ else }}Read notes{{ end }} <b aria-hidden="true">→</b></a></div></div>
               </article></div>
               <div class="card-hitbox reveal"><article class="project-card project-card-compact">
                 <a class="project-visual project-visual-logo" href="{{ "tech-stack/rag/" | relLangURL }}" aria-label="{{ if $zh }}AI 应用学习路线{{ else }}AI engineering roadmap{{ end }}">
-                  <img src="{{ "assets/products/logos/vibe-hub.png" | relURL }}" alt="" loading="lazy">
+                  <img src="/assets/products/logos/vibe-hub.png" alt="" loading="lazy">
                   <span class="visual-number">04</span><span class="visual-arrow" aria-hidden="true">↗</span>
                 </a>
                 <div class="project-info"><span class="project-type">AI ENGINEERING / LEARNING SYSTEM</span><h3><a href="{{ "tech-stack/rag/" | relLangURL }}">{{ if $zh }}AI 应用学习路线{{ else }}AI Engineering Roadmap{{ end }}</a></h3><p>{{ if $zh }}从 LangChain、FastAPI 到 RAG 生产架构，把学习内容组织成能解释、能实现、能测试的路线。{{ else }}A practical path from LangChain and FastAPI to production RAG architecture.{{ end }}</p><div class="project-meta"><span>{{ if $zh }}结构化学习{{ else }}Structured learning{{ end }}</span><a href="{{ "tech-stack/rag/" | relLangURL }}">{{ if $zh }}查看路线{{ else }}View roadmap{{ end }} <b aria-hidden="true">→</b></a></div></div>
               </article></div>
               <div class="card-hitbox reveal"><article class="project-card project-card-compact">
                 <a class="project-visual project-visual-logo" href="{{ "tech-stack/java/" | relLangURL }}" aria-label="{{ if $zh }}Java 后端稳定性路线{{ else }}Java backend reliability roadmap{{ end }}">
-                  <img src="{{ "assets/articles/covers/five-ai-design-models.webp" | relURL }}" alt="" loading="lazy">
+                  <img src="/assets/articles/covers/five-ai-design-models.webp" alt="" loading="lazy">
                   <span class="visual-number">05</span><span class="visual-arrow" aria-hidden="true">↗</span>
                 </a>
                 <div class="project-info"><span class="project-type">JAVA / JVM / RELIABILITY</span><h3><a href="{{ "tech-stack/java/" | relLangURL }}">{{ if $zh }}Java 后端稳定性路线{{ else }}Java Backend Reliability{{ end }}</a></h3><p>{{ if $zh }}从并发、JVM、数据库到可观测性，建立面向真实服务的后端基础。{{ else }}Backend foundations for real services: concurrency, JVM, databases, and observability.{{ end }}</p><div class="project-meta"><span>{{ if $zh }}工程基础{{ else }}Engineering foundations{{ end }}</span><a href="{{ "tech-stack/java/" | relLangURL }}">{{ if $zh }}开始学习{{ else }}Start learning{{ end }} <b aria-hidden="true">→</b></a></div></div>
               </article></div>
               <div class="card-hitbox reveal"><article class="project-card project-card-compact">
                 <a class="project-visual project-visual-logo" href="{{ "blog/" | relLangURL }}" aria-label="{{ if $zh }}工程写作与公开记录{{ else }}Engineering writing{{ end }}">
-                  <img src="{{ "assets/articles/covers/codex-sidebar-sections.webp" | relURL }}" alt="" loading="lazy">
+                  <img src="/assets/articles/covers/codex-sidebar-sections.webp" alt="" loading="lazy">
                   <span class="visual-number">06</span><span class="visual-arrow" aria-hidden="true">↗</span>
                 </a>
                 <div class="project-info"><span class="project-type">WRITING / OPEN SOURCE / SYSTEMS</span><h3><a href="{{ "blog/" | relLangURL }}">{{ if $zh }}工程写作与公开记录{{ else }}Engineering Writing{{ end }}</a></h3><p>{{ if $zh }}记录踩坑、设计取舍和可复现的工程结论，让每次实践都能被再次使用。{{ else }}A public record of tradeoffs, debugging, and reproducible engineering conclusions.{{ end }}</p><div class="project-meta"><span>{{ if $zh }}公开构建{{ else }}Build in public{{ end }}</span><a href="{{ "blog/" | relLangURL }}">{{ if $zh }}浏览文章{{ else }}Browse writing{{ end }} <b aria-hidden="true">→</b></a></div></div>
@@ -145,7 +145,7 @@
               {{ $notes := slice (dict "slug" "rag-basic-pipeline" "date" "2026-06-10" "title" "RAG 检索增强生成的工程化实践" "en" "Building a dependable RAG pipeline" "summary" "从文档切分、向量检索到答案生成，拆解一条可验证的 RAG 链路。") (dict "slug" "building-ai-agents" "date" "2026-05-22" "title" "AI Agent 的工具调用与状态管理" "en" "Tool calling and state in AI agents" "summary" "用清晰的状态和边界，让智能体从 Demo 走向稳定服务。") (dict "slug" "java-concurrency" "date" "2026-04-18" "title" "Java 并发基础与服务稳定性" "en" "Java concurrency for reliable services" "summary" "从线程模型、锁到可观测性，记录后端服务的并发思考。") }}
               {{ range $notes }}
               {{ $notePage := $.Site.GetPage (printf "blog/%s" .slug) }}
-              <article class="article-card reveal"><a class="article-cover" href="{{ printf "blog/%s/" .slug | relLangURL }}">{{ with $notePage.Resources.GetMatch "featured.*" }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<img src="{{ "assets/articles/covers/five-ai-design-models.webp" | relURL }}" alt="" loading="lazy">{{ end }}<span aria-hidden="true">↗</span></a><div class="article-info"><time datetime="{{ .date }}">{{ replace .date "-" "." }}</time><h3><a href="{{ printf "blog/%s/" .slug | relLangURL }}">{{ if $zh }}{{ .title }}{{ else }}{{ .en }}{{ end }}</a></h3><p>{{ .summary }}</p></div></article>
+              <article class="article-card reveal"><a class="article-cover" href="{{ printf "blog/%s/" .slug | relLangURL }}">{{ with $notePage.Resources.GetMatch "featured.*" }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<img src="/assets/articles/covers/five-ai-design-models.webp" alt="" loading="lazy">{{ end }}<span aria-hidden="true">↗</span></a><div class="article-info"><time datetime="{{ .date }}">{{ replace .date "-" "." }}</time><h3><a href="{{ printf "blog/%s/" .slug | relLangURL }}">{{ if $zh }}{{ .title }}{{ else }}{{ .en }}{{ end }}</a></h3><p>{{ .summary }}</p></div></article>
               {{ end }}
             </div>
             <a class="text-link panel-more" href="{{ if $zh }}{{ "blog/" | relURL }}{{ else }}{{ "en/blog/" | relURL }}{{ end }}">{{ if $zh }}所有文章{{ else }}All articles{{ end }} <span aria-hidden="true">↗</span></a>

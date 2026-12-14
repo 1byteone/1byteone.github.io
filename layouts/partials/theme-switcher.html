@@ -3,6 +3,7 @@
 {{- $catalog := where $themes "id" "ne" "ai-engineering" -}}
 {{- $activeTheme := lower (default "ai-terminal" (index .Site.Params "site_theme")) -}}
 {{- $activeVariant := lower (default "minimal" (index .Site.Params "minimal_variant")) -}}
+{{- if eq .Section "ai-lab" -}}{{- $activeTheme = "ai-lab" -}}{{- end -}}
 {{- $activeID := $activeTheme -}}
 {{- if and (eq $activeTheme "minimal") (ne $activeVariant "minimal") -}}{{- $activeID = printf "minimal-%s" $activeVariant -}}{{- end -}}
 {{- $activeLabel := $activeTheme -}}
@@ -13,12 +14,9 @@
   {{- if $matchesActive -}}
     {{- $activeLabel = .label -}}
     {{- if and $zh .label_zh -}}{{- $activeLabel = .label_zh -}}{{- end -}}
-    {{- $activePath = default "/" .preview_path -}}
+    {{- $activePath = partial "theme-path.html" (dict "theme" . "zh" $zh) -}}
   {{- end -}}
 {{- end -}}
-{{- $languageSuffix := "" -}}
-{{- if not $zh -}}{{- $languageSuffix = "en/" -}}{{- end -}}
-{{- $activePath = printf "%s%s" $activePath $languageSuffix -}}
 <link rel="stylesheet" href="{{ "css/theme-manager.css" | relURL }}">
 <details class="theme-manager" data-theme-manager data-theme-current="{{ $activeID }}" data-theme-fallback="{{ $activeID }}" data-theme-ui-lang="{{ if $zh }}zh{{ else }}en{{ end }}"{{ if and .IsHome (not .Site.Params.theme_preview) (not hugo.IsServer) }} data-theme-root-home data-theme-lang="{{ if $zh }}zh{{ else }}en{{ end }}"{{ end }}>
   <summary class="theme-manager-trigger" aria-label="{{ if $zh }}主题切换，当前为{{ $activeLabel }}{{ else }}Theme switcher, current theme: {{ $activeLabel }}{{ end }}">
@@ -51,10 +49,10 @@
           {{- $description := .description -}}
           {{- if and $zh .label_zh -}}{{- $label = .label_zh -}}{{- end -}}
           {{- if and $zh .description_zh -}}{{- $description = .description_zh -}}{{- end -}}
-          {{- $path := default "/" .preview_path -}}
+          {{- $path := partial "theme-path.html" (dict "theme" . "zh" $zh) -}}
           {{- $selectionID := .id -}}
           {{- if and (eq .id "minimal") (eq $activeVariant "minimal") -}}{{- $selectionID = "minimal" -}}{{- else if and (eq .family "minimal") (ne .id "minimal") -}}{{- $selectionID = printf "minimal-%s" .variant -}}{{- end -}}
-          <span data-theme-option data-theme-id="{{ $selectionID }}" data-theme-label="{{ $label }}" data-theme-description="{{ $description }}" data-theme-path="{{ printf "%s%s" $path $languageSuffix }}"></span>
+          <span data-theme-option data-theme-id="{{ $selectionID }}" data-theme-label="{{ $label }}" data-theme-description="{{ $description }}" data-theme-path="{{ $path }}"></span>
         {{- end -}}
       {{- end -}}
     </div>

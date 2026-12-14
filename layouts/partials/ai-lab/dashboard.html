@@ -1,0 +1,114 @@
+{{- $zh := hasPrefix .Lang "zh" -}}
+{{- $labPages := where (where site.RegularPages "Section" "ai-lab") "Lang" .Lang -}}
+{{- $categories := hugo.Data.ai_lab.categories -}}
+{{- $categoryIDs := slice -}}
+{{- range $categories -}}{{- $categoryIDs = $categoryIDs | append .id -}}{{- end -}}
+{{- $labPages = where $labPages "Params.lab_category" "in" $categoryIDs -}}
+{{- $latest := first 3 (sort $labPages "Date" "desc") -}}
+{{- $allRecords := sort $labPages "Date" "desc" -}}
+{{- $featured := sort (where $labPages "Params.featured" true) "Params.featured_order" "asc" -}}
+{{- $featured = first 5 $featured -}}
+{{- $homeCards := hugo.Data.ai_lab.home_cards -}}
+{{- $heroSprite := resources.Get "media/ai-lab/anthropic-home/hero-sprite.webp" -}}
+{{- $tileAtlas := resources.Get "media/ai-lab/anthropic-home/tiles.webp" -}}
+
+<main id="main-content" class="al-home-main">
+  <section class="al-home-intro al-home-shell" aria-labelledby="al-home-title">
+    <p class="al-home-intro-index">AI LAB <span aria-hidden="true">/</span> ENGINEERING JOURNAL <span aria-hidden="true">·</span> 01</p>
+    <h1 id="al-home-title"><strong>{{ if $zh }}让 AI 工程的每个判断，都回到证据。{{ else }}Build AI systems with evidence at every step.{{ end }}</strong><em>{{ if $zh }}从模型、数据到 Agent 工作流，用可复现的实验解释真实工程判断。{{ else }}Repeatable experiments behind real engineering decisions in models, data, and agent workflows.{{ end }}</em></h1>
+  </section>
+
+  {{ if and $heroSprite $tileAtlas $featured }}
+  {{- $heroCells := slice 4 7 2 8 3 -}}
+  <section class="al-home-sizzle-track" data-home-sizzle-track aria-label="{{ if $zh }}精选研究主视觉{{ else }}Featured research visual{{ end }}">
+    <div class="al-home-stage" data-home-sizzle data-art-src="{{ $heroSprite.RelPermalink }}" data-tiles-src="{{ $tileAtlas.RelPermalink }}" data-art-cells="{{ delimit $heroCells "," }}" data-art-loading="true" tabindex="0" role="group" aria-label="{{ if $zh }}可滚动的精选研究主视觉。向下滚动聚合图谱并展开研究记录，向上滚动反向播放。{{ else }}Scroll-driven featured research visual. Scroll down to assemble the atlas and reveal research records; scroll up to reverse it.{{ end }}">
+      <div class="al-home-featured-card">
+        {{ with resources.Get "media/ai-lab/anthropic-home/anthropic-institute.jpg" }}<img class="al-home-art-poster" data-home-art-poster src="{{ .RelPermalink }}" width="1712" height="2139" alt="" fetchpriority="high" decoding="async">{{ end }}
+        <canvas class="al-home-art-canvas" data-home-art aria-hidden="true"></canvas>
+        <div class="al-home-art-fallback" data-home-art-fallback aria-hidden="true">
+          <span>AI LAB <i aria-hidden="true">/</i> VISUAL INDEX</span>
+          <strong>{{ if $zh }}研究图谱正在显影{{ else }}Research atlas is resolving{{ end }}</strong>
+          <small>{{ if $zh }}本地素材载入中，主视觉即将呈现{{ else }}Loading local artwork for the research canvas{{ end }}</small>
+        </div>
+        <div class="al-home-stage-stories" data-home-story-layer>
+          {{- range $index, $record := $featured -}}
+          {{- $categoryMeta := index (where $categories "id" $record.Params.lab_category) 0 -}}
+          <article class="al-home-story{{ if eq $index 0 }} is-active{{ end }}" data-home-story data-story-index="{{ $index }}" data-active="{{ if eq $index 0 }}true{{ else }}false{{ end }}" aria-hidden="{{ if ne $index 0 }}true{{ else }}false{{ end }}">
+            <div class="al-home-story-index"><span>{{ printf "%02d" (add $index 1) }} <i aria-hidden="true">/</i> {{ printf "%02d" (len $featured) }}</span><span>FIELD NOTE</span></div>
+            <p class="al-home-kicker">{{ if $zh }}{{ $categoryMeta.label_zh }}{{ else }}{{ $categoryMeta.label }}{{ end }} <span aria-hidden="true">·</span> {{ if $zh }}精选研究{{ else }}FEATURED RESEARCH{{ end }}</p>
+            <h2><a href="{{ $record.RelPermalink }}">{{ $record.Title }}</a></h2>
+            <p class="al-home-story-summary">{{ $record.Params.summary | default $record.Description | plainify }}</p>
+            <a class="al-home-story-cta" href="{{ $record.RelPermalink }}">{{ if $zh }}阅读研究记录{{ else }}Read the research{{ end }} <span aria-hidden="true">↗</span></a>
+          </article>
+          {{- end -}}
+        </div>
+      </div>
+    </div>
+  </section>
+  {{ end }}
+
+  <section class="al-home-shell al-home-announcements" id="announcements" aria-labelledby="al-announcements-title">
+    <h2 id="al-announcements-title" class="al-sr-only">{{ if $zh }}近期研究记录{{ else }}Announcements{{ end }}</h2>
+    <div class="al-home-announcement-grid">
+      {{ range $latest }}
+        {{- $currentRecord := . -}}
+        {{- $relatedRecords := slice -}}
+        {{- range $allRecords -}}
+          {{- if and (ne .RelPermalink $currentRecord.RelPermalink) (eq .Params.lab_category $currentRecord.Params.lab_category) (lt (len $relatedRecords) 3) -}}
+            {{- $relatedRecords = $relatedRecords | append . -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if not $relatedRecords -}}
+          {{- range $allRecords -}}
+            {{- if and (ne .RelPermalink $currentRecord.RelPermalink) (lt (len $relatedRecords) 3) -}}
+              {{- $relatedRecords = $relatedRecords | append . -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+        {{- $categoryMeta := index (where $categories "id" .Params.lab_category) 0 -}}
+        <article class="al-home-announcement">
+          <header><details class="al-home-related" data-home-related><summary class="al-home-tag" aria-expanded="false" aria-label="{{ if $zh }}与{{ .Title }}相关的记录{{ else }}Related to {{ .Title }}{{ end }}" title="{{ if $zh }}查看相关记录{{ else }}Related records{{ end }}"><span aria-hidden="true">···</span></summary><div class="al-home-related-panel" role="group" aria-label="{{ if $zh }}相关研究记录{{ else }}Related research records{{ end }}"><div class="al-home-related-heading"><strong>{{ if $zh }}相关研究{{ else }}Related articles{{ end }}</strong><button type="button" data-close-home-related aria-label="{{ if $zh }}关闭{{ else }}Close{{ end }}">×</button></div><ul>{{ range $relatedRecords }}<li><a href="{{ .RelPermalink }}"><span>{{ .Title }}</span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time></a></li>{{ end }}</ul><a class="al-home-related-more" href="{{ "ai-lab/" | relLangURL }}#archive">{{ if $zh }}查看完整档案{{ else }}View more{{ end }} <span aria-hidden="true">→</span></a></div></details><span>{{ if $zh }}研究动态{{ else }}Announcements{{ end }}</span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time></header>
+          <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+          <p class="al-home-announcement-summary">{{ .Params.summary | default .Description | plainify }}</p>
+          <div class="al-home-announcement-links"><a href="{{ printf "ai-lab/%s/" .Params.lab_category | relLangURL }}"><span>{{ if $zh }}研究方向{{ else }}Research area{{ end }}</span><strong>{{ if $zh }}{{ $categoryMeta.label_zh }}{{ else }}{{ $categoryMeta.label }}{{ end }} <i aria-hidden="true">→</i></strong></a><a href="{{ .RelPermalink }}"><span>{{ if $zh }}阅读时间{{ else }}Reading time{{ end }}</span><strong>{{ .ReadingTime }} {{ if $zh }}分钟{{ else }}min{{ end }} <i aria-hidden="true">↓</i></strong></a></div>
+          <a class="al-home-announcement-cta" href="{{ .RelPermalink }}">{{ if $zh }}阅读完整记录{{ else }}Read the full record{{ end }} <span aria-hidden="true">→</span></a>
+        </article>
+      {{ end }}
+    </div>
+  </section>
+
+  <section class="al-home-shell al-home-learn-more" aria-labelledby="al-home-learn-title">
+    <div class="al-home-section-heading">
+      <h2 id="al-home-learn-title">{{ if $zh }}继续了解{{ else }}Learn more{{ end }}</h2>
+      <div class="al-home-learn-controls" data-learn-controls role="group" aria-label="{{ if $zh }}继续了解导航{{ else }}Learn more navigation{{ end }}">
+        <span data-learn-count aria-live="polite">01 / {{ printf "%02d" (len $homeCards) }}</span>
+        <button type="button" data-learn-prev aria-label="{{ if $zh }}上一张{{ else }}Previous slide{{ end }}" disabled>←</button>
+        <button type="button" data-learn-next aria-label="{{ if $zh }}下一张{{ else }}Next slide{{ end }}">→</button>
+      </div>
+    </div>
+    <div class="al-home-learn-grid" data-learn-carousel tabindex="0" aria-label="{{ if $zh }}AI Lab 栏目{{ else }}AI Lab topics{{ end }}">
+      {{ range $card := $homeCards }}
+        {{- $categoryMeta := index (where $categories "id" $card.id) 0 -}}
+        <a class="al-home-learn-card" data-learn-slide href="{{ printf "ai-lab/%s/" $card.id | relLangURL }}">
+          <div class="al-home-learn-meta"><span>{{ if $zh }}{{ $card.label_zh }}{{ else }}{{ $card.label_en }}{{ end }}</span></div>
+          <div class="al-home-learn-image" data-image-frame data-canvas-image data-canvas-effect="particle-reveal">
+            {{ with resources.Get $card.image }}{{- $image := .Fill "800x1000 webp q84" -}}<img src="{{ $image.RelPermalink }}" width="{{ $image.Width }}" height="{{ $image.Height }}" alt="{{ if $zh }}{{ $card.alt_zh }}{{ else }}{{ $card.alt_en }}{{ end }}" loading="eager" decoding="async"><canvas class="al-canvas-image-layer" data-canvas-image-layer aria-hidden="true"></canvas>{{ else }}<span class="al-image-fallback" role="img" aria-label="{{ if $zh }}{{ $card.title_zh }}{{ else }}{{ $card.title_en }}{{ end }}">{{ if $zh }}图像准备中{{ else }}Image preparing{{ end }}</span>{{ end }}
+          </div>
+          <h3>{{ if $zh }}{{ $card.title_zh }}{{ else }}{{ $card.title_en }}{{ end }}</h3>
+          <p>{{ if $zh }}{{ $categoryMeta.description_zh }}{{ else }}{{ $categoryMeta.description }}{{ end }}</p>
+        </a>
+      {{ end }}
+    </div>
+  </section>
+
+  <section class="al-home-shell al-home-archive" id="archive" aria-label="{{ if $zh }}完整研究档案{{ else }}Full research archive{{ end }}">
+    <details class="al-home-archive-details" data-lab-archive-disclosure>
+      <summary><span>{{ if $zh }}浏览完整研究档案{{ else }}Browse the complete research archive{{ end }}</span><small>{{ printf "%02d" (len $allRecords) }} {{ if $zh }}条记录{{ else }}RECORDS{{ end }}</small><i aria-hidden="true">+</i></summary>
+      <div class="al-home-archive-body">
+        {{ partial "ai-lab/record-controls.html" (dict "page" . "zh" $zh "categories" $categories) }}
+        {{ partial "ai-lab/record-grid.html" (dict "page" . "records" $allRecords "zh" $zh) }}
+        <div class="al-empty-state" data-lab-empty hidden><p>{{ if $zh }}没有符合条件的记录。{{ else }}No records match those filters.{{ end }}</p><button type="button" data-clear-filters>{{ if $zh }}清除筛选{{ else }}Clear filters{{ end }}</button></div>
+      </div>
+    </details>
+  </section>
+</main>

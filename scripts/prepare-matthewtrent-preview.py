@@ -25,13 +25,13 @@ TEXT_EXTENSIONS = {
     ".xml",
 }
 
-BLOG_ROUTES = {
-    "ai-engineering-blog-content-system",
-    "langchain-tool-calling-agent",
-    "mysql-high-concurrency-architecture",
-    "rag-basic-pipeline",
-    "rag-retriever-optimization",
-    "spring-boot-request-lifecycle",
+# Only publish the personalized landing page and its runtime. Article and
+# project links use the canonical Hugo pages, including in the English entry.
+RUNTIME_DIRS = {"_app", "api", "media", "sfx", "songs", "fonts", "images", "cdn-cgi"}
+ENTRY_FILES = {
+    "index.html", "resume-yang-jinsong.html", "apple-touch-icon.png",
+    "favicon.ico", "site.webmanifest", "evolution.js", "mirror-polish.js",
+    "mirror-home-content.js", "mirror-radio.js", "mirror-radio.css", "mirror-language-fix.js",
 }
 
 
@@ -41,7 +41,7 @@ def _path_pattern(prefix: str) -> re.Pattern[str]:
     # after the first segment avoids mistaking a regex closing slash such as
     # ``/g`` for a root URL.
     return re.compile(
-        rf"(?<![A-Za-z0-9+_.-])/(?![/>])(?!{escaped_prefix})"
+        rf"(?<![A-Za-z0-9+_./:-])/(?![/>])(?!{escaped_prefix})"
         rf"(?=[A-Za-z0-9_.~:-]+(?:/|[.?#]|$))"
     )
 
@@ -258,18 +258,7 @@ def copy_preview(source: Path, destination: Path, prefix: str) -> int:
         relative = item.relative_to(source)
         target = destination / relative
 
-        # The public preview is the adapted landing page plus the article and
-        # project entries linked from it. The capture still remains complete in
-        # clones/matthewtrent.me; this smaller deployment set keeps Pages below
-        # its artifact limit without turning links from the visible page into
-        # unrelated content.
-        if relative.parts and relative.parts[0] in {"en", "zh", "tags"}:
-            continue
-        if relative.parts and relative.parts[0] == "blog" and len(relative.parts) > 1 and relative.parts[1] not in {"index.html", "index.xml"} and relative.parts[1] not in BLOG_ROUTES:
-            continue
-        if relative.parts and relative.parts[0] == "projects" and len(relative.parts) > 1 and relative.parts[1] not in {"index.html", "index.xml", "agricultural-qa-agent", "ecommerce-rag-search"}:
-            continue
-        if relative.parts[:2] == ("media", "gallery-thumb"):
+        if relative.parts[0] not in RUNTIME_DIRS and relative.as_posix() not in ENTRY_FILES:
             continue
         if relative.parts[:3] == ("media", "external", "raw.githubusercontent.com"):
             continue
@@ -281,7 +270,24 @@ def copy_preview(source: Path, destination: Path, prefix: str) -> int:
         target.parent.mkdir(parents=True, exist_ok=True)
         if item.suffix.lower() in TEXT_EXTENSIONS:
             text = item.read_text(encoding="utf-8", errors="surrogateescape")
-            target.write_text(rewrite_root_urls(text, prefix, item.suffix.lower()), encoding="utf-8")
+            text = rewrite_root_urls(text, prefix, item.suffix.lower())
+            if relative.as_posix() in ENTRY_FILES:
+                text = text.replace('href="#about"', 'href="#main-content"').replace('href="#writing"', 'href="#blog"')
+                text = text.replace(prefix + "blog/", "/blog/").replace(prefix + "projects/", "/projects/")
+                text = text.replace(prefix + "rss.xml", "/index.xml")
+            if relative.name == "index.html":
+                text = text.replace("<head>", "<head><style>html,body{overflow-x:clip}</style>", 1)
+            if item.suffix == ".js":
+                text = text.replace("Matthew Trent | Software Engineer | Portfolio & Blog", "Jinsong Yang · AI and Backend Engineering")
+                text = text.replace(
+                    "Matthew Trent is a software engineer in San Francisco and founding member of technical staff at Sorce (YC F25). Projects, experience, and technical writing.",
+                    "Jinsong Yang builds AI applications and Java backend systems in Nanchang, China.",
+                )
+                text = text.replace(prefix + "__data.json", "/__data.json")
+                text = re.sub(re.escape(prefix) + r"""api/spotify/now-playing(?=["'?`])""", prefix + "api/spotify/now-playing/index.json", text)
+                # The capture ships thumbnails only. Expanded photos use the same files.
+                text = text.replace(prefix + "media/gallery/", prefix + "media/gallery-thumb/")
+            target.write_text(text, encoding="utf-8")
         else:
             shutil.copy2(item, target)
         copied += 1
@@ -294,16 +300,43 @@ def copy_preview(source: Path, destination: Path, prefix: str) -> int:
     english_index = destination / "en" / "index.html"
     english_index.parent.mkdir(parents=True, exist_ok=True)
     english = root_index.read_text(encoding="utf-8")
+    english = english.replace('<base href="./"/>', '', 1)
     english = english.replace('<html lang="zh-CN"', '<html lang="en"', 1)
     english = english.replace(
         "<head>",
-        "<head><script>try{localStorage.setItem('mirror-language','en')}catch(_){}</script>",
+        f'<head><base href="{prefix}">' + "<script>try{localStorage.setItem('mirror-language','en')}catch(_){}</script>",
         1,
     )
+    english = english.replace("杨劲松 · AI 应用与后端工程", "Jinsong Yang · AI and Backend Engineering")
+    english = english.replace('href="#', 'href="' + prefix + 'en/#')
+    english = english.replace('href="/blog/', 'href="/en/blog/').replace('href="/projects/', 'href="/en/projects/')
+    english = english.replace('/en/blog/ai-engineering-blog-content-system/', '/blog/ai-engineering-blog-content-system/')
     english_index.write_text(english, encoding="utf-8")
     copied += 1
 
+    # The capture includes an offline stream payload, not a live Spotify API.
+    player = destination / "api/spotify/now-playing"
+    if (player / "stream").is_file():
+        shutil.copyfile(player / "stream", player / "index.json")
+    # Keep already shared preview links usable without publishing stale captures.
+    for route in ["blog", "projects"]:
+        for page in (source / route).glob("*/index.html"):
+            if page.parent.name == "a":
+                continue
+            path = f"{route}/{page.parent.name}"
+            if (destination.parent.parent / path / "index.html").is_file():
+                write_redirect(destination / path, "/" + path + "/")
+        write_redirect(destination / route, "/" + route + "/")
     return copied
+
+
+def write_redirect(folder: Path, path: str) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "index.html").write_text(
+        f'<!doctype html><html lang="zh"><meta charset="utf-8"><title>杨劲松</title>'
+        f'<meta http-equiv="refresh" content="0;url={path}"><a href="{path}">继续阅读</a></html>',
+        encoding="utf-8",
+    )
 
 
 def main() -> None:

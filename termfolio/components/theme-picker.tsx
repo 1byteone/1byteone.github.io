@@ -95,7 +95,7 @@ export const THEMES: ThemeDef[] = [
     label: "vercel",
     bg: "#000000",
     fg: "#ededed",
-    gray: "#666666",
+    gray: "#999999",
     accent: "#ededed",
     accentBright: "#ffffff",
     green: "#50e3c2",

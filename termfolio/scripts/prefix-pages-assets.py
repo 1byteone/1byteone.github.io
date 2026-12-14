@@ -27,5 +27,9 @@ for file_path in output_dir.rglob("*"):
     except UnicodeDecodeError:
         continue
     rewritten = pattern.sub(lambda match: f"{match.group('lead')}{base_path}/{match.group('path')}", source)
+    if file_path.suffix == ".css":
+        rewritten = rewritten.replace("url(/noise.png)", f"url({base_path}/noise.png)")
+    if file_path == output_dir / "en/index.html":
+        rewritten = rewritten.replace('<html lang="zh-CN"', '<html lang="en"', 1)
     if rewritten != source:
         file_path.write_text(rewritten, encoding="utf-8")

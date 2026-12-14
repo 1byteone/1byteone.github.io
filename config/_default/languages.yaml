@@ -15,22 +15,22 @@ zh:
   menu:
     main:
       - name: 首页
-        url: /#hero
+        url: ./
         weight: 10
       - name: 项目
-        url: /#projects
+        url: projects/
         weight: 20
       - name: 技术栈
-        url: /#skills
+        url: tech-stack/
         weight: 30
       - name: 经历
-        url: /#experience
+        url: work/professional-goal/
         weight: 40
       - name: 博客
-        url: /#blog
+        url: blog/
         weight: 50
       - name: 联系
-        url: /#contact
+        url: contact/
         weight: 60
 
 # English language
@@ -46,20 +46,20 @@ en:
   menu:
     main:
       - name: Home
-        url: /#hero
+        url: ./
         weight: 10
       - name: Projects
-        url: /#projects
+        url: projects/
         weight: 20
       - name: Skills
-        url: /#skills
+        url: tech-stack/
         weight: 30
       - name: Experience
-        url: /#experience
+        url: work/professional-goal/
         weight: 40
       - name: Blog
-        url: /#blog
+        url: blog/
         weight: 50
       - name: Contact
-        url: /#contact
+        url: contact/
         weight: 60

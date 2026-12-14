@@ -31,6 +31,9 @@ mounts:
     target: static
   - source: assets/media
     target: static/media
+    # The editorial source library is for local research only.
+    excludeFiles:
+      - "ai-lab/library/**"
 
   - source: layouts/_partials/hbx/blocks
     target: layouts/_partials/hbx/blocks

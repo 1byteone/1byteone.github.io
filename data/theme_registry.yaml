@@ -211,8 +211,8 @@ themes:
     description_zh: 展示模型、检索、提示词与评测实验的过程和结果
     short_label: LAB
     version: 0.1.0
-    status: planned
-    scope: home-only
+    status: preview
+    scope: section
     category: ai-data
     preview_style: lab
     tags: [experiments, evaluation, metrics]
@@ -221,8 +221,14 @@ themes:
     role: child
     focus: Hypotheses, datasets, metrics, and limitations
     focus_zh: 假设、数据集、指标与局限
-    available: false
-    default_selectable: false
+    preview_path: /ai-lab/
+    preview_path_en: /en/ai-lab/
+    showcase_image: /images/theme-center/ai-lab.jpg
+    showcase_alt_zh: AI 实验室主题真实首页截图
+    showcase_alt_en: Real AI Engineering Lab homepage screenshot
+    available: true
+    default_selectable: true
+    supports: [overview, experiments, research, engineering, benchmarks, playground, field-notes]
   - id: ai-editorial
     label: Technical Editorial
     label_zh: 技术杂志 / 编辑部
@@ -249,8 +255,8 @@ themes:
     description_zh: 展示 AI 产品流程、交互体验与实际交付结果
     short_label: STUDIO
     version: 0.1.0
-    status: planned
-    scope: home-only
+    status: preview
+    scope: site
     category: portfolio
     preview_style: studio
     tags: [product demos, user journeys, delivery]
@@ -259,8 +265,15 @@ themes:
     role: child
     focus: Product demos, user journeys, and delivery evidence
     focus_zh: 产品演示、用户流程与交付证据
-    available: false
-    default_selectable: false
+    home_template: themes/ai-product-studio/home.html
+    stylesheet: css/ai-product-studio.css
+    script: js/ai-product-studio.js
+    base_path: /themes/ai-product-studio/
+    preview_path: /themes/ai-product-studio/
+    showcase_image: /images/theme-center/ai-product-studio.jpg
+    available: true
+    default_selectable: true
+    supports: [home, products, experiments, journal, engineering, archive, single]
   - id: ai-pixel-world
     label: Pixel World
     label_zh: 像素世界 / 游戏化

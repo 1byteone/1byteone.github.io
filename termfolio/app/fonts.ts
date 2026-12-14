@@ -1,16 +1,24 @@
-import { IBM_Plex_Mono, Source_Serif_4 } from "next/font/google"
 import localFont from "next/font/local"
 
-export const uiMono = IBM_Plex_Mono({
-  subsets: ["latin"],
+export const uiMono = localFont({
+  src: [
+    { path: "../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-ui-mono",
-  weight: ["400", "500", "600", "700"],
+  display: "swap",
 })
 
-export const readingSerif = Source_Serif_4({
-  subsets: ["latin"],
+export const readingSerif = localFont({
+  src: [
+    { path: "../node_modules/@fontsource/source-serif-4/files/source-serif-4-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../node_modules/@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "../node_modules/@fontsource/source-serif-4/files/source-serif-4-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-reading-serif",
-  weight: ["400", "600", "700"],
+  display: "swap",
 })
 
 export const arabicSans = localFont({

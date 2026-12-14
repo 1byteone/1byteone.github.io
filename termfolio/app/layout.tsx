@@ -27,8 +27,7 @@ export default function RootLayout({
         </ThemeProvider>
 
         {/* Analytics components placed outside of ThemeProvider */}
-        <Analytics debug={false} />
-        <SpeedInsights debug={false} />
+        {process.env.TERMFOLIO_STATIC_EXPORT !== "1" && <><Analytics debug={false} /><SpeedInsights debug={false} /></>}
       </body>
     </html>
   )

@@ -464,7 +464,12 @@ body.cp77 a:focus-visible, body.cp77 button:focus-visible, body.cp77 input:focus
 .cp77-footer a { color: var(--cp-yellow); text-decoration: none; }
 
 @keyframes cp-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .34; } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .cp77-pulse, .cp77-profile-hero h1[data-cp77-glitch]:hover::before,
+  .cp77-profile-hero h1[data-cp77-glitch]:hover::after { animation: none; }
+  .cp77-profile-visual-label, .cp77-record-row::before, .cp77-section-head a b { transition: none; }
+}
 @media (max-width: 1000px) {
   .cp77-shell { width: min(100% - 40px, 760px); }
   .cp77-header-inner { grid-template-columns: 1fr auto; }
@@ -849,7 +854,7 @@ body.cp77.cp77-scrolled .cp77-header {
 .cp77-section-head a:hover { border-color: var(--cp-cyan); color: var(--cp-cyan); }
 
 /* The local hero video matches the official 100vh campaign-media stage. */
-.cp77-index-hero { min-height: 100svh; padding-top: 150px; padding-bottom: 126px; background: #080808; }
+.cp77-index-hero { min-height: 100svh; padding-top: 150px; padding-bottom: 126px; background: #f5ed10; }
 .cp77-hero-art { z-index: -2; }
 .cp77-hero-poster, .cp77-hero-video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .cp77-hero-poster { z-index: 0; }
@@ -1198,4 +1203,8 @@ body.cp77-motion-ready .cp77-profile-main .cp77-skill-module { opacity: 1; trans
   .cp77-hobby-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .cp77-hobby-asset figcaption strong { font-size: 14px; }
   .cp77-hobby-database-grid { grid-template-columns: 1fr; gap: 30px; }
+}
+@media (min-width: 641px) {
+  .cp77-index-copy .cp77-text-link, .cp77-index-hero .cp77-hero-scroll { color: #101114; }
+  .cp77-index-copy .cp77-text-link:hover { text-decoration: underline; }
 }

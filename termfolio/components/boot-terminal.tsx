@@ -546,9 +546,9 @@ export default function BootTerminal() {
             </div>
             <div className="text-term-gray text-xs mb-1">
               输入{" "}
-              <button onClick={() => execCommand("help")} className="text-term-cyan font-bold hover:underline cursor-pointer">/help</button>
+              <button onClick={() => execCommand("help")} className="text-term-cyan font-bold hover:underline cursor-pointer min-h-6">/help</button>
               {" "}查看命令 ·{" "}
-              <button onClick={() => execCommand("theme")} className="text-term-cyan font-bold hover:underline cursor-pointer">/theme</button>
+              <button onClick={() => execCommand("theme")} className="text-term-cyan font-bold hover:underline cursor-pointer min-h-6">/theme</button>
               {" "}切换颜色
             </div>
             <div className="text-term-gray text-xs mb-1">
@@ -556,7 +556,7 @@ export default function BootTerminal() {
               {["tools", "split", "short", "qr", "wa", "event", "image", "sharecard"].map((cmd, i) => (
                 <span key={cmd}>
                   {i > 0 && " · "}
-                  <button onClick={() => execCommand(cmd)} className="text-term-cyan hover:underline cursor-pointer">/{cmd}</button>
+                  <button onClick={() => execCommand(cmd)} className="text-term-cyan hover:underline cursor-pointer min-h-6">/{cmd}</button>
                 </span>
               ))}
             </div>
@@ -565,7 +565,7 @@ export default function BootTerminal() {
               {["json", "base64", "wordcount", "uuid", "epoch"].map((cmd, i) => (
                 <span key={cmd}>
                   {i > 0 && " · "}
-                  <button onClick={() => execCommand(cmd)} className="text-term-cyan hover:underline cursor-pointer">/{cmd}</button>
+                  <button onClick={() => execCommand(cmd)} className="text-term-cyan hover:underline cursor-pointer min-h-6">/{cmd}</button>
                 </span>
               ))}
             </div>
@@ -574,7 +574,7 @@ export default function BootTerminal() {
               {["type", "stars", "map", "snake", "pokedex", "dashboard"].map((cmd, i) => (
                 <span key={cmd}>
                   {i > 0 && " · "}
-                  <button onClick={() => execCommand(cmd)} className="text-term-cyan hover:underline cursor-pointer">/{cmd}</button>
+                  <button onClick={() => execCommand(cmd)} className="text-term-cyan hover:underline cursor-pointer min-h-6">/{cmd}</button>
                 </span>
               ))}
             </div>
@@ -583,7 +583,7 @@ export default function BootTerminal() {
               {["agnes", "chat"].map((cmd, i) => (
                 <span key={cmd}>
                   {i > 0 && " · "}
-                  <button onClick={() => execCommand(cmd)} className="text-term-cyan hover:underline cursor-pointer">/{cmd}</button>
+                  <button onClick={() => execCommand(cmd)} className="text-term-cyan hover:underline cursor-pointer min-h-6">/{cmd}</button>
                 </span>
               ))}
             </div>

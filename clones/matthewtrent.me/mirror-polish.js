@@ -227,7 +227,7 @@
     } else if (role.children.length !== 1 || role.children[0] !== visual) {
       role.replaceChildren(visual);
     }
-    role.setAttribute('aria-label', value);
+    role.removeAttribute('aria-label');
   }
 
   // The captured home page hydrates the byline several times.  Keep one
@@ -248,7 +248,7 @@
       name.querySelectorAll('*').forEach(function (node) {
         if (node !== nameText && !node.contains(nameText)) node.setAttribute('data-mirror-hidden', 'true');
       });
-      name.setAttribute('aria-label', '杨劲松');
+      name.removeAttribute('aria-label');
     }
     cleanRole();
     var locationLabel = document.querySelector('.sf-map-trigger');
@@ -603,6 +603,16 @@
   }
 
   function cleanEvolutionTable() {
+    // Keep one keyboard target per era. The panel still handles pointer
+    // previews and the native link provides navigation.
+    document.querySelectorAll('.ed3-evo-eras__panel').forEach(function (panel) {
+      var link = panel.querySelector('a.ed3-orb[href]');
+      if (!link) return;
+      if (panel.getAttribute('role') !== 'group') panel.setAttribute('role', 'group');
+      panel.removeAttribute('aria-pressed');
+      panel.removeAttribute('tabindex');
+      link.removeAttribute('tabindex');
+    });
     var marker = document.getElementById('portfolio-evolution');
     var section = marker && marker.closest('section');
     if (!section) return;

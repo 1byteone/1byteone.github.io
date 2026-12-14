@@ -36,7 +36,7 @@
         <header class="paper-article-heading">
           <p class="paper-kicker">{{ if $isProject }}PROJECT / CASE STUDY{{ else }}AI ENGINEERING / {{ if $zh }}结构化笔记{{ else }}STRUCTURED NOTE{{ end }}{{ end }}</p>
           <h1>{{ .Title }}</h1>
-          {{ with .Summary }}<p class="paper-article-summary">{{ . }}</p>{{ end }}
+          {{ with .Description }}<p class="paper-article-summary">{{ . | plainify }}</p>{{ end }}
           <div class="paper-article-meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>{{ with .ReadingTime }}<span>{{ . }} {{ if $zh }}分钟阅读{{ else }}min read{{ end }}</span>{{ end }}{{ with .Params.updated }}<span>{{ if $zh }}更新于{{ else }}updated{{ end }} {{ . }}</span>{{ end }}</div>
           {{ with .Params.tags }}<div class="paper-article-tags" aria-label="{{ if $zh }}文章标签{{ else }}Article tags{{ end }}">{{ range . }}<a href="{{ (printf "tags/%s/" (. | urlize)) | relLangURL }}">#{{ . }}</a>{{ end }}</div>{{ end }}
         </header>

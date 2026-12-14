@@ -122,12 +122,22 @@ interface ParsedPost extends Post {
 
 function parsePost(filePath: string, language: ContentLanguage): ParsedPost {
   const raw = fs.readFileSync(filePath, "utf-8")
-  const { data, content } = matter(raw)
-
+  const { data, content: markdown } = matter(raw)
   const fileSlug = path.basename(filePath, ".md") === "index"
     ? path.basename(path.dirname(filePath))
     : path.basename(filePath, ".md")
   const slug = data.slug || fileSlug
+  // Resolve Hugo heading attributes to the slugs emitted by rehype-slug.
+  const anchors = new Map<string, string>()
+  const slugger = new GithubSlugger()
+  const content = markdown.replace(/^(#{1,3})[ \t]+(.+?)[ \t]*\{#([^}]+)\}[ \t]*\r?$/gm,
+    (_, level, title, anchor) => {
+      anchors.set(anchor, slugger.slug(title.trim()))
+      return `${level} ${title.trim()}`
+    }).replace(/\]\(#([^)]+)\)/g, (link, anchor) =>
+      anchors.has(anchor) ? `](#${anchors.get(anchor)})` : link)
+    .replace("](images/source-manifest.yaml)", `](/blog/${slug}/images/source-manifest.yaml)`)
+
   const headings = extractHeadings(content)
   const tags = Array.isArray(data.tags) ? data.tags.map(String) : []
   const coverImage = normalizeImagePath(data.coverImage) || defaultCoverForPost(slug, tags)

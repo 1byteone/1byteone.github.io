@@ -2,19 +2,11 @@
 
 这是 1byteone 的个人主页与 AI 工程作品集，基于 Hugo 构建，内容覆盖 AI 应用、RAG、智能体、Java 后端和技术学习记录。
 
-## 主题分支
+## 主题开发和发布
 
-主题代码按分支隔离，公共内容和数据保持一致：
+GitHub Pages 只允许 `main` 部署。中英文首页默认展示个人档案。主题注册表位于 `data/theme_registry.yaml`，主题中心与切换器共享入口配置。AI 实验室使用 `/ai-lab/` 和 `/en/ai-lab/`，AI 产品工作室使用 `/themes/ai-product-studio/` 和对应的 `en/` 子目录。
 
-- `dev_theme_oil`：Oil 主题分支，根路径使用 Oil 主页。
-- `dev_theme_AIxian`：Alxian 主题分支，根路径使用 Alxian 主页。
-- `dev_theme_GPT`：BlogGPT 主题分支，根路径使用 BlogGPT 博客。
-- `dev_theme_min`：Minimal 主题分支，根路径使用 Minimal，提供五个 Astro 风格子主题预览。
-- `dev_theme_minimal-tech`：YOYO Engineering Notes 方案 1，根路径使用 AstroPaper-inspired AI 工程作品集与知识库。
-- `dev_theme_engineer-terminal`：Engineer Terminal 主题分支，根路径使用终端风格，记录部署、故障、工程日志与架构决策，并提供白名单导航命令演示。
-- `main`：发布基线分支，合并主题变更前用于稳定版本确认。
-
-各主题分支共享 `content/`、`data/`、`assets/` 等内容资源；主题模板、样式、脚本和主题专属图片只在对应分支维护，避免跨主题串改。
+从最新的 `main` 创建短期开发分支，在同一仓库维护主题，共享内容和资源。合并前验证中英文入口、主题切换、资源裁剪和已有偏好。旧分支按提交和文件树核对后归档。有未提交改动或独有工作的工作区继续保留。
 
 ## 主要内容
 

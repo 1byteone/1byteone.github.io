@@ -791,8 +791,7 @@
     if (track) track.addEventListener('click', function (event) { if (event.target.closest('button,[data-music-progress]')) return; });
     var musicOpenTrigger = qs('[data-music-open]');
     if (musicOpenTrigger) {
-      musicOpenTrigger.addEventListener('click', function (event) { if (event.target.closest('button,[data-music-progress]')) return; openMusicModal(); });
-      musicOpenTrigger.addEventListener('keydown', function (event) { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openMusicModal(); } });
+      musicOpenTrigger.addEventListener('click', openMusicModal);
     }
     if (musicModal) {
       qsa('[data-music-modal-close]', musicModal).forEach(function (button) { button.addEventListener('click', function (event) { if (event.target === musicModal || event.currentTarget !== musicModal.querySelector('.alxian-music-modal-backdrop')) event.stopPropagation(); closeMusicModal(); }); });
@@ -895,7 +894,7 @@
   }
   if (commentCount) {
     renderCommentCount(readLocalComments().length);
-    fetch(commentApi, { headers: { Accept: 'application/json' } }).then(function (response) { if (!response.ok) throw new Error('comment count unavailable'); return response.json(); }).then(function (payload) {
+    if (apiBase) fetch(commentApi, { headers: { Accept: 'application/json' } }).then(function (response) { if (!response.ok) throw new Error('comment count unavailable'); return response.json(); }).then(function (payload) {
       var count = Array.isArray(payload) ? payload.length : payload && Number(payload.count);
       if (Number.isFinite(count)) renderCommentCount(count);
     }).catch(function () {});
@@ -944,22 +943,30 @@
     if (!commentText || !commentText.value.trim()) { setCommentStatus(langText('先写点内容，再发送', 'Write a note before sending'), true); if (commentText) commentText.focus(); return; }
     var value = commentText.value.trim();
     var record = { content: value, nickname: langText('访客', 'Guest'), createdAt: new Date().toISOString(), path: window.location.pathname };
-    fetch(commentApi, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(record), credentials: 'omit' }).then(function (response) {
+    var request = apiBase ? fetch(commentApi, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(record), credentials: 'omit' }) : Promise.reject();
+    request.then(function (response) {
       if (!response.ok) throw new Error('comment API unavailable');
       return response.json().catch(function () { return {}; });
     }).then(function (payload) {
       var count = payload && (payload.count != null ? payload.count : payload.total);
       if (Number.isFinite(Number(count))) renderCommentCount(count);
+      setCommentStatus(langText('留言已提交，感谢你的反馈', 'Your note was submitted. Thank you.'));
     }).catch(function () {
       var comments = readLocalComments();
       comments.push(record);
-      try { localStorage.setItem(commentStorageKey, JSON.stringify(comments.slice(-20))); } catch (_) {}
+      try {
+        localStorage.setItem(commentStorageKey, JSON.stringify(comments.slice(-20)));
+        setCommentStatus(langText('留言仅保存在本机浏览器', 'Saved in this browser only.'));
+      } catch (_) {
+        commentText.value = value;
+        setCommentStatus(langText('无法保存留言', 'Could not save this note.'));
+        return;
+      }
       renderCommentCount(comments.length);
     });
     commentText.value = '';
     try { localStorage.removeItem('alxian-comment-draft'); } catch (_) {}
-    sendComment.textContent = langText('已提交', 'Submitted');
-    setCommentStatus(langText('留言已提交，感谢你的反馈', 'Your note was submitted. Thank you.'));
+    sendComment.textContent = langText('完成', 'Done');
     window.setTimeout(function () { sendComment.textContent = langText('发送', 'Send'); closeComments(); }, 1500);
   });
 
@@ -1019,7 +1026,7 @@
       if (reacted[item.key]) return;
       reacted[item.key] = true; reactionCounts[item.key] += 1;
       try { localStorage.setItem('alxian-reacted-' + item.key, 'true'); localStorage.setItem('alxian-reaction-counts', JSON.stringify(reactionCounts)); } catch (_) {}
-      fetch(apiUrl('/api/reactions'), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ type: item.key }), credentials: 'omit' }).then(function (response) {
+      if (apiBase) fetch(apiUrl('/api/reactions'), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ type: item.key }), credentials: 'omit' }).then(function (response) {
         if (!response.ok) throw new Error('reaction API unavailable');
         return response.json().catch(function () { return {}; });
       }).then(function (payload) {
@@ -1041,7 +1048,7 @@
     /* The reference reads shared counts from its API. Static deployments may
        not expose that endpoint, so local counts remain the deterministic
        fallback while a successful response updates the accessible labels. */
-    fetch(apiUrl('/api/reactions'), { headers: { Accept: 'application/json' } }).then(function (response) { if (!response.ok) throw new Error('reaction counts unavailable'); return response.json(); }).then(function (remoteCounts) {
+    if (apiBase) fetch(apiUrl('/api/reactions'), { headers: { Accept: 'application/json' } }).then(function (response) { if (!response.ok) throw new Error('reaction counts unavailable'); return response.json(); }).then(function (remoteCounts) {
       reactionItems.forEach(function (item) { if (remoteCounts && Number.isFinite(Number(remoteCounts[item.key]))) reactionCounts[item.key] = Number(remoteCounts[item.key]); });
       qsa('.alxian-reaction-option, .alxian-reaction-trigger', reactionZone).forEach(function (button) { var item = reactionItems.find(function (entry) { return entry.key === button.dataset.reactionKey; }); if (item) button.title = reactionLabel(item); });
     }).catch(function () {});

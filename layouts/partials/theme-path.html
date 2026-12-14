@@ -1,0 +1,5 @@
+{{- $path := default "/" .theme.preview_path -}}
+{{- if not .zh -}}
+  {{- $path = default (printf "%sen/" $path) .theme.preview_path_en -}}
+{{- end -}}
+{{- return $path -}}

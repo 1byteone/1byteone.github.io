@@ -18,7 +18,7 @@ export const siteConfig = {
   location: "中国 · 南昌",
   email: "yjs_0831@qq.com",
   phone: "",
-  siteUrl: "http://localhost:1315",
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://1byteone.github.io/themes/engineer-terminal/termfolio/",
   twitterHandle: "",
   calUrl: "mailto:yjs_0831@qq.com",
   calEmbedUrl: "",

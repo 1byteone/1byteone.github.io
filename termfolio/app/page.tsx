@@ -58,6 +58,8 @@ export default async function Home() {
                 <Link href="/about" className="hover:text-term-cyan">
                   我的工作方式
                 </Link>
+                <Link href="/en" hrefLang="en">English</Link>
+                <a href="/theme-center/">主题中心</a>
               </div>
             </div>
 
@@ -132,7 +134,7 @@ export default async function Home() {
 
               {/* ── NASA APOD — Visual Break ───────────────────── */}
               <AnimateOnScroll delay={80}>
-              <ApodWidget />
+              {process.env.TERMFOLIO_STATIC_EXPORT !== "1" && <ApodWidget />}
               </AnimateOnScroll>
 
               {/* ── Recent Entries (Card Grid) ─────────────────── */}

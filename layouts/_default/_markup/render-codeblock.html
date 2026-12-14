@@ -1,3 +1,10 @@
+{{- if eq .Page.Section "ai-lab" -}}
+  {{- $options := merge .Options (dict "linenos" "table") -}}
+  <div class="al-code-block" data-code-block data-language="{{ .Type | lower }}">
+    <div class="al-code-toolbar"><span>{{ .Type | default "TEXT" | upper }}</span><button type="button" data-copy-code>{{ if hasPrefix .Page.Lang "zh" }}复制{{ else }}Copy{{ end }}</button></div>
+    {{ highlight .Inner .Type $options }}
+  </div>
+{{- else -}}
 {{- $language := lower (default "text" .Type) -}}
 {{- $options := merge .Options (dict "wrapperClass" "rich-code-highlight") -}}
 {{- if not (isset $options "lineNos") -}}
@@ -23,3 +30,4 @@
   </div>
   <textarea class="rich-code-source" data-rich-code-source hidden readonly>{{ .Inner | htmlEscape }}</textarea>
 </div>
+{{- end -}}

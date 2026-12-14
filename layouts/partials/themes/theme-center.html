@@ -12,8 +12,6 @@
   {{- if and (eq $activeTheme "minimal") (eq .family "minimal") (eq .variant $activeVariant) -}}{{- $matchesActive = true -}}{{- end -}}
   {{- if $matchesActive -}}{{- $currentLabel = .label -}}{{- if and $zh .label_zh -}}{{- $currentLabel = .label_zh -}}{{- end -}}{{- end -}}
 {{- end -}}
-{{- $languageSuffix := "" -}}
-{{- if not $zh -}}{{- $languageSuffix = "en/" -}}{{- end -}}
 <!doctype html>
 <html lang="{{ if $zh }}zh-Hans{{ else }}en{{ end }}">
 <head>
@@ -96,8 +94,7 @@
           {{- $description := $theme.description -}}
           {{- if and $zh $theme.label_zh -}}{{- $label = $theme.label_zh -}}{{- end -}}
           {{- if and $zh $theme.description_zh -}}{{- $description = $theme.description_zh -}}{{- end -}}
-          {{- $path := default "/" $theme.preview_path -}}
-          {{- $href := printf "%s%s" $path $languageSuffix -}}
+          {{- $href := partial "theme-path.html" (dict "theme" $theme "zh" $zh) -}}
           {{- $isAvailable := $theme.available -}}
           {{- $tags := delimit $theme.tags " " -}}
           {{- $focus := default "" $theme.focus -}}
@@ -110,9 +107,8 @@
             {{- if $isAvailable -}}
               {{- $showcase := $theme.showcase_image -}}
               {{- if not $showcase }}{{- $showcase = printf "/images/theme-center/%s.webp" $theme.id -}}{{- end -}}
-              {{- $showcase = replaceRE "^/" "" $showcase -}}
               <a class="tc-preview tc-preview-real" href="{{ $href }}" data-theme-visit data-theme-id="{{ $selectionID }}" aria-label="{{ if $zh }}预览 {{ $label }} 主题{{ else }}Preview {{ $label }} theme{{ end }}">
-                <img class="tc-preview-image" src="{{ $showcase | relURL }}" alt="{{ if $zh }}{{ default (printf "%s 主题真实首页截图" $label) $theme.showcase_alt_zh }}{{ else }}{{ default (printf "Real %s theme homepage screenshot" $label) $theme.showcase_alt_en }}{{ end }}" width="1199" height="633" loading="eager" decoding="async">
+                <img class="tc-preview-image" src="{{ $showcase }}" alt="{{ if $zh }}{{ default (printf "%s 主题真实首页截图" $label) $theme.showcase_alt_zh }}{{ else }}{{ default (printf "Real %s theme homepage screenshot" $label) $theme.showcase_alt_en }}{{ end }}" width="1199" height="633" loading="eager" decoding="async">
                 <span class="tc-preview-loading" aria-hidden="true">{{ if $zh }}加载真实预览…{{ else }}Loading live preview…{{ end }}</span>
               </a>
             {{- else -}}

@@ -89,11 +89,11 @@
 **https://1byteone.github.io**
 
 ### 项目详情页
-- 分布式微云商城: https://1byteone.github.io/zh/projects/ecommerce-rag-search/
-- 农业知识问答系统: https://1byteone.github.io/zh/projects/agricultural-qa-agent/
+- 分布式微云商城: https://1byteone.github.io/projects/ecommerce-rag-search/
+- 农业知识问答系统: https://1byteone.github.io/projects/agricultural-qa-agent/
 
 ### 专业GOAL页
-- 能力矩阵: https://1byteone.github.io/zh/work/professional-goal/
+- 能力矩阵: https://1byteone.github.io/work/professional-goal/
 
 ---
 
