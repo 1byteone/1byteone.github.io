@@ -1,0 +1,35 @@
+{{- $zh := hasPrefix .Lang "zh" -}}
+<article class="ed-article">
+  <header>
+    {{ with .Parent }}<a href="{{ .RelPermalink }}">← {{ .Title }}</a>{{ end }}
+    <h1>{{ .Title }}</h1>
+    <div class="ed-byline">
+      {{ if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>{{ end }}
+      <span>{{ .ReadingTime }} {{ if $zh }}分钟阅读{{ else }}min read{{ end }}</span>
+      {{ range .GetTerms "tags" }}<a href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>{{ end }}
+    </div>
+    {{ if eq .Section "projects" }}
+      {{ with .Params.tech_stack }}<p>{{ delimit . " · " }}</p>{{ end }}
+      {{ range .Params.links }}<a href="{{ .url }}">{{ .label | default .type }} ↗</a> {{ end }}
+    {{ end }}
+  </header>
+  {{ if strings.Contains .TableOfContents "<li>" }}
+    <aside>
+      <strong>{{ if $zh }}本页目录{{ else }}On this page{{ end }}</strong>
+      {{ .TableOfContents }}
+    </aside>
+  {{ end }}
+  <div class="ed-prose" data-reader-prose>
+    {{ with .Resources.GetMatch "featured.*" }}
+      {{ $alt := printf "%s · %s" $.Title (cond $zh "配图" "illustration") }}
+      <a class="ed-figure" href="{{ .RelPermalink }}" data-rich-image-link data-rich-caption="{{ $alt }}">
+        <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $alt }}" decoding="async">
+      </a>
+    {{ end }}
+    {{ .Content }}
+  </div>
+  <nav aria-label="{{ if $zh }}相邻文章{{ else }}Adjacent entries{{ end }}">
+    {{ with .PrevInSection }}<a href="{{ .RelPermalink }}">← {{ if $zh }}上一篇{{ else }}Previous{{ end }} · {{ .Title }}</a>{{ end }}
+    {{ with .NextInSection }}<a href="{{ .RelPermalink }}">{{ if $zh }}下一篇{{ else }}Next{{ end }} · {{ .Title }} →</a>{{ end }}
+  </nav>
+</article>

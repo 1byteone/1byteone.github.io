@@ -1,0 +1,48 @@
+{{- $zh := hasPrefix .Lang "zh" -}}
+{{- $identity := hugo.Data.site.site.identity -}}
+{{- $stories := hugo.Data.editorial -}}
+{{- $lead := index $stories 0 -}}
+{{- $copy := index $lead .Lang -}}
+{{- with .Site.GetPage (printf "/blog/%s" $lead.slug) }}
+<article class="ed-cover">
+  {{ partial "themes/ai-editorial/art.html" (dict "name" $lead.art "alt" $copy.alt "cover" true) }}
+  <div class="ed-lead">
+    <div class="ed-kicker">{{ if $zh }}封面故事{{ else }}Cover story{{ end }} <span>Vol. 01</span></div>
+    <h1><a href="{{ .RelPermalink }}">{{ $copy.title }}</a></h1>
+    <p>{{ $copy.intro }}</p>
+    <div class="ed-byline">
+      <strong>{{ if $zh }}{{ $identity.name }}{{ else }}{{ $identity.name_en }}{{ end }}</strong>
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+      <span>{{ .ReadingTime }} {{ if $zh }}分钟阅读{{ else }}min read{{ end }}</span>
+    </div>
+    <span class="ed-read" aria-hidden="true">{{ if $zh }}阅读全文{{ else }}Read story{{ end }} <span>→</span></span>
+  </div>
+</article>
+{{- else }}{{ errorf "Missing editorial cover %s (%s)" $lead.slug .Lang }}{{ end }}
+<section class="ed-features" aria-labelledby="features">
+  <div class="ed-rule">
+    <h2 id="features">{{ if $zh }}本期专题{{ else }}In this issue{{ end }}</h2>
+    {{ if $zh }}<span>Features</span>{{ end }}
+    <a href="{{ "blog/" | relLangURL }}">{{ if $zh }}全部文章{{ else }}All articles{{ end }} →</a>
+  </div>
+  <div class="ed-grid">
+    {{ range $i, $item := after 1 $stories }}
+      {{ $teaser := index $item $.Lang }}
+      {{ with $.Site.GetPage (printf "/blog/%s" $item.slug) }}
+        <article>
+          {{ partial "themes/ai-editorial/art.html" (dict "name" $item.art "alt" $teaser.alt "cover" false) }}
+          <div class="ed-kicker">{{ printf "%02d" (add $i 1) }} <span>{{ $teaser.topic }}</span></div>
+          <h3><a href="{{ .RelPermalink }}">{{ $teaser.title }}</a></h3>
+        </article>
+      {{ else }}{{ errorf "Missing editorial feature %s (%s)" $item.slug $.Lang }}{{ end }}
+    {{ end }}
+  </div>
+</section>
+<section aria-labelledby="projects">
+  <div class="ed-rule">
+    <h2 id="projects">{{ if $zh }}项目实践{{ else }}Project files{{ end }}</h2>
+    {{ if $zh }}<span>Projects</span>{{ end }}
+    <a href="{{ "projects/" | relLangURL }}">{{ if $zh }}全部项目{{ else }}All projects{{ end }} →</a>
+  </div>
+  {{ partial "themes/ai-editorial/rows.html" (first 2 (where .Site.RegularPages "Section" "projects").ByDate.Reverse) }}
+</section>

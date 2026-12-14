@@ -20,9 +20,10 @@
   {{ range .AllTranslations }}<link rel="alternate" hreflang="{{ .Lang }}" href="{{ .Permalink }}">{{ end }}
   {{ partial "rich-content/head.html" . }}
   <link rel="stylesheet" href="{{ "css/ai-minimal-tech.css" | relURL }}">
-  <script defer src="{{ "js/ai-minimal-tech.js" | relURL }}"></script>
+  <script defer src="{{ "js/ai-minimal-tech.js?v=20261214-2" | relURL }}"></script>
+  <script defer src="{{ "js/reading-tools.js" | relURL }}"></script>
 </head>
-<body class="mt"{{ if .Site.Params.theme_preview }} data-pagefind-ignore{{ end }}>
+<body class="mt" data-reader="ai-minimal-tech"{{ if .Site.Params.theme_preview }} data-pagefind-ignore{{ end }}>
   <a class="mt-skip" href="#main">{{ if $zh }}跳到正文{{ else }}Skip to content{{ end }}</a>
   <header class="mt-header">
     <a class="mt-brand" href="{{ .Site.Home.RelPermalink }}">
@@ -35,7 +36,7 @@
     </nav>
     <div class="mt-tools">
       {{ range first 1 $translations }}<a class="mt-lang" href="{{ .RelPermalink }}" hreflang="{{ .Lang }}" lang="{{ .Lang }}">{{ if $zh }}EN{{ else }}中文{{ end }}</a>{{ end }}
-      <button class="mt-color" type="button" aria-label="{{ if $zh }}深色模式{{ else }}Dark mode{{ end }}" hidden>
+      <button class="mt-color" data-reader-color type="button" aria-label="{{ if $zh }}深色模式{{ else }}Dark mode{{ end }}" hidden>
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
           <path class="moon" d="M20.5 15A9 9 0 0 1 9 3.5 9 9 0 1 0 20.5 15Z"/>
           <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g>

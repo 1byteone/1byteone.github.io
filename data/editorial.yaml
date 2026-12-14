@@ -1,0 +1,41 @@
+# Reading order and bilingual teasers. URLs, dates and reading times come from Hugo.
+- slug: rag-production-architecture
+  art: archive
+  zh:
+    title: RAG 上线前，还要解决什么？
+    intro: 谁能检索到一份文档？更新索引时，用户读的是哪个版本？从权限过滤到故障降级，拆解一条生产环境中的检索链路。
+    alt: 一名行人走过环形图书馆中的朱红色长桥
+  en:
+    title: Is your RAG system ready for production?
+    intro: Who can retrieve a document? Which index serves requests during an update? Follow a query through access checks, version changes and fallback decisions.
+    alt: A reader crosses a vermilion bridge between towering library stacks
+- slug: rag-retriever-optimization
+  art: retrieval
+  zh:
+    topic: 检索优化
+    title: 从 Top-K 到混合检索，如何找到更准的答案？
+    alt: 蓝天下朝向远方的射电望远镜
+  en:
+    topic: Retrieval
+    title: When top-k falls short, try hybrid search
+    alt: A radio telescope against a cobalt sky
+- slug: langchain-tool-calling-agent
+  art: tools
+  zh:
+    topic: 智能体
+    title: 智能体调用工具时，谁来决定，谁来执行？
+    alt: 机械臂在一叠方块上方夹住黑色立方体
+  en:
+    topic: Agents
+    title: Separating decisions from actions in tool-calling agents
+    alt: A robotic arm holding a cube over a stack of blocks
+- slug: fastapi-ai-streaming-api
+  art: stream
+  zh:
+    topic: 后端开发
+    title: 用 FastAPI 和 SSE 逐步返回模型的回答
+    alt: 松林之间沿着层层山崖落下的瀑布
+  en:
+    topic: Backend
+    title: Streaming model responses with FastAPI and SSE
+    alt: A waterfall cascading down cliffs between pine trees

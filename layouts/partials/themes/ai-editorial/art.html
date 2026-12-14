@@ -1,0 +1,8 @@
+{{- $image := resources.Get (printf "ai-editorial/%s.png" .name) -}}
+{{- $small := $image.Resize (cond .cover "768x webp q85" "480x webp q83") -}}
+{{- $large := $image.Resize (cond .cover "1536x webp q87" "960x webp q85") -}}
+<img class="ed-art" data-reader-art src="{{ $large.RelPermalink }}" alt="{{ .alt }}"
+     width="{{ $large.Width }}" height="{{ $large.Height }}"
+     srcset="{{ $small.RelPermalink }} {{ $small.Width }}w, {{ $large.RelPermalink }} {{ $large.Width }}w"
+     sizes="(max-width: 700px) 92vw, {{ if .cover }}(max-width: 1380px) 51vw, 702px{{ else }}(max-width: 1380px) 29vw, 392px{{ end }}"
+     {{ if .cover }}fetchpriority="high"{{ else }}loading="lazy"{{ end }} decoding="async">

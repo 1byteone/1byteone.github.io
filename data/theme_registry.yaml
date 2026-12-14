@@ -244,19 +244,28 @@ themes:
     description: Publish independent technical judgment and ecosystem analysis
     description_zh: 表达对技术趋势、开源生态与方案取舍的独立判断
     short_label: EDITORIAL
-    version: 0.1.0
-    status: planned
-    scope: home-only
+    version: 1.0.0
+    status: preview
+    scope: site
     category: editorial
     preview_style: editorial
-    tags: [reviews, comparisons, technical perspectives]
+    tags: [Byte Review, RAG, reviews, comparisons, technical perspectives]
     family: ai-engineering
     parent: ai-engineering
     role: child
     focus: Deep reviews, comparisons, and technical perspectives
     focus_zh: 深度评测、方案对比与技术洞察
-    available: false
-    default_selectable: false
+    home_template: themes/ai-editorial/home.html
+    stylesheet: css/ai-editorial.css
+    script: js/reading-tools.js
+    base_path: /themes/ai-editorial/
+    preview_path: /themes/ai-editorial/
+    showcase_image: /images/theme-center/ai-editorial.webp
+    showcase_alt_zh: 技术杂志首页，环形图书馆里的红桥与三篇工程专题
+    showcase_alt_en: Byte Review homepage with a red bridge in a library and three illustrated features
+    available: true
+    default_selectable: true
+    supports: [home, list, single, projects, blog]
   - id: ai-product-studio
     label: AI Product Studio
     label_zh: AI 产品工作室

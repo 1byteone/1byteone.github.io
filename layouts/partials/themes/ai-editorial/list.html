@@ -1,0 +1,31 @@
+{{- $zh := hasPrefix .Lang "zh" -}}
+{{- $hint := cond $zh "搜索标题或标签" "Search titles or tags" -}}
+{{- $pages := .Pages.ByDate.Reverse -}}
+{{- if eq .Kind "taxonomy" }}
+  {{- $pages = slice -}}
+  {{- range .Pages.ByTitle }}
+    {{- if partial "themes/ai-editorial/entries.html" . }}
+      {{- $pages = $pages | append . -}}
+    {{- end }}
+  {{- end }}
+{{- else if eq .Kind "term" }}
+  {{- $pages = (partial "themes/ai-editorial/entries.html" .).ByDate.Reverse -}}
+{{- end -}}
+<div class="ed-index">
+  <h1>{{ if and $zh (eq .Kind "taxonomy") (eq .Section "tags") }}标签{{ else }}{{ .Title }}{{ end }}</h1>
+  <span data-reader-count role="status" aria-label="{{ if $zh }}结果数{{ else }}Results{{ end }}">{{ len $pages }}</span>
+  {{ if $pages }}
+    <label data-reader-search hidden>
+      <input type="search" placeholder="{{ $hint }}" aria-label="{{ $hint }}">
+    </label>
+  {{ end }}
+</div>
+{{ if $pages }}
+  {{ partial "themes/ai-editorial/rows.html" $pages }}
+  <p data-reader-empty hidden>
+    {{ if $zh }}没有匹配的内容。{{ else }}No matches.{{ end }}
+    <button type="button">{{ if $zh }}清空搜索{{ else }}Clear search{{ end }}</button>
+  </p>
+{{ else }}
+  <div class="ed-prose">{{ .Content | default (cond $zh "本栏目暂无内容。" "No entries yet.") }}</div>
+{{ end }}

@@ -32,6 +32,8 @@ class Page(HTMLParser):
         self.covers = set()
         self.artwork = set()
         self.current = set()
+        self.reader = None
+        self.classes = set()
         self.ids = set()
         self.links = set()
         file = require(path, path)
@@ -44,6 +46,9 @@ class Page(HTMLParser):
             self.base = urljoin(self.base, attrs["href"])
         if "data-theme-current" in attrs:
             self.current.add(attrs["data-theme-current"])
+        if tag == "body":
+            self.reader = attrs.get("data-reader")
+        self.classes.update(attrs.get("class", "").split())
         if "id" in attrs:
             self.ids.add(attrs["id"])
         if tag == "a" and attrs.get("href"):
@@ -54,7 +59,9 @@ class Page(HTMLParser):
             self.visits.add(attrs["href"])
         if "tc-preview-image" in attrs.get("class", "").split():
             self.covers.add(attrs["src"])
-        if tag in ("source", "img") and "/ai-minimal-tech/studio" in attrs.get("srcset", ""):
+        if tag in ("source", "img") and (
+            "/ai-minimal-tech/studio" in attrs.get("srcset", "") or "data-reader-art" in attrs
+        ):
             for candidate in attrs["srcset"].split(","):
                 image = candidate.strip().split()[0]
                 self.artwork.add(image)
@@ -77,7 +84,7 @@ for language in ("", "en/"):
     missing = HOME_ANCHORS - home.ids
     if missing:
         errors.append(f"{home.path}: missing home anchors {sorted(missing)}")
-    if len(home.options) < 19:
+    if len(home.options) < 20:
         errors.append(f"{home.path}: only {len(home.options)} themes")
     if home.options.get("lzw-archive") != "/themes/lzw-archive/" + language:
         errors.append(f"{home.path}: incorrect personal archive route")
@@ -90,8 +97,29 @@ for language in ("", "en/"):
         page = Page(tech + suffix)
         if not suffix and len(page.artwork) != 4:
             errors.append(f"{page.path}: expected two sizes of day and night artwork")
-        if page.current != {"ai-minimal-tech"} or ORIGIN + tech not in page.links:
+        if page.current != {"ai-minimal-tech"} or page.reader != "ai-minimal-tech" or ORIGIN + tech not in page.links:
             errors.append(f"{page.path}: incorrect minimal tech template or home link")
+    editorial = "/themes/ai-editorial/" + language
+    if home.options.get("ai-editorial") != editorial:
+        errors.append(f"{home.path}: incorrect editorial route")
+    for suffix, marker in (
+        ("", "ed-cover"), ("blog/", "ed-index"), ("projects/", "ed-index"),
+        ("tags/", "ed-index"), ("tags/rag/", "ed-index"), ("404.html", "ed-error"),
+        ("blog/rag-production-architecture/", "ed-article"),
+        ("projects/ecommerce-rag-search/", "ed-article"),
+    ):
+        page = Page(editorial + suffix)
+        if page.current != {"ai-editorial"} or page.reader != "ai-editorial" or marker not in page.classes:
+            errors.append(f"{page.path}: incorrect editorial template")
+        if ORIGIN + editorial not in page.links:
+            errors.append(f"{page.path}: missing return to issue")
+        if suffix == "tags/rag/" and (
+            ORIGIN + editorial + "blog/rag-production-architecture/" not in page.links
+            or any(link.startswith(ORIGIN + editorial + "ai-lab/") for link in page.links)
+        ):
+            errors.append(f"{page.path}: incorrect editorial tag entries")
+        if not suffix and (len(page.artwork) != 8 or "ed-features" not in page.classes):
+            errors.append(f"{page.path}: expected cover and three features in two sizes")
     centers = ["/" + language + "theme-center/"]
     # Derive expected catalogs from registered routes. A directory scan alone
     # would silently skip a preview if its entire catalog failed to build.

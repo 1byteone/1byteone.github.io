@@ -1,0 +1,16 @@
+<ul class="ed-rows">
+  {{ range . }}
+    <li data-reader-row data-tags="{{ delimit (.Params.tags | default (slice)) " " }}">
+      {{ if eq .Kind "term" }}
+        <span class="ed-meta">{{ printf "%02d" (len (partial "themes/ai-editorial/entries.html" .)) }}</span>
+      {{ else if not .Date.IsZero }}
+        <time class="ed-meta" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+      {{ end }}
+      <div>
+        <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+        {{ with .Params.summary }}<p>{{ . | plainify | truncate 135 }}</p>{{ end }}
+      </div>
+      <span aria-hidden="true">↗</span>
+    </li>
+  {{ end }}
+</ul>

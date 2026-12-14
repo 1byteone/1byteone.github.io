@@ -1,0 +1,2 @@
+{{- /* Shared taxonomies also contain lab copies of the same articles. */ -}}
+{{- return (where .Pages "Section" "in" (slice "blog" "projects")) -}}

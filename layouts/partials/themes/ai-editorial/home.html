@@ -1,0 +1,63 @@
+{{- $zh := hasPrefix .Lang "zh" -}}
+{{- $identity := hugo.Data.site.site.identity -}}
+{{- $name := cond $zh $identity.name $identity.name_en -}}
+{{- $missing := eq .Kind "404" -}}
+{{- $title := cond .IsHome (cond $zh "技术杂志" "Technical Editorial") .Title -}}
+{{- if and $zh (eq .Kind "taxonomy") (eq .Section "tags") }}{{ $title = "标签" }}{{ end -}}
+{{- if $missing }}{{ $title = cond $zh "找不到这一页" "Page not found" }}{{ end -}}
+{{- $translations := .Translations -}}
+{{- if and (not $translations) .Parent }}{{ $translations = .Parent.Translations }}{{ end -}}
+{{- if not $translations }}{{ $translations = .Site.Home.Translations }}{{ end -}}
+<!doctype html>
+<html lang="{{ if $zh }}zh-Hans{{ else }}en{{ end }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ $title }} · Byte Review · {{ $name }}</title>
+  <meta name="author" content="{{ $name }}">
+  <meta name="description" content="{{ .Params.summary | default .Description | default .Site.Params.description | plainify }}">
+  {{ if .Site.Params.theme_preview }}<meta name="robots" content="noindex,follow">{{ end }}
+  {{ if not $missing }}<link rel="canonical" href="{{ .Permalink }}">{{ end }}
+  {{ range .AllTranslations }}<link rel="alternate" hreflang="{{ .Lang }}" href="{{ .Permalink }}">{{ end }}
+  {{ partial "rich-content/head.html" . }}
+  <link rel="stylesheet" href="{{ "css/ai-editorial.css" | relURL }}">
+  <script defer src="{{ "js/reading-tools.js" | relURL }}"></script>
+</head>
+<body class="ed" data-reader="ai-editorial"{{ if .Site.Params.theme_preview }} data-pagefind-ignore{{ end }}>
+  <a class="ed-skip" href="#main">{{ if $zh }}跳到正文{{ else }}Skip to content{{ end }}</a>
+  <header class="ed-header">
+    <a class="ed-brand" href="{{ .Site.Home.RelPermalink }}">Byte<span>Review</span><b>.</b></a>
+    <nav class="ed-nav" aria-label="{{ if $zh }}主导航{{ else }}Main navigation{{ end }}">
+      <a href="{{ .Site.Home.RelPermalink }}"{{ if .IsHome }} aria-current="page"{{ end }}>{{ if $zh }}本期{{ else }}Issue{{ end }}</a>
+      <a href="{{ "blog/" | relLangURL }}"{{ if eq .Section "blog" }} aria-current="location"{{ end }}>{{ if $zh }}文章{{ else }}Articles{{ end }}</a>
+      <a href="{{ "projects/" | relLangURL }}"{{ if eq .Section "projects" }} aria-current="location"{{ end }}>{{ if $zh }}项目{{ else }}Projects{{ end }}</a>
+      <a href="{{ "tags/" | relLangURL }}"{{ if eq .Section "tags" }} aria-current="location"{{ end }}>{{ if $zh }}标签{{ else }}Tags{{ end }}</a>
+    </nav>
+    <div class="ed-tools">
+      {{ range first 1 $translations }}<a class="ed-lang" href="{{ .RelPermalink }}" hreflang="{{ .Lang }}" lang="{{ .Lang }}">{{ if $zh }}EN{{ else }}中文{{ end }}</a>{{ end }}
+      <button class="ed-color" data-reader-color type="button" aria-label="{{ if $zh }}深色模式{{ else }}Dark mode{{ end }}" hidden>◐</button>
+      {{ partial "theme-switcher.html" . }}
+    </div>
+  </header>
+  <main id="main">
+    {{ if $missing }}
+      <div class="ed-error">
+        <h1>404 · {{ $title }}</h1>
+        <a href="{{ .Site.Home.RelPermalink }}">← {{ if $zh }}返回本期{{ else }}Back to the issue{{ end }}</a>
+      </div>
+    {{ else if .IsPage }}
+      {{ partial "themes/ai-editorial/single.html" . }}
+    {{ else if .IsHome }}
+      {{ partial "themes/ai-editorial/issue.html" . }}
+    {{ else }}
+      {{ partial "themes/ai-editorial/list.html" . }}
+    {{ end }}
+  </main>
+  <footer class="ed-footer">
+    <span>Byte Review · {{ $name }}</span>
+    <a href="{{ $identity.github }}">GitHub ↗</a>
+    <a href="mailto:{{ $identity.email }}">{{ if $zh }}邮件{{ else }}Email{{ end }} ↗</a>
+    <a href="{{ "theme-center/" | relLangURL }}">{{ if $zh }}主题中心{{ else }}Theme center{{ end }} ↗</a>
+  </footer>
+</body>
+</html>
