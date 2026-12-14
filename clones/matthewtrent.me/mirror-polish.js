@@ -253,8 +253,9 @@
     cleanRole();
     var locationLabel = document.querySelector('.sf-map-trigger');
     if (locationLabel) {
-      if (locationLabel.textContent.trim() !== '江西') locationLabel.textContent = '江西';
-      locationLabel.setAttribute('aria-label', '江西，中国');
+      var region = lang() === 'en' ? 'Jiangxi' : '江西';
+      if (locationLabel.textContent.trim() !== region) locationLabel.textContent = region;
+      locationLabel.setAttribute('aria-label', lang() === 'en' ? 'Jiangxi, China' : '江西，中国');
       locationLabel.removeAttribute('role');
       locationLabel.removeAttribute('tabindex');
       locationLabel.removeAttribute('aria-expanded');

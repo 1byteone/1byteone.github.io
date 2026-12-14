@@ -224,6 +224,12 @@ body.alxian-theme{background:var(--alx-bg);transition:background-color .7s cubic
 .alxian-theme a[href$="#top"] { display: inline-flex; align-items: center; min-height: 26px; min-width: 26px; }
 @media (max-width: 425px) {
   .alxian-topbar { gap: 6px; }
+  .alxian-nav-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .alxian-nav-grid > a {
+    grid-template-columns: 27px minmax(0, 1fr) 12px;
+    column-gap: 6px;
+    overflow-wrap: anywhere;
+  }
   .alxian-tools { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
   .alxian-tools .alxian-pill:not([lang]) { display: none; }
 }

@@ -35,6 +35,29 @@ ENTRY_FILES = {
 }
 
 
+# Keep the capture's scrollable rail and thin markers, expanding only the
+# buttons around them. Scope the overrides to the mirror, outside its bundles.
+PREVIEW_STYLE = """<style>
+html, body { overflow-x: clip; }
+.ed3-article__toc .ed3-article__toc-line {
+  box-sizing: border-box;
+  min-width: 24px;
+  min-height: 24px;
+}
+.ed3-article__toc .ed3-article__toc-line:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+/* The drifting cards use layer 10 and can cross the summary on resize. */
+.polaroid-life .polaroid-life__hero { z-index: 11; }
+/* The capture forces all .ed3-link elements inline with !important. */
+.ed3 .ed3__tldr-copy > a.ed3__tldr-text--link {
+  display: inline-block !important;
+  min-height: 24px;
+}
+</style>"""
+
+
 def _path_pattern(prefix: str) -> re.Pattern[str]:
     escaped_prefix = re.escape(prefix.lstrip("/"))
     # Requiring a path separator, extension, query, fragment, or string end
@@ -276,7 +299,7 @@ def copy_preview(source: Path, destination: Path, prefix: str) -> int:
                 text = text.replace(prefix + "blog/", "/blog/").replace(prefix + "projects/", "/projects/")
                 text = text.replace(prefix + "rss.xml", "/index.xml")
             if relative.name == "index.html":
-                text = text.replace("<head>", "<head><style>html,body{overflow-x:clip}</style>", 1)
+                text = text.replace("<head>", "<head>" + PREVIEW_STYLE, 1)
             if item.suffix == ".js":
                 text = text.replace("Matthew Trent | Software Engineer | Portfolio & Blog", "Jinsong Yang · AI and Backend Engineering")
                 text = text.replace(
@@ -307,7 +330,7 @@ def copy_preview(source: Path, destination: Path, prefix: str) -> int:
         f'<head><base href="{prefix}">' + "<script>try{localStorage.setItem('mirror-language','en')}catch(_){}</script>",
         1,
     )
-    english = english.replace("杨劲松 · AI 应用与后端工程", "Jinsong Yang · AI and Backend Engineering")
+    english = english.replace("<title>杨劲松 · AI 应用与后端工程</title>", "<title>Jinsong Yang · AI and Backend Engineering</title>")
     english = english.replace('href="#', 'href="' + prefix + 'en/#')
     english = english.replace('href="/blog/', 'href="/en/blog/').replace('href="/projects/', 'href="/en/projects/')
     english = english.replace('/en/blog/ai-engineering-blog-content-system/', '/blog/ai-engineering-blog-content-system/')
