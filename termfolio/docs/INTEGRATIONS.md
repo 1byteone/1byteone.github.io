@@ -3,7 +3,7 @@
 ## Integration Map
 
 - Local markdown content
-  - Files: `content/posts/*.md`, `lib/posts.ts`
+  - Files: `../content/{zh,en}/blog/<slug>/index.md`, `lib/posts.ts`
   - Purpose: journal/notebook content source
   - Required env: none
 - Site, Arabic, lab, and card config

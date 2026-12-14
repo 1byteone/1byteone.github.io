@@ -10,7 +10,7 @@ For design-specific iteration guidance, also read `docs/DESIGN_HANDOFF.md`.
 - Purpose: personal portfolio, journal/notebook, experiment lab, digital card, and no-login utility tools.
 - Identity: CLI-first shell, terminal command language, dark atmospheric frame, readable editorial article surfaces.
 - Content model: local markdown and TypeScript config files. There is no active CMS or database dependency for posts.
-- Bilingual model: English routes plus Arabic routes under `/ar`. Arabic UI uses Thmanyah fonts; terminal commands stay in English.
+- The Chinese homepage and English entry at `/en/` are published under `/themes/engineer-terminal/termfolio/`. The English entry links to the Hugo archive at `/en/blog/`. Upstream Arabic routes remain under `/ar`.
 - Default theme: `vercel` through `components/theme-picker.tsx`.
 
 ## Active Architecture
@@ -51,7 +51,7 @@ For design-specific iteration guidance, also read `docs/DESIGN_HANDOFF.md`.
 - `/` is a CLI-style landing page with a boot terminal, profile signal, useful tools, lab links, and recent journal entries.
 - `/blog` is a searchable notebook/archive. Arabic copy calls it "the notebook" rather than a corporate blog.
 - `/blog/[slug]` renders markdown posts with reading controls, digest cards, table of contents, related posts, and comments.
-- `/about` is a resume/dossier page. `/ar/about` should preserve the same substance as English, including education and certifications.
+- `/about` is a resume/dossier page. `/ar/about` should preserve the same substance as the main page, including education and certifications.
 - `/lab` is a playground for public experiments. It is not a formal project or case-study section.
 - `/tools` is a practical no-login utility index.
 - `/tools/splitter` is a richer bill splitter with payers, amounts paid, portions, tax/service, and a settlement message.
@@ -62,15 +62,15 @@ For design-specific iteration guidance, also read `docs/DESIGN_HANDOFF.md`.
 
 Primary post file: `lib/posts.ts`
 
-- Reads `content/posts/*.md`.
+- Reads `../content/{zh,en}/blog/<slug>/index.md`.
 - Uses `gray-matter` for frontmatter.
-- Filters to `status: "published"`.
+- Hides drafts and explicit non-published statuses. Missing status defaults to published.
 - Extracts headings with `github-slugger`.
 - Exposes `getAllPosts()`, `getPostBySlug(slug)`, `getPostsByTag(tag)`, and `getAllTags()`.
 
 Other content sources:
 
-- `content/site.ts` - English identity, resume, socials, terminal config, and metadata.
+- `content/site.ts` - Identity, resume, socials, terminal config, and metadata.
 - `content/locale.ts` - Arabic UI copy, Arabic resume content, and route labels.
 - `content/lab.ts` - lab experiments and utility tool registry.
 - `content/card.md` - digital card and vCard content.
@@ -148,7 +148,7 @@ Inspect these first before route, content, or UI changes:
 - Keep Arabic copy polished and natural, not literal translation.
 - Do not present lab items as formal projects or case studies.
 - Keep the tools useful without account creation or server-side storage unless explicitly requested.
-- When editing contact/about Arabic, preserve the same factual coverage as the English resume page.
+- When editing contact/about Arabic, preserve the same factual coverage as the main resume page.
 
 ## Validation Commands
 

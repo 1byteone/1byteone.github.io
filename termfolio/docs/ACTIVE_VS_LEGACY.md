@@ -94,7 +94,7 @@ Use this when deciding what is part of the current product and what is older dri
 - `content/locale.ts`
 - `content/lab.ts`
 - `content/card.md`
-- `content/posts/*.md`
+- `../content/{zh,en}/blog/<slug>/index.md`
 - `lib/posts.ts`
 - `lib/format-post-date.ts`
 - `lib/card.ts`

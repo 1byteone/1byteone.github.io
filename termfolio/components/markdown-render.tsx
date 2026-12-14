@@ -95,7 +95,7 @@ function resolveMarkdownImageSrc(value?: string): string {
   const imageSegment = withoutPublic.indexOf("images/")
   if (imageSegment >= 0) return `/${withoutPublic.slice(imageSegment)}`
 
-  // Article Markdown is stored in content/posts, while static files are
+  // Articles come from Hugo bundles, while Termfolio assets are
   // served from public/. Keep a relative image usable after the Markdown is
   // rendered by resolving it against the blog asset directory.
   return `/images/blog/${withoutPublic.replace(/^(?:\.\.\/|\.\/)+/, "")}`

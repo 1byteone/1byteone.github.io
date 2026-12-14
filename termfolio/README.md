@@ -1,9 +1,13 @@
 # YOYO / Termfolio
 
-This directory is the standalone Next.js terminal portfolio for the `dev_termfolio` branch.
+The main Pages workflow builds this Next.js terminal portfolio at [Termfolio](https://1byteone.github.io/themes/engineer-terminal/termfolio/).
 It is based on [wa1939/termfolio](https://github.com/wa1939/termfolio), which is MIT licensed.
 The upstream terminal-native layout and interactive tools are retained while the identity,
 avatar, journal, lab records, and contact surface are customized for Jinsong Yang.
+
+## Shared articles
+
+Run commands from the Termfolio directory. The post loader reads the repository's `content/zh/blog` and `content/en/blog` page bundles. For a standalone checkout set `TERMFOLIO_CONTENT_ROOT` to the directory containing `zh` and `en`. Legacy files under `termfolio/content/posts` are kept for comparison only. New articles belong in Hugo. The English terminal homepage links to the English Hugo article archive.
 
 ## Run locally
 
@@ -22,7 +26,7 @@ npm run lint
 npm run build
 ```
 
-Content lives in `content/site.ts`, `content/card.md`, `content/lab.ts`, and `content/posts/`.
+Content lives in `content/site.ts`, `content/card.md`, `content/lab.ts`, and `../content/{zh,en}/blog/<slug>/index.md`.
 The non-human engineering IP is `public/engineer-terminal-avatar.png`.
 
 Article fallback artwork and the related-illustration shelf use a local Bitmap

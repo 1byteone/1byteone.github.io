@@ -1,16 +1,16 @@
-# Waleed Alhamed — Personal Website
+# Jinsong Yang — Termfolio
 
 ## Overview
 
 Terminal/CLI-themed personal website built with Next.js 15 (App Router) + React 19 + TypeScript + Tailwind CSS. Features a journal (blog), about page, contact page, and interactive terminal components.
 
-**Live URL**: https://waleedalghamdi.com
+**Live URL**: https://1byteone.github.io/themes/engineer-terminal/termfolio/
 
 ## Tech Stack
 
 - **Framework**: Next.js 15 (App Router, static export via `next build`)
 - **UI**: React 19, Tailwind CSS 3, custom CSS variables (`--term-*` design tokens)
-- **Content**: Local markdown files in `content/posts/` with gray-matter frontmatter
+- **Content**: Local markdown files in `../content/{zh,en}/blog/<slug>/index.md` with gray-matter frontmatter
 - **Markdown pipeline**: unified → remark-parse → remark-gfm → remark-rehype → rehype-slug → rehype-highlight → rehype-react
 - **Email**: Resend API (newsletter subscribe + new-post notifications)
 - **Comments**: Giscus (GitHub Discussions)
@@ -52,7 +52,7 @@ lib/
   format-post-date.ts   — Date formatting utility
 
 content/
-  posts/*.md            — Blog posts (frontmatter: title, date, tags, status, language)
+  posts/*.md            — Historical snapshots, ignored by the loader
   site.ts               — Site configuration (name, bio, experience, skills, socials)
 ```
 
@@ -88,18 +88,18 @@ Posts with `language: "ar"` in frontmatter render RTL:
 
 ### Adding a Blog Post
 
-Create a `.md` file in `content/posts/`:
+Create a page bundle at `../content/{zh,en}/blog/<slug>/index.md`:
 
 ```yaml
 ---
 title: "Post Title"
 date: "2026-01-15"
-author: "Waleed Alhamed"
+author: "Jinsong Yang"
 excerpt: "Brief description"
 coverImage: "/images/blog/cover.jpg"
 tags: ["strategy", "technology"]
 status: "published"    # "draft" posts are hidden
-language: "en"         # "ar" for Arabic RTL
+language: "en"
 ---
 
 Markdown content here...
@@ -111,12 +111,12 @@ Markdown content here...
 |-------|----------|---------|-------|
 | title | yes | "Untitled" | |
 | date | yes | now | ISO date string |
-| author | no | "Waleed Alhamed" | |
-| excerpt | no | "" | Used in cards and OG tags |
+| author | no | "Jinsong Yang" | |
+| excerpt | no | summary or "" | Used in cards and OG tags |
 | coverImage | no | none | Path relative to public/ |
 | tags | no | [] | Array of strings |
-| status | yes | "draft" | Must be "published" to show |
-| language | no | "en" | "ar" enables RTL |
+| status | no | "published" | A true draft flag always hides a post |
+| language | no | Source directory | zh or en |
 
 ## API Routes
 
@@ -137,9 +137,9 @@ Markdown content here...
 |----------|----------|-------------|
 | `RESEND_API_KEY` | yes | Resend API key for email |
 | `RESEND_AUDIENCE_ID` | yes | Resend audience ID |
-| `RESEND_FROM_EMAIL` | no | Sender email (default: `Waleed <noreply@walhamed.com>`) |
+| `RESEND_FROM_EMAIL` | no | Sender email, derived from the site name and host by default |
 | `NOTIFY_SECRET` | yes | Secret for notify endpoint auth |
-| `NEXT_PUBLIC_SITE_URL` | no | Site URL (default: `https://waleedalghamdi.com`) |
+| `NEXT_PUBLIC_SITE_URL` | no | Site URL (default: `https://1byteone.github.io/themes/engineer-terminal/termfolio/`) |
 | `NEXT_PUBLIC_NASA_API_KEY` | no | NASA APOD widget API key |
 
 ## Commands

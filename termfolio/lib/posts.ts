@@ -29,10 +29,11 @@ export interface Post {
 
 type ContentLanguage = "zh" | "en"
 
-function postsDirectory(language: ContentLanguage = "zh") {
-  return language === "zh"
-    ? path.join(process.cwd(), "..", "content", "zh", "blog")
-    : path.join(process.cwd(), "content", "posts")
+// Both languages use the same page bundles as Hugo. A standalone export can
+// point at a checkout's content directory without duplicating its articles.
+function postsDirectory(language: ContentLanguage) {
+  const root = process.env.TERMFOLIO_CONTENT_ROOT || path.resolve(process.cwd(), "..", "content")
+  return path.join(root, language, "blog")
 }
 
 // Keep the article index useful even when a synced Markdown file does not carry
@@ -148,7 +149,7 @@ function parsePost(filePath: string, language: ContentLanguage): ParsedPost {
     slug,
     date: data.date ? new Date(data.date).toISOString() : new Date().toISOString(),
     author: data.author || siteConfig.name,
-    excerpt: data.excerpt || "",
+    excerpt: data.excerpt || data.summary || "",
     content,
     coverImage,
     tags,
@@ -156,7 +157,7 @@ function parsePost(filePath: string, language: ContentLanguage): ParsedPost {
     views: 0,
     language: data.language || language,
     headings,
-    status: data.status || "draft",
+    status: data.draft ? "draft" : data.status || "published",
   }
 }
 
@@ -166,18 +167,13 @@ export async function getAllPosts(language: ContentLanguage = "zh"): Promise<Pos
     return []
   }
 
-  const files = fs.readdirSync(postsDir).flatMap((entry) => {
-    const entryPath = path.join(postsDir, entry)
-    if (language === "zh" && fs.statSync(entryPath).isDirectory()) {
-      const indexPath = path.join(entryPath, "index.md")
-      return fs.existsSync(indexPath) ? [path.relative(postsDir, indexPath)] : []
-    }
-    return entry.endsWith(".md") ? [entry] : []
-  })
-
-  const parsedPosts = files
-    .map((file) => parsePost(path.join(postsDir, file), language))
-    .filter((p) => p.status === "published" || language === "zh")
+  // Ignore section indexes, loose Markdown and resource notes inside bundles.
+  const parsedPosts = fs.readdirSync(postsDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => path.join(postsDir, entry.name, "index.md"))
+    .filter((file) => fs.existsSync(file))
+    .map((file) => parsePost(file, language))
+    .filter((post) => post.status === "published")
 
   // Give every current article a distinct local Bitmap cover. The assignment
   // is based on slug order instead of request order, so the same article does
