@@ -1,5 +1,5 @@
 {{- $theme := lower (default "ai-terminal" (index .Site.Params "site_theme")) -}}
-{{- if eq $theme "ai-terminal" -}}
+{{- if in (slice "ai-terminal" "lzw-archive") $theme -}}
   {{ partial "themes/engineer-terminal/not-found.html" . }}
 {{- else if eq $theme "bloggpt" -}}
   {{ partial "themes/bloggpt/not-found.html" . }}

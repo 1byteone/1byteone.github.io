@@ -276,6 +276,6 @@ hugoblox:
 # Select a presentation theme without changing content or data.
 # Available values include: lzw-archive, cyberpunk2077, ai-terminal, astro-tui-portfolio, termfolio, emil-pixel-terminal, minimal, oil, alxian, bloggpt.
 # Minimal child variants are selected with minimal_variant.
-site_theme: ai-terminal
+site_theme: lzw-archive
 theme_preview: false
 minimal_variant: astropaper

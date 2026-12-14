@@ -371,7 +371,7 @@
 
         // 控制台彩蛋
         console.log(
-            '%c 李知旺 / AI Agent 工程师 ',
+            '%c ' + document.title + ' ',
             'background: #0a0908; color: #ff6b1a; font-size: 16px; padding: 8px 16px; font-weight: 900; letter-spacing: 0.2em;'
         );
         console.log(

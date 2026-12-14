@@ -56,7 +56,7 @@ hugo server --disableFastRender
 hugo --gc --minify
 ```
 
-当前分支根路径默认使用 `ai-terminal`；`config/_default/params.yaml` 中的 `site_theme` 控制默认主题，Minimal 的 `minimal_variant` 仅在 Minimal 主题下生效。`dev_theme_min` 的根路径默认是 Minimal，五个子主题预览位于：
+根路径默认使用「杨劲松个人档案」(`lzw-archive`)，中文版位于 `/`，英文版位于 `/en/`。已设置浏览器默认主题的访客会保留自己的选择。`config/_default/params.yaml` 中的 `site_theme` 控制默认主题，Minimal 的 `minimal_variant` 仅在 Minimal 主题下生效。`dev_theme_min` 的根路径默认是 Minimal，五个子主题预览位于：
 
 - `/themes/minimal/astro-blog/`
 - `/themes/minimal/astropaper/`
@@ -68,7 +68,7 @@ hugo --gc --minify
 
 `dev_theme_minimal-tech` 将 `minimal_variant` 设为 `astropaper`，根路径提供 YOYO Engineering Notes 首页、`/blog` 文章搜索与分页、`/projects` 项目案例、`/about` 关于页面，以及带目录、阅读进度和代码复制的文章详情页。
 
-`ai-engineering` 是六种 AI 工程视觉方向共用的父级底座，统一内容模型与能力证据链，不依赖 Minimal 主题。当前分支以 Engineer Terminal 作为根路径主题，并提供文章、项目、工程日志、故障复盘与架构决策页面。主题中心 `/theme-center/` 汇总注册主题，支持按场景和状态筛选、双语名称搜索、收藏、预览及设置浏览器默认主题；主题默认值保存在当前浏览器中。`Astro TUI 终端作品集`、`Termfolio` 与 `Emil 像素终端` 已作为终端家族的可预览子主题集中接入 `/themes/engineer-terminal/` 下，复用同一套文章、项目和双语内容源。
+`ai-engineering` 是六种 AI 工程视觉方向共用的父级底座，统一内容模型与能力证据链，不依赖 Minimal 主题。个人档案首页链接到人物志 `/about.html` 与简历 `/resume.html`。文章、项目和 404 页面沿用 Engineer Terminal 模板。主题中心 `/theme-center/` 汇总注册主题，支持按场景和状态筛选、双语名称搜索、收藏、预览及设置浏览器默认主题；主题默认值保存在当前浏览器中。`Astro TUI 终端作品集`、`Termfolio` 与 `Emil 像素终端` 已作为终端家族的可预览子主题集中接入 `/themes/engineer-terminal/` 下，复用同一套文章、项目和双语内容源。
 
 ## 内容维护
 

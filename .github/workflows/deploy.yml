@@ -460,6 +460,12 @@ jobs:
           test -s public/themes/minimal/en/blog/rag-basic-pipeline/index.html
           test -s public/themes/minimal/css/minimal-theme.css
           test -s public/index.html
+          if [[ "${{ github.ref }}" == "refs/heads/main" ]]; then
+            for home in public/index.html public/en/index.html; do
+              grep -Eq 'data-theme-current="?lzw-archive"?[ >]' "$home"
+              grep -q 'data-theme-root-home' "$home"
+            done
+          fi
           test -s public/about.html
           test -s public/resume.html
           test -s public/lzw-archive.css

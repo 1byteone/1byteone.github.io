@@ -116,6 +116,23 @@ body::before {
     gap: 0.8rem;
 }
 
+.archive-tag .archive-language {
+    color: var(--paper);
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.5rem;
+    min-height: 2.75rem;
+}
+
+@media (max-width: 800px) {
+    .archive-tag .stamp, .archive-tag .divider { display: none; }
+}
+
+@media (max-width: 480px) {
+    .archive-tag .archive-id { letter-spacing: 0; }
+    .archive-tag .dot { display: none; }
+}
+
 .dot {
     width: 8px;
     height: 8px;
@@ -433,6 +450,9 @@ body::before {
 }
 
 /* 角落坐标 */
+/* Reserve space below the stats for both archive stamps at every breakpoint. */
+.archive-mode .hero { padding-bottom: 6rem; }
+
 .corner {
     position: absolute;
     font-family: var(--font-mono);
@@ -743,7 +763,8 @@ body::before {
 }
 
 .lab .section-line { background: var(--orange); }
-.lab .section-title { color: var(--paper); }
+.lab .title-text, .lab .section-title { color: var(--paper); }
+.lab .section-subtitle a { color: var(--mustard); }
 .lab .title-num { color: var(--mustard); }
 .lab .section-subtitle { color: var(--paper-dark); }
 

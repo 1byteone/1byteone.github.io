@@ -235,7 +235,7 @@
   const preferredId = readPreference();
   const rootHome = managers.find((manager) => manager.hasAttribute("data-theme-root-home"));
 
-  if (rootHome && preferredId) {
+  if (rootHome && preferredId && preferredId !== rootHome.dataset.themeCurrent) {
     const selected = getTheme(rootHome, preferredId);
     if (selected) {
       const target = selected.dataset.themePath;

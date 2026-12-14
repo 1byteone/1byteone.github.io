@@ -3,13 +3,22 @@
 identity:
   name: 杨劲松
   name_en: Jinsong Yang
+  role_en: Java Backend & AI Application Developer
   role: Java 后端工程师 / AI 应用开发
+  location_en: Nanchang, China
   location: 南昌 / 中国
   email: yjs_0831@qq.com
   github: https://github.com/1byteone
   github_label: github.com/1byteone
+  hero_note_en: I build reliable services for complex applications.
   hero_note: 把复杂系统做得清晰、可靠，并真正解决问题。
+  bio_en: I work on Java microservices, high concurrency, retrieval-augmented generation and tool use in AI agents.
   bio: Java 后端与 AI 应用融合开发，关注微服务、高并发、RAG 检索与 Agent 工具调用。
+typewriter_en:
+  - Building RAG search systems.
+  - Developing AI agents.
+  - Connecting Python to Spring Cloud.
+  - Tracing performance bottlenecks.
 typewriter:
   - 构建 RAG 智能检索系统。
   - 设计 AI 智能体应用。
@@ -21,6 +30,11 @@ projects:
     status_class: status-live
     category: Java / 分布式
     tags: [Spring Boot 3, Spring Cloud, Redis, RocketMQ]
+    title_en: Distributed Cloud Store
+    tagline_en: An e-commerce platform built with Spring Cloud Alibaba
+    description_en: I migrated a monolith to microservices, adding a gateway, service discovery, caching, search, messaging and distributed transactions.
+    evidence_en: I integrated 11 middleware components and tested 10,000 concurrent requests.
+    scenario_en: During flash sales, Redis reserves stock, Redisson locks prevent overselling and RocketMQ queues database writes.
     title: 分布式微云商城
     tagline: SpringCloud Alibaba 微服务电商平台
     description: 从单体到微服务的完整实践，覆盖网关、注册配置、缓存、搜索、消息与分布式事务。
@@ -33,6 +47,11 @@ projects:
     status_class: status-dev
     category: AI / RAG
     tags: [Python, FastAPI, LangGraph, ChromaDB]
+    title_en: Agricultural Q&A
+    tagline_en: A goal-driven agent with domain-specific retrieval
+    description_en: The service processes PDFs, retrieves passages and streams structured answers through FastAPI with conversation history.
+    evidence_en: It supports source tracking, confidence scores and MCP integration.
+    scenario_en: The agent routes each question to a private knowledge base, general knowledge or external tools.
     title: 农业知识问答系统
     tagline: 目标导向型 Agent + 领域 RAG
     description: 从 PDF 文档预处理、向量检索到 FastAPI 接口的完整闭环，支持多轮记忆、SSE 流式输出与结构化结果。
@@ -43,38 +62,65 @@ projects:
 progress:
   - id: P-01
     date: 2026.09 — 至今
+    date_en: Sep 2026 – present
+    title_en: AI search and recommendations
+    description_en: During my internship at Jiangxi Chuanxi Education Technology, I am connecting a RAG retrieval service to Spring Cloud microservices.
     title: AI 驱动搜索与推荐系统
     description: 在江西传习教育科技有限公司实习，构建 RAG 检索服务并接入 Spring Cloud 微服务。
   - id: P-02
     date: 持续沉淀
+    date_en: Ongoing
+    title_en: Java microservices under load
+    description_en: I build and load-test services using Redis, RocketMQ, Elasticsearch, Seata and Sentinel.
     title: Java 微服务与高并发
     description: 围绕 Redis、RocketMQ、Elasticsearch、Seata 与 Sentinel 完成项目化练习和压测。
   - id: P-03
     date: 持续沉淀
+    date_en: Ongoing
+    title_en: AI application engineering
+    description_en: I use Python, LangChain, FastAPI and agent tools to turn model calls into testable services.
     title: AI 应用工程化
     description: 用 Python、LangChain、FastAPI 和 Agent 工具调用，把模型能力组织成可测试服务。
 achievements:
   - icon: 🎓
+    title_en: Software Engineering
+    meta_en: 2023 – 2027
+    description_en: Undergraduate at Jiangxi Agricultural University, class of 2027
     title: 软件工程本科
     meta: 2023 — 2027
     description: 江西农业大学 · 全日制本科 · 2027 届
   - icon: ↗
+    title_en: Top 15% by GPA
+    meta_en: CET-4
+    description_en: Academic standing in my major and English proficiency
     title: GPA 专业前 15%
     meta: CET-4
     description: 学业与英语能力的可验证记录
   - icon: ◈
+    title_en: 11 middleware components
+    meta_en: Cloud Store
+    description_en: Nacos, Gateway, Redis, Elasticsearch, RocketMQ and Seata
     title: 11 个中间件实战
     meta: 微服务商城
     description: Nacos、Gateway、Redis、ES、RocketMQ、Seata 等
   - icon: ◎
+    title_en: 10,000 concurrent requests
+    meta_en: Flash sales
+    description_en: Redis stock reservations, Redisson locks and asynchronous RocketMQ writes
     title: 万级并发压测
     meta: 秒杀链路
     description: Redis 预扣库存 + Redisson 锁 + RocketMQ 异步落库
   - icon: ⌁
+    title_en: Seven failure modes
+    meta_en: AI agents
+    description_en: Troubleshooting retrieval timeouts and failed tool calls
     title: 7 类故障定位
     meta: AI Agent
     description: 覆盖向量召回超时、工具调用失效等问题
   - icon: ⌘
+    title_en: Java and Python integration
+    meta_en: Teamwork
+    description_en: API contracts, code reviews and documentation
     title: Java / Python 跨语言联调
     meta: 工程协作
     description: 接口契约、CodeReview 与文档沉淀
