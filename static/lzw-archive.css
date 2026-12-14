@@ -15,6 +15,7 @@
 
     /* 强调色 */
     --orange:     #ff6b1a;       /* 工业橙 */
+    --orange-text: #963811;
     --orange-dim: #d4570f;
     --red:        #c8412c;       /* 朱砂红 */
     --blue:       #1a3a52;       /* 档案蓝 */
@@ -116,6 +117,12 @@ body::before {
     gap: 0.8rem;
 }
 
+.archive-mode .theme-manager { --tm-muted: #4f5053; }
+
+.archive-mode :is(#hero, #projects, #skills, #experience, #blog, #contact, #works) {
+    scroll-margin-top: 5rem;
+}
+
 .archive-tag .archive-language {
     color: var(--paper);
     display: inline-grid;
@@ -186,7 +193,7 @@ body::before {
 
 .file-code { opacity: 0.5; }
 .file-id {
-    color: var(--orange);
+    color: var(--orange-text);
     font-weight: 500;
     border-bottom: 1px dashed var(--orange-dim);
     padding-bottom: 1px;
@@ -260,7 +267,7 @@ body::before {
 }
 
 .type-prefix {
-    color: var(--orange);
+    color: var(--orange-text);
     font-weight: 700;
 }
 
@@ -1109,7 +1116,7 @@ body::before {
 }
 
 .progress-id {
-    color: var(--orange);
+    color: var(--orange-text);
     font-weight: 700;
 }
 
@@ -1180,7 +1187,7 @@ body::before {
 .achievement-meta {
     font-family: var(--font-mono);
     font-size: 0.7rem;
-    color: var(--orange);
+    color: var(--orange-text);
     text-transform: uppercase;
     letter-spacing: 0.1em;
     margin: 0 0 0.5rem;

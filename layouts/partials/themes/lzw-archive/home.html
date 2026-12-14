@@ -29,7 +29,7 @@
             {{ partial "theme-switcher.html" . }}
         </div>
     </header>
-    <section class="hero">
+    <section class="hero" id="hero">
         <div class="noise-layer" aria-hidden="true"></div>
         <div class="scanlines" aria-hidden="true"></div>
         <div class="tape tape-tl" aria-hidden="true"></div>
@@ -51,7 +51,7 @@
         <div class="corner corner-br" aria-hidden="true"><span>SIG:OK</span><span>★ REC</span></div>
     </section>
     <main class="works" id="works">
-        <div class="section-header">
+        <div class="section-header" id="projects">
             <div class="section-line"></div>
             <h2 class="section-title"><span class="title-num">§01</span><span class="title-text">{{ if $zh }}作品索引{{ else }}Projects{{ end }}</span><span class="title-num">/ INDEX</span></h2>
             <p class="section-subtitle">{{ if $zh }}来自项目详情页的真实内容 — 点击卡片查看代码与技术记录{{ else }}Explore the source code and technical notes for each project.{{ end }}</p>
@@ -70,7 +70,7 @@
                     <div class="card-actions"><a href="{{ $project.code_url }}" class="card-link" target="_blank" rel="noopener"><span>{{ cond $zh $project.code_label "View code" }}</span><span class="link-arrow">↗</span></a></div></div>
             </article>{{ end }}
         </div>
-        <div class="in-progress">
+        <div class="in-progress" id="experience">
             <div class="section-header">
                 <div class="section-line"></div>
                 <h2 class="section-title"><span class="title-num">§02</span><span class="title-text">{{ if $zh }}进行中{{ else }}Current work{{ end }}</span><span class="title-num">/ IN PROGRESS</span></h2>
@@ -86,7 +86,7 @@
             </div>
         </div>
     </main>
-    <section class="lab">
+    <section class="lab" id="blog">
         <div class="section-header">
             <div class="section-line"></div>
             <h2 class="section-title"><span class="title-num">§03</span><span class="title-text">{{ if $zh }}实验残篇{{ else }}Recent articles{{ end }}</span><span class="title-num">/ FIELD NOTES</span></h2>
@@ -94,7 +94,7 @@
         </div>
         <div class="shards">{{ range $index, $post := first 6 $posts }}<a href="{{ $post.RelPermalink }}" class="shard"><span class="shard-num">S/{{ printf "%03d" (add $index 1) }}</span><span class="shard-title">{{ $post.Title }}</span><span class="shard-date">{{ $post.Date.Format "2006·01" }}</span></a>{{ end }}</div>
     </section>
-    <section class="achievements">
+    <section class="achievements" id="skills">
         <div class="section-header">
             <div class="section-line"></div>
             <h2 class="section-title"><span class="title-num">§04</span><span class="title-text">{{ if $zh }}能力证据{{ else }}Experience{{ end }}</span><span class="title-num">/ EVIDENCE</span></h2>
@@ -109,7 +109,7 @@
             {{ end }}
         </div>
     </section>
-    <footer class="archive-footer">
+    <footer class="archive-footer" id="contact">
         <div class="footer-divider"><span class="dash">— — —</span><span class="footer-stamp">END OF FILE</span><span class="dash">— — —</span></div>
         <div class="contact-grid"><a href="mailto:{{ $profile.identity.email }}" class="contact-item"><span class="contact-label">EMAIL</span><span class="contact-value">{{ $profile.identity.email }}</span></a><a href="{{ $profile.identity.github }}" class="contact-item" target="_blank" rel="noopener"><span class="contact-label">GITHUB</span><span class="contact-value">{{ $profile.identity.github_label }}</span></a><a href="{{ "resume.html" | relURL }}" class="contact-item" target="_blank" rel="noopener"><span class="contact-label">RESUME{{ if not $zh }} (CHINESE){{ end }}</span><span class="contact-value">{{ $name }} · {{ $role }}</span></a><a href="{{ (index $profile.projects 0).code_url }}" class="contact-item" target="_blank" rel="noopener"><span class="contact-label">FEATURED</span><span class="contact-value">{{ with index $profile.projects 0 }}{{ cond $zh .title .title_en }}{{ end }} ↗</span></a></div>
         <div class="footer-bottom">
