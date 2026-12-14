@@ -77,6 +77,9 @@ class Page(HTMLParser):
                 require(url.path, self.path)
 
 
+# Browsers request this fallback on pages without a theme-specific icon.
+require("/favicon.ico", "site icon")
+
 for language in ("", "en/"):
     home = Page("/" + language)
     if home.current != {"lzw-archive"}:
