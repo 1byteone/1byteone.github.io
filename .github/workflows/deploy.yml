@@ -89,7 +89,7 @@ jobs:
           TZ: America/New_York
         run: |
           set -euo pipefail
-          for theme in oil minimal alxian bloggpt engineer-terminal cyberpunk2077 lzw-archive ai-product-studio \
+          for theme in oil minimal alxian bloggpt engineer-terminal cyberpunk2077 lzw-archive ai-product-studio ai-minimal-tech \
             astro-tui-portfolio emil-pixel-terminal minimal-astro-blog minimal-astropaper \
             minimal-astro-erudite minimal-pudding minimal-miniblog; do
             case "$theme" in

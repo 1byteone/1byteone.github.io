@@ -1,5 +1,7 @@
 {{- $theme := lower (default "ai-terminal" (index .Site.Params "site_theme")) -}}
-{{- if eq $theme "lzw-archive" -}}
+{{- if eq $theme "ai-minimal-tech" -}}
+  {{ partial "themes/ai-minimal-tech/home.html" . }}
+{{- else if eq $theme "lzw-archive" -}}
   {{ partial "themes/engineer-terminal/single.html" . }}
 {{- else if eq $theme "cyberpunk2077" -}}
   {{ partial "themes/cyberpunk2077/single.html" . }}

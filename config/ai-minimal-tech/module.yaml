@@ -1,0 +1,15 @@
+# The shared blog indexes explicitly set layout: blog. Give this preview
+# its own full-page template before Hugo selects the Hugo Blox base layout.
+mounts:
+  - source: layouts/partials/themes/ai-minimal-tech/home.html
+    target: layouts/docs/blog.html
+  - source: layouts
+    target: layouts
+  - source: assets
+    target: assets
+  - source: static
+    target: static
+  - source: assets/media
+    target: static/media
+    files:
+      - '!ai-lab/library/**'

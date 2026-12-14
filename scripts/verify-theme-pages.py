@@ -30,6 +30,7 @@ class Page(HTMLParser):
         self.options = {}
         self.visits = set()
         self.covers = set()
+        self.artwork = set()
         self.current = set()
         self.ids = set()
         self.links = set()
@@ -53,6 +54,11 @@ class Page(HTMLParser):
             self.visits.add(attrs["href"])
         if "tc-preview-image" in attrs.get("class", "").split():
             self.covers.add(attrs["src"])
+        if tag in ("source", "img") and "/ai-minimal-tech/studio" in attrs.get("srcset", ""):
+            for candidate in attrs["srcset"].split(","):
+                image = candidate.strip().split()[0]
+                self.artwork.add(image)
+                require(image, self.path)
         if tag == "link" and attrs.get("rel") not in ("stylesheet", "icon", "preload", "modulepreload"):
             return
         for name in ("src", "poster", "href"):
@@ -71,12 +77,21 @@ for language in ("", "en/"):
     missing = HOME_ANCHORS - home.ids
     if missing:
         errors.append(f"{home.path}: missing home anchors {sorted(missing)}")
-    if len(home.options) < 18:
+    if len(home.options) < 19:
         errors.append(f"{home.path}: only {len(home.options)} themes")
     if home.options.get("lzw-archive") != "/themes/lzw-archive/" + language:
         errors.append(f"{home.path}: incorrect personal archive route")
     if home.options.get("ai-lab") != "/" + language + "ai-lab/":
         errors.append(f"{home.path}: incorrect lab route")
+    tech = "/themes/ai-minimal-tech/" + language
+    if home.options.get("ai-minimal-tech") != tech:
+        errors.append(f"{home.path}: incorrect minimal tech route")
+    for suffix in ("", "blog/", "blog/rag-basic-pipeline/", "projects/", "projects/ecommerce-rag-search/", "404.html"):
+        page = Page(tech + suffix)
+        if not suffix and len(page.artwork) != 4:
+            errors.append(f"{page.path}: expected two sizes of day and night artwork")
+        if page.current != {"ai-minimal-tech"} or ORIGIN + tech not in page.links:
+            errors.append(f"{page.path}: incorrect minimal tech template or home link")
     centers = ["/" + language + "theme-center/"]
     # Derive expected catalogs from registered routes. A directory scan alone
     # would silently skip a preview if its entire catalog failed to build.
@@ -104,7 +119,15 @@ for language in ("", "en/"):
     print(f"{home.path}: checked {len(home.options)} previews and {len(centers)} catalogs")
 
 mirror = "/themes/matthewtrent/"
-for asset in ("resume-yang-jinsong.html", "media/gallery-thumb/img-5592.jpg"):
+for entry in (mirror, mirror + "en/"):
+    index = require(entry, mirror)
+    if index.is_file() and 'bannerImgUrl:"https://raw.githubusercontent.com/' in index.read_text(encoding="utf-8"):
+        errors.append(f"{entry}: external thumbnail in mirror data")
+for asset in ("resume-yang-jinsong.html", "media/gallery-thumb/img-5592.jpg",
+              "media/blog-library/article-covers/agriculture-rag.jpg",
+              "media/blog-library/article-covers/fastapi-ai-streaming.jpg",
+              "media/blog-library/article-covers/java-high-concurrency.jpg",
+              "media/blog-library/article-covers/rag-basic-pipeline.jpg"):
     require(mirror + asset, mirror)
 for file in ("index.original.html", "index.test-hydrate.html"):
     if (ROOT / mirror[1:] / file).exists():

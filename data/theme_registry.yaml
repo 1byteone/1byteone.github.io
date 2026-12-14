@@ -70,9 +70,9 @@ themes:
     description: Explain technical depth and engineering decisions with clarity
     description_zh: 清晰呈现技术深度、工程思维与个人成长
     short_label: MIN TECH
-    version: 0.1.0
-    status: planned
-    scope: home-only
+    version: 1.0.0
+    status: preview
+    scope: site
     category: knowledge
     preview_style: minimal
     tags: [technical writing, reading, knowledge base]
@@ -81,8 +81,17 @@ themes:
     role: child
     focus: Technical writing and project portfolio
     focus_zh: 技术文章与项目作品集
-    available: false
-    default_selectable: false
+    home_template: themes/ai-minimal-tech/home.html
+    stylesheet: css/ai-minimal-tech.css
+    script: js/ai-minimal-tech.js
+    base_path: /themes/ai-minimal-tech/
+    preview_path: /themes/ai-minimal-tech/
+    showcase_image: /images/theme-center/ai-minimal-tech.webp
+    showcase_alt_zh: 极简技术博客首页的松林书房插画与工程笔记列表
+    showcase_alt_en: Minimal Tech Blog homepage with a mountainside studio illustration and engineering notes
+    available: true
+    default_selectable: true
+    supports: [home, list, single, projects, blog]
   - id: ai-terminal
     label: Engineer Terminal
     label_zh: 工程师终端

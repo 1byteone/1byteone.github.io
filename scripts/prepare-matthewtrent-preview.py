@@ -48,6 +48,11 @@ html, body { overflow-x: clip; }
   outline: 2px solid currentColor;
   outline-offset: -2px;
 }
+.ed3 button.ed3-link,
+.ed3 button.ed3__section-tabs__tab,
+.ed3 button.ed3-evo__version-label {
+  min-height: 24px;
+}
 /* The drifting cards use layer 10 and can cross the summary on resize. */
 .polaroid-life .polaroid-life__hero { z-index: 11; }
 /* The capture forces all .ed3-link elements inline with !important. */
@@ -300,6 +305,18 @@ def copy_preview(source: Path, destination: Path, prefix: str) -> int:
                 text = text.replace(prefix + "rss.xml", "/index.xml")
             if relative.name == "index.html":
                 text = text.replace("<head>", "<head>" + PREVIEW_STYLE, 1)
+                # Hydration can recreate thumbnails after the mirror has
+                # personalized the DOM. Use the local artwork in its data too.
+                covers = {
+                    "libs.jpg": "agriculture-rag",
+                    "pi2.JPG": "fastapi-ai-streaming",
+                    "brain.jpg": "java-high-concurrency",
+                }
+                text = re.sub(
+                    r'bannerImgUrl:"https://raw\.githubusercontent\.com/mattrltrent/random_assets/[^"]*/([^/"]+)"',
+                    lambda m: f'bannerImgUrl:"{prefix}media/blog-library/article-covers/{covers.get(m[1], "rag-basic-pipeline")}.jpg"',
+                    text,
+                )
             if item.suffix == ".js":
                 text = text.replace("Matthew Trent | Software Engineer | Portfolio & Blog", "Jinsong Yang · AI and Backend Engineering")
                 text = text.replace(

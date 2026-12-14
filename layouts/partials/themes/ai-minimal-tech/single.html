@@ -1,0 +1,21 @@
+{{- $zh := hasPrefix .Lang "zh" -}}
+<article class="mt-article">
+  <header>
+    {{ with .Parent }}<a href="{{ .RelPermalink }}">← {{ .Title }}</a>{{ end }}
+    <h1>{{ .Title }}</h1>
+    {{ if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time> · {{ end }}
+    {{ .ReadingTime }} {{ if $zh }}分钟阅读{{ else }}min read{{ end }}
+    {{ if eq .Section "projects" }}
+      {{ with .Params.tech_stack }}<p>{{ delimit . " · " }}</p>{{ end }}
+      {{ range .Params.links }}<a href="{{ .url }}">{{ .label | default .type }} ↗</a> {{ end }}
+    {{ end }}
+  </header>
+  {{ if strings.Contains .TableOfContents "<li>" }}
+    <aside><strong>{{ if $zh }}本页目录{{ else }}On this page{{ end }}</strong>{{ .TableOfContents }}</aside>
+  {{ end }}
+  <div class="mt-prose">{{ .Content }}</div>
+  <nav aria-label="{{ if $zh }}相邻文章{{ else }}Adjacent posts{{ end }}">
+    {{ with .PrevInSection }}<a href="{{ .RelPermalink }}">← {{ if $zh }}上一篇{{ else }}Previous{{ end }} · {{ .Title }}</a>{{ end }}
+    {{ with .NextInSection }}<a href="{{ .RelPermalink }}">{{ if $zh }}下一篇{{ else }}Next{{ end }} · {{ .Title }} →</a>{{ end }}
+  </nav>
+</article>

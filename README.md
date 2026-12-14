@@ -56,7 +56,7 @@ hugo --gc --minify
 - `/themes/minimal/pudding/`
 - `/themes/minimal/miniblog/`
 
-Minimal 子主题共享文章、项目和联系方式。注册表中的「极简技术博客」仍在规划中。旧分支和归档标签的对应关系见[主题分支归档记录](docs/audit/theme-branches-20261214.md)。
+Minimal 子主题共享文章、项目和联系方式。[极简技术博客](https://1byteone.github.io/themes/ai-minimal-tech/)属于 AI 工程系列，提供[英文入口](https://1byteone.github.io/themes/ai-minimal-tech/en/)、本地标题和标签检索、文章目录及明暗配色。旧分支和归档标签的对应关系见[主题分支归档记录](docs/audit/theme-branches-20261214.md)。
 
 `ai-engineering` 是六种 AI 工程视觉方向共用的父级底座，统一内容模型与能力证据链，不依赖 Minimal 主题。个人档案首页链接到人物志 `/about.html` 与简历 `/resume.html`。文章、项目和 404 页面沿用 Engineer Terminal 模板。主题中心 `/theme-center/` 汇总注册主题，支持按场景和状态筛选、双语名称搜索、收藏、预览及设置浏览器默认主题；主题默认值保存在当前浏览器中。`Astro TUI 终端作品集`、`Termfolio` 与 `Emil 像素终端` 已作为终端家族的可预览子主题集中接入 `/themes/engineer-terminal/` 下，复用同一套文章、项目和双语内容源。
 
@@ -76,7 +76,7 @@ Minimal 子主题共享文章、项目和联系方式。注册表中的「极简
 
 推送到 `main` 会触发 [GitHub Pages 工作流](.github/workflows/deploy.yml)。手动运行时也只有 `main` 可以上传发布包并部署。开发分支的推送不会改变线上首页。
 
-主站提供[主题中心](https://1byteone.github.io/theme-center/)和 AI 实验室。工作流还构建 15 个 Hugo 预览、Matthew Trent 镜像和 Termfolio 静态站点。Termfolio 的 Agnes 等服务端 API 仍需 Next.js 服务支持。
+主站提供[主题中心](https://1byteone.github.io/theme-center/)和 AI 实验室。工作流还构建 16 个 Hugo 预览、Matthew Trent 镜像和 Termfolio 静态站点。Termfolio 的 Agnes 等服务端 API 仍需 Next.js 服务支持。
 
 完整发布包生成后，运行 `python scripts/verify-theme-pages.py` 可检查双语默认首页、六个历史锚点、主题入口、封面、博客返回链接和镜像资源。仅构建 Hugo 主站时缺少独立预览，无法执行完整验收。
 
