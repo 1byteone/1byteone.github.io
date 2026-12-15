@@ -1,0 +1,29 @@
+{{- $zh := eq .Lang "zh" -}}
+{{- $hint := cond $zh "搜索标题或标签" "Search titles or tags" -}}
+{{- $pages := .Pages.ByDate.Reverse -}}
+{{- $sections := slice "blog" "projects" -}}
+{{- if eq .Kind "taxonomy" }}
+  {{- $pages = slice -}}
+  {{- range .Pages.ByTitle }}
+    {{- if where .Pages "Section" "in" $sections }}{{ $pages = $pages | append . }}{{ end }}
+  {{- end }}
+{{- else if eq .Kind "term" }}
+  {{- $pages = (where .Pages "Section" "in" $sections).ByDate.Reverse -}}
+{{- end }}
+<section class="pw-index">
+  <div class="pw-heading">
+    <h1>{{ if and $zh (eq .Kind "taxonomy") (eq .Section "tags") }}标签{{ else }}{{ .Title }}{{ end }}</h1>
+    <span role="status" data-reader-count>{{ len $pages }}</span>
+    {{ if $pages }}
+      <label data-reader-search hidden><input type="search" placeholder="{{ $hint }}" aria-label="{{ $hint }}"></label>
+    {{ end }}
+  </div>
+  {{ if $pages }}
+    {{ partial "themes/ai-pixel-world/rows.html" $pages }}
+    <p data-reader-empty hidden>{{ cond $zh "没有匹配的内容。" "No matches." }}
+      <button type="button">{{ cond $zh "清空搜索" "Clear search" }}</button>
+    </p>
+  {{ else }}
+    <div class="pw-prose">{{ .Content | default (cond $zh "本栏目暂无内容。" "No entries yet.") }}</div>
+  {{ end }}
+</section>

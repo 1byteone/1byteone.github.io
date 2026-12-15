@@ -1,0 +1,55 @@
+{{- $zh := eq .Lang "zh" -}}
+{{- $identity := hugo.Data.site.site.identity -}}
+{{- $day := resources.Get "ai-pixel-world/lab-day.png" -}}
+{{- $night := resources.Get "ai-pixel-world/lab-night.png" -}}
+{{- $sizes := "(max-width: 740px) 94vw, (max-width: 1360px) 49vw, 650px" -}}
+{{- $writing := (where .Site.RegularPages "Section" "blog").ByDate.Reverse -}}
+<section class="pw-desk" aria-labelledby="profile">
+  <div>
+    <span class="pw-prompt">~/1byteone $ whoami</span>
+    <h1 id="profile">{{ cond $zh $identity.name $identity.name_en }}<span>{{ cond $zh "AI 应用工程师" "AI Application Engineer" }}</span></h1>
+    <p>{{ cond $zh "我用 Java 和 Python 开发智能体与检索系统，记录独立开发和 AI 编程中的设计取舍。" "I build agents and retrieval systems in Java and Python. I write about the trade-offs I encounter shipping projects with AI coding tools." }}</p>
+    <div class="pw-actions">
+      <a class="pw-action" href="#lab">{{ cond $zh "运行检索实验" "Try retrieval" }} ↓</a>
+      <a href="{{ $identity.github }}">GitHub ↗</a>
+      <a href="mailto:{{ $identity.email }}">{{ cond $zh "邮件" "Email" }} ↗</a>
+    </div>
+  </div>
+  <div class="pw-station">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" sizes="{{ $sizes }}"
+              srcset="{{ ($night.Resize "720x webp q90").RelPermalink }} 720w, {{ ($night.Resize "1440x webp q92").RelPermalink }} 1440w">
+      <img alt="{{ cond $zh "机械猫头鹰停在显示器上，桌旁有书架和服务器" "A mechanical owl on a CRT between bookshelves and servers" }}" fetchpriority="high"
+           src="{{ ($day.Resize "1440x webp q92").RelPermalink }}" width="1536" height="1024" sizes="{{ $sizes }}"
+           srcset="{{ ($day.Resize "720x webp q90").RelPermalink }} 720w, {{ ($day.Resize "1440x webp q92").RelPermalink }} 1440w">
+    </picture>
+    <a class="pw-books" href="{{ "blog/" | relLangURL }}"><span>{{ cond $zh "文章" "Writing" }} ↗</span></a>
+    <a class="pw-crt" href="#lab"><span>{{ cond $zh "实验室" "Lab" }} ↓</span></a>
+    <a class="pw-servers" href="{{ "projects/" | relLangURL }}"><span>{{ cond $zh "项目" "Projects" }} ↗</span></a>
+  </div>
+</section>
+<div class="pw-panels">
+  <section class="pw-projects">
+    <div class="pw-heading">
+      <h2>{{ cond $zh "AI 项目" "AI projects" }}</h2>
+      <a href="{{ "projects/" | relLangURL }}">{{ cond $zh "全部项目" "All projects" }} →</a>
+    </div>
+    {{ range slice "ai-passage-creator" "agricultural-qa-agent" }}
+      {{ with $.Site.GetPage (printf "/projects/%s" .) }}
+        <article>
+          <h3><a href="{{ .RelPermalink }}">{{ .Title }} ↗</a></h3>
+          {{ range where .Params.links "type" "github" }}<a href="{{ .url }}">{{ cond $zh "源码" "Code" }} ↗</a>{{ end }}
+          <p>{{ .Params.summary }}</p>
+        </article>
+      {{ end }}
+    {{ end }}
+  </section>
+  {{ partial "themes/ai-pixel-world/lab.html" . }}
+</div>
+<section class="pw-journal">
+  <div class="pw-heading">
+    <h2>{{ cond $zh "工程日志" "Engineering journal" }}</h2>
+    <a href="{{ "blog/" | relLangURL }}">{{ cond $zh "全部文章" "All articles" }} →</a>
+  </div>
+  {{ partial "themes/ai-pixel-world/rows.html" (first 5 $writing) }}
+</section>

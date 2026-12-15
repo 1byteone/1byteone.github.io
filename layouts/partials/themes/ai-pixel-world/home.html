@@ -1,0 +1,67 @@
+{{- $zh := eq .Lang "zh" -}}
+{{- $home := .Site.Home.RelPermalink -}}
+{{- $identity := hugo.Data.site.site.identity -}}
+{{- $name := cond $zh $identity.name $identity.name_en -}}
+{{- $translations := .Translations -}}
+{{- if and (not $translations) .Parent }}{{ $translations = .Parent.Translations }}{{ end -}}
+{{- if not $translations }}{{ $translations = .Site.Home.Translations }}{{ end -}}
+<!doctype html>
+<html lang="{{ .Lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}YOYO / Pixel Lab · {{ $name }}</title>
+  <meta name="author" content="{{ $name }}">
+  <meta name="description" content="{{ .Params.summary | default .Description | default .Site.Params.description | plainify }}">
+  {{ if .Site.Params.theme_preview }}<meta name="robots" content="noindex,follow">{{ end }}
+  {{ if ne .Kind "404" }}<link rel="canonical" href="{{ .Permalink }}">{{ end }}
+  {{ range .AllTranslations }}<link rel="alternate" hreflang="{{ .Lang }}" href="{{ .Permalink }}">{{ end }}
+  {{ partial "rich-content/head.html" . }}
+  <link rel="stylesheet" href="{{ "css/ai-pixel-world.css" | relURL }}">
+  <script defer src="{{ "js/ai-pixel-world.js" | relURL }}"></script>
+  <script defer src="{{ "js/reading-tools.js" | relURL }}"></script>
+</head>
+<body class="pw" data-reader="ai-pixel-world"{{ if .Site.Params.theme_preview }} data-pagefind-ignore{{ end }}>
+  <a class="pw-skip" href="#main">{{ cond $zh "跳到正文" "Skip to content" }}</a>
+  <header class="pw-header">
+    <a class="pw-brand" href="{{ $home }}">YOYO<span> / </span>PIXEL LAB</a>
+    <nav aria-label="{{ cond $zh "主导航" "Primary navigation" }}">
+      <a href="{{ "projects/" | relLangURL }}"{{ if eq .Section "projects" }} aria-current="location"{{ end }}>{{ cond $zh "项目" "Projects" }}</a>
+      <a href="{{ "blog/" | relLangURL }}"{{ if eq .Section "blog" }} aria-current="location"{{ end }}>{{ cond $zh "文章" "Writing" }}</a>
+      <a href="{{ $home }}#lab">{{ cond $zh "实验室" "Lab" }}</a>
+      <a href="{{ $home }}#isles">{{ cond $zh "学习地图" "Map" }}</a>
+    </nav>
+    {{ range first 1 $translations }}<a class="pw-lang" href="{{ .RelPermalink }}" hreflang="{{ .Lang }}" lang="{{ .Lang }}">{{ cond $zh "EN" "中文" }}</a>{{ end }}
+    <button class="pw-color" data-reader-color type="button" aria-label="{{ cond $zh "夜间模式" "Night mode" }}" hidden>◐</button>
+    {{ partial "theme-switcher.html" . }}
+  </header>
+  <main id="main">
+    {{ if .IsHome }}
+      {{ partial "themes/ai-pixel-world/desk.html" . }}
+      <details class="pw-isles" id="isles">
+        <summary>
+          {{ partial "themes/ai-pixel-world/icon.html" "compass" }}
+          {{ cond $zh "空岛学习地图" "Byte Isles learning map" }}
+          <span>Java / RAG / Agent</span>
+        </summary>
+        {{ partial "themes/ai-pixel-world/map.html" . }}
+      </details>
+    {{ else if eq .Kind "404" }}
+      <div class="pw-error">
+        <h1>404 · {{ cond $zh "地图之外" "Off the map" }}</h1>
+        <a href="{{ $home }}#isles">← {{ cond $zh "返回地图" "Return to map" }}</a>
+      </div>
+    {{ else if .IsPage }}
+      {{ partial "themes/ai-pixel-world/single.html" . }}
+    {{ else }}
+      {{ partial "themes/ai-pixel-world/list.html" . }}
+    {{ end }}
+  </main>
+  <footer class="pw-footer">
+    <a href="{{ $home }}">{{ $name }} · Pixel Lab</a>
+    <a href="{{ $identity.github }}">GitHub ↗</a>
+    <a href="mailto:{{ $identity.email }}">{{ cond $zh "邮件" "Email" }} ↗</a>
+    <a href="{{ "theme-center/" | relLangURL }}">{{ cond $zh "主题中心" "Theme center" }} ↗</a>
+  </footer>
+</body>
+</html>

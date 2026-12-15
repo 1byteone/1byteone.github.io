@@ -1,0 +1,66 @@
+{{- $zh := eq .Lang "zh" -}}
+{{- $routes := hugo.Data.pixel_routes -}}
+{{- $day := resources.Get "media/ai-pixel-world/sky-day.webp" -}}
+{{- $night := resources.Get "media/ai-pixel-world/sky-night.webp" -}}
+{{- $sizes := "(max-width: 740px) 175vw, (max-width: 1300px) 94vw, 1240px" -}}
+<section class="pw-hero" aria-labelledby="world">
+  <div class="pw-scene">
+    <picture class="pw-art">
+      <source media="(prefers-color-scheme: dark)" sizes="{{ $sizes }}"
+              srcset="{{ ($night.Resize "1086x webp q88").RelPermalink }} 1086w, {{ $night.RelPermalink }} 2172w">
+      <img alt="" src="{{ $day.RelPermalink }}" loading="lazy" sizes="{{ $sizes }}" width="2172" height="724"
+           srcset="{{ ($day.Resize "1086x webp q88").RelPermalink }} 1086w, {{ $day.RelPermalink }} 2172w">
+    </picture>
+    <nav class="pw-pins" aria-label="{{ cond $zh "路线地标" "Route landmarks" }}">
+      {{ range $routes }}
+        <a class="pin pin-{{ .id }}" href="#{{ .id }}" aria-label="{{ .label }} · {{ index . $.Lang }}">{{ .label }}</a>
+      {{ end }}
+    </nav>
+  </div>
+  <div class="pw-intro">
+    {{ partial "themes/ai-pixel-world/icon.html" "guide" }}
+    <h2 id="world">Byte Isles</h2>
+    <p>{{ cond $zh "选择地标进入路线，在文章和项目页底部记录进度。" "Choose a landmark. Mark each article or project complete at the end of the page." }}</p>
+  </div>
+</section>
+<section id="map" aria-labelledby="routes">
+  <div class="pw-heading">
+    <h2 id="routes">{{ cond $zh "学习路线" "Learning routes" }}</h2>
+    <div class="pw-total" hidden>
+      <label for="total">{{ cond $zh "总进度" "Progress" }}</label>
+      <progress id="total" value="0"></progress>
+      <output for="total"></output>
+    </div>
+  </div>
+  <nav class="pw-library" aria-label="{{ cond $zh "全部内容" "Library" }}">
+    <a href="{{ "blog/" | relLangURL }}">{{ partial "themes/ai-pixel-world/icon.html" "journal" }}{{ cond $zh "全部文章" "All articles" }}</a>
+    <a href="{{ "projects/" | relLangURL }}">{{ partial "themes/ai-pixel-world/icon.html" "satchel" }}{{ cond $zh "全部项目" "All projects" }}</a>
+  </nav>
+  <div class="pw-map">
+    {{ range $routes }}
+      {{ $art := resources.Get (printf "ai-pixel-world/%s.png" .art) }}
+      {{ $large := $art.Resize "960x webp q88" }}
+      <details open id="{{ .id }}">
+        <summary>
+          <img loading="lazy" src="{{ $large.RelPermalink }}" width="{{ $large.Width }}" height="{{ $large.Height }}" alt="" data-reader-art
+               sizes="(max-width: 800px) 94vw, (max-width: 1300px) 30vw, 400px"
+               srcset="{{ ($art.Resize "480x webp q85").RelPermalink }} 480w, {{ $large.RelPermalink }} 960w">
+          <span class="pw-title">{{ index . $.Lang }}<span class="pw-progress" hidden></span></span>
+        </summary>
+        <ol>
+          {{ $project := .project }}
+          {{ range .posts | append $project }}
+            {{ $section := cond (eq . $project) "projects" "blog" }}
+            {{ with $.Site.GetPage (printf "/%s/%s" $section .) }}
+              <li><a data-route-node="{{ path.Base (strings.TrimSuffix "/" .File.Dir) }}" href="{{ .RelPermalink }}">
+                {{ if eq .Section "projects" }}<strong>{{ cond $zh "项目" "Project" }}</strong> {{ end }}{{ .Title }}
+              </a></li>
+            {{ else }}
+              {{ errorf "Missing Byte Isles route node %s (%s)" . $.Lang }}
+            {{ end }}
+          {{ end }}
+        </ol>
+      </details>
+    {{ end }}
+  </div>
+</section>

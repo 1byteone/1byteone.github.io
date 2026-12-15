@@ -60,6 +60,8 @@ Minimal 子主题共享文章、项目和联系方式。[极简技术博客](htt
 
 [技术杂志 Byte Review](https://1byteone.github.io/themes/ai-editorial/) 和[英文版](https://1byteone.github.io/themes/ai-editorial/en/)按期组织封面、专题与项目。选稿与双语导读在 `data/editorial.yaml`，日期、正文和项目链接来自共享内容。更换选稿时请核对两种语言的文章路径，更新[插画记录](docs/design/ai-editorial-artwork.md)，并重新截取首页作为主题中心封面。设计与交互见[验收约定](docs/design/ai-editorial-reference-contract.md)。
 
+[像素世界 YOYO / Pixel Lab](https://1byteone.github.io/themes/ai-pixel-world/) 和[英文版](https://1byteone.github.io/themes/ai-pixel-world/en/)提供本地检索实验和工程日志。学习地图 Byte Isles 把 Java、检索与智能体开发分成三条路线。读者可在文章和项目页标记或撤销完成状态，进度按内容目录名保存在当前浏览器，中英文共用。路线配置在 `data/pixel_routes.yaml`，插画与处理方式见[素材记录](docs/design/ai-pixel-world-artwork.md)。
+
 `ai-engineering` 是六种 AI 工程视觉方向共用的父级底座，统一内容模型与能力证据链，不依赖 Minimal 主题。个人档案首页链接到人物志 `/about.html` 与简历 `/resume.html`。文章、项目和 404 页面沿用 Engineer Terminal 模板。主题中心 `/theme-center/` 汇总注册主题，支持按场景和状态筛选、双语名称搜索、收藏、预览及设置浏览器默认主题；主题默认值保存在当前浏览器中。`Astro TUI 终端作品集`、`Termfolio` 与 `Emil 像素终端` 已作为终端家族的可预览子主题集中接入 `/themes/engineer-terminal/` 下，复用同一套文章、项目和双语内容源。
 
 ## 内容维护
@@ -78,7 +80,7 @@ Minimal 子主题共享文章、项目和联系方式。[极简技术博客](htt
 
 推送到 `main` 会触发 [GitHub Pages 工作流](.github/workflows/deploy.yml)。手动运行时也只有 `main` 可以上传发布包并部署。开发分支的推送不会改变线上首页。
 
-主站提供[主题中心](https://1byteone.github.io/theme-center/)和 AI 实验室。工作流还构建 17 个 Hugo 预览、Matthew Trent 镜像和 Termfolio 静态站点。Termfolio 的 Agnes 等服务端 API 仍需 Next.js 服务支持。
+主站提供[主题中心](https://1byteone.github.io/theme-center/)和 AI 实验室。工作流还构建 18 个 Hugo 预览、Matthew Trent 镜像和 Termfolio 静态站点。Termfolio 的 Agnes 等服务端 API 仍需 Next.js 服务支持。
 
 完整发布包生成后，运行 `python scripts/verify-theme-pages.py` 可检查双语默认首页、六个历史锚点、主题入口、封面、博客返回链接和镜像资源。仅构建 Hugo 主站时缺少独立预览，无法执行完整验收。
 

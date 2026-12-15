@@ -1,0 +1,21 @@
+- id: java
+  art: workshop
+  label: Java
+  en: Java Workshop
+  zh: Java 工坊
+  posts: [java-core-architecture, java-concurrency, jvm-memory-gc]
+  project: zznursing
+- id: rag
+  art: archive
+  label: RAG
+  en: Retrieval Observatory
+  zh: 检索观测台
+  posts: [rag-basic-pipeline, rag-embedding-vector-database, rag-retriever-optimization]
+  project: agricultural-qa-agent
+- id: agent
+  art: beacon
+  label: Agent
+  en: Agent Beacon
+  zh: 智能体灯塔
+  posts: [langchain-core-architecture, langchain-tool-calling-agent, building-ai-agents]
+  project: ai-passage-creator

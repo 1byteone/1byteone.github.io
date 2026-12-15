@@ -295,22 +295,31 @@ themes:
   - id: ai-pixel-world
     label: Pixel World
     label_zh: 像素世界 / 游戏化
-    description: Turn learning, projects, and progress into an explorable world
-    description_zh: 将学习、项目与成长进度组织成可探索的世界
+    description: Explore AI projects, a local retrieval lab and a learning map
+    description_zh: 浏览 AI 应用项目、运行检索实验、探索空岛学习地图
     short_label: PIXEL
-    version: 0.1.0
-    status: planned
-    scope: home-only
+    version: 1.0.0
+    status: preview
+    scope: site
     category: creative
     preview_style: pixel
-    tags: [interactive, learning paths, gamification]
+    tags: [YOYO, Pixel Lab, Byte Isles, Java, RAG, agents, interactive, learning paths, gamification]
     family: ai-engineering
     parent: ai-engineering
     role: child
     focus: Learning paths, project quests, and developer identity
     focus_zh: 学习路径、项目任务与开发者个性
-    available: false
-    default_selectable: false
+    available: true
+    default_selectable: true
+    base_path: /themes/ai-pixel-world/
+    preview_path: /themes/ai-pixel-world/
+    home_template: themes/ai-pixel-world/home.html
+    stylesheet: css/ai-pixel-world.css
+    script: js/ai-pixel-world.js
+    showcase_image: /images/theme-center/ai-pixel-world.webp
+    showcase_alt_zh: 杨劲松的像素工作站、AI 工程项目与本地检索实验
+    showcase_alt_en: Pixel Lab workstation with AI projects and a local retrieval experiment
+    supports: [home, list, single, projects, blog]
   - id: minimal
     label: Minimal
     label_zh: Minimal

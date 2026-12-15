@@ -31,6 +31,7 @@ class Page(HTMLParser):
         self.visits = set()
         self.covers = set()
         self.artwork = set()
+        self.nodes = {}
         self.current = set()
         self.reader = None
         self.classes = set()
@@ -53,6 +54,8 @@ class Page(HTMLParser):
             self.ids.add(attrs["id"])
         if tag == "a" and attrs.get("href"):
             self.links.add(urljoin(self.base, attrs["href"]))
+        if "data-route-node" in attrs:
+            self.nodes[attrs["data-route-node"]] = urlsplit(urljoin(self.base, attrs["href"])).path
         if "data-theme-option" in attrs:
             self.options[attrs["data-theme-id"]] = attrs["data-theme-path"]
         if "data-theme-visit" in attrs:
@@ -60,7 +63,9 @@ class Page(HTMLParser):
         if "tc-preview-image" in attrs.get("class", "").split():
             self.covers.add(attrs["src"])
         if tag in ("source", "img") and (
-            "/ai-minimal-tech/studio" in attrs.get("srcset", "") or "data-reader-art" in attrs
+            "/ai-minimal-tech/studio" in attrs.get("srcset", "")
+            or (self.reader == "ai-pixel-world" and "srcset" in attrs)
+            or "data-reader-art" in attrs
         ):
             for candidate in attrs["srcset"].split(","):
                 image = candidate.strip().split()[0]
@@ -80,6 +85,7 @@ class Page(HTMLParser):
 # Browsers request this fallback on pages without a theme-specific icon.
 require("/favicon.ico", "site icon")
 
+pixel_nodes = None
 for language in ("", "en/"):
     home = Page("/" + language)
     if home.current != {"lzw-archive"}:
@@ -87,7 +93,7 @@ for language in ("", "en/"):
     missing = HOME_ANCHORS - home.ids
     if missing:
         errors.append(f"{home.path}: missing home anchors {sorted(missing)}")
-    if len(home.options) < 20:
+    if len(home.options) < 21:
         errors.append(f"{home.path}: only {len(home.options)} themes")
     if home.options.get("lzw-archive") != "/themes/lzw-archive/" + language:
         errors.append(f"{home.path}: incorrect personal archive route")
@@ -123,6 +129,30 @@ for language in ("", "en/"):
             errors.append(f"{page.path}: incorrect editorial tag entries")
         if not suffix and (len(page.artwork) != 8 or "ed-features" not in page.classes):
             errors.append(f"{page.path}: expected cover and three features in two sizes")
+    pixel = "/themes/ai-pixel-world/" + language
+    if home.options.get("ai-pixel-world") != pixel:
+        errors.append(f"{home.path}: incorrect Pixel Lab route")
+    desk = Page(pixel)
+    if len(desk.artwork) != 14 or not {"pw-corpus", "isles", "lab", "query", "limit"} <= desk.ids:
+        errors.append(f"{pixel}: expected day/night workstation, map, three scenes and retrieval lab")
+    if len(desk.nodes) != 12 or (pixel_nodes is not None and set(desk.nodes) != pixel_nodes):
+        errors.append(f"{pixel}: expected the same twelve learning nodes in both languages")
+    pixel_nodes = set(desk.nodes)
+    paths = {pixel: "pw-desk", pixel + "404.html": "pw-error"}
+    for section in ("blog/", "projects/", "tags/", "tags/rag/"):
+        paths[pixel + section] = "pw-index"
+    for slug, link in desk.nodes.items():
+        if link not in (pixel + "blog/" + slug + "/", pixel + "projects/" + slug + "/"):
+            errors.append(f"{pixel}: wrong learning node URL for {slug}")
+        paths[link] = "pw-checkpoint"
+    for path, marker in paths.items():
+        page = Page(path)
+        if page.current != {"ai-pixel-world"} or page.reader != "ai-pixel-world" or marker not in page.classes:
+            errors.append(f"{path}: incorrect Pixel Lab template")
+        if ORIGIN + pixel not in page.links:
+            errors.append(f"{path}: missing return to Pixel Lab")
+        if path.endswith("tags/rag/") and any(link.startswith(ORIGIN + pixel + "ai-lab/") for link in page.links):
+            errors.append(f"{path}: duplicate lab tag entries")
     centers = ["/" + language + "theme-center/"]
     # Derive expected catalogs from registered routes. A directory scan alone
     # would silently skip a preview if its entire catalog failed to build.

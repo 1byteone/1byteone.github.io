@@ -1,0 +1,3 @@
+{{- $source := resources.Get (printf "ai-pixel-world/%s.png" .) -}}
+{{- $icon := $source.Resize (cond (eq . "guide") "144x webp q94" "80x webp q94") -}}
+<img class="pw-icon" src="{{ $icon.RelPermalink }}" width="{{ $icon.Width }}" height="{{ $icon.Height }}" alt="">

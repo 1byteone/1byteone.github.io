@@ -1,0 +1,45 @@
+{{- $zh := eq .Lang "zh" -}}
+{{- $slug := path.Base (strings.TrimSuffix "/" .File.Dir) -}}
+<article class="pw-article">
+  <header>
+    {{ with .Parent }}<a href="{{ .RelPermalink }}">← {{ .Title }}</a>{{ end }}
+    <h1>{{ .Title }}</h1>
+    <div class="pw-meta">
+      {{ if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>{{ end }}
+      <span>{{ .ReadingTime }} {{ cond $zh "分钟阅读" "min read" }}</span>
+      {{ range .GetTerms "tags" }}<a href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>{{ end }}
+    </div>
+    {{ if eq .Section "projects" }}
+      {{ with .Params.tech_stack }}<p>{{ delimit . " · " }}</p>{{ end }}
+      {{ range .Params.links }}<a href="{{ .url }}">{{ .label | default .type }} ↗</a> {{ end }}
+    {{ end }}
+  </header>
+  {{ if strings.Contains .TableOfContents "<li>" }}
+    <details class="pw-toc">
+      <summary>{{ cond $zh "本页目录" "On this page" }}</summary>
+      {{ .TableOfContents }}
+    </details>
+  {{ end }}
+  <div class="pw-prose" data-reader-prose>
+    {{ with .Resources.GetMatch "featured.*" }}
+      {{ $alt := printf "%s · %s" $.Title (cond $zh "配图" "illustration") }}
+      <a href="{{ .RelPermalink }}" data-rich-image-link data-rich-caption="{{ $alt }}">
+        <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $alt }}" decoding="async">
+      </a>
+    {{ end }}
+    {{ .Content }}
+  </div>
+  {{ range hugo.Data.pixel_routes }}
+    {{ if or (and (eq $.Section "blog") (in .posts $slug)) (and (eq $.Section "projects") (eq .project $slug)) }}
+      <div class="pw-checkpoint">
+        <button class="pw-action" type="button" data-node="{{ $slug }}" aria-pressed="false" hidden>{{ cond $zh "标记完成" "Mark complete" }}</button>
+        <a href="{{ $.Site.Home.RelPermalink }}#{{ .id }}">← {{ index . $.Lang }}</a>
+        <span role="status"></span>
+      </div>
+    {{ end }}
+  {{ end }}
+  <nav aria-label="{{ cond $zh "相邻文章" "Adjacent entries" }}">
+    {{ with .PrevInSection }}<a href="{{ .RelPermalink }}">← {{ .Title }}</a>{{ end }}
+    {{ with .NextInSection }}<a href="{{ .RelPermalink }}">{{ .Title }} →</a>{{ end }}
+  </nav>
+</article>
