@@ -155,6 +155,16 @@ for language in ("", "en/"):
             errors.append(f"{page.path}: incorrect editorial tag entries")
         if not suffix and (len(page.artwork) != 8 or "ed-features" not in page.classes):
             errors.append(f"{page.path}: expected cover and three features in two sizes")
+    studio = "/themes/ai-product-studio/" + language
+    for suffix, target in [
+        ("blog/", "blog/page/2/"), ("blog/page/2/", "blog/"), ("tags/", "tags/rag/"),
+        ("tags/rag/", "blog/rag-production-architecture/"), ("404.html", "projects/"),
+    ]:
+        page = Page(studio + suffix)
+        if page.current != {"ai-product-studio"} or "aps-catalog" not in page.classes:
+            errors.append(f"{page.path}: incorrect studio template")
+        if ORIGIN + studio not in page.links or ORIGIN + studio + target not in page.links:
+            errors.append(f"{page.path}: missing studio return or content link")
     pixel = "/themes/ai-pixel-world/" + language
     if home.options.get("ai-pixel-world") != pixel:
         errors.append(f"{home.path}: incorrect Pixel Lab route")

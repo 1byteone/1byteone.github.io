@@ -1,0 +1,20 @@
+# Keep the Studio shell on routes that take precedence over docs/list.html.
+mounts:
+  - source: layouts/partials/themes/ai-product-studio/catalog.html
+    target: layouts/docs/blog.html
+  - source: layouts/partials/themes/ai-product-studio/catalog.html
+    target: layouts/404.html
+  - source: layouts/partials/themes/ai-product-studio/catalog.html
+    target: layouts/_default/terms.html
+  - source: layouts/partials/themes/ai-product-studio/catalog.html
+    target: layouts/_default/taxonomy.html
+  - source: layouts
+    target: layouts
+  - source: assets
+    target: assets
+  - source: static
+    target: static
+  - source: assets/media
+    target: static/media
+    excludeFiles:
+      - "ai-lab/library/**"

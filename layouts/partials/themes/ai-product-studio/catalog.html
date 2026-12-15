@@ -1,0 +1,59 @@
+{{- $zh := eq .Lang "zh" -}}
+{{- $sections := slice "projects" "blog" -}}
+{{- $title := .Title -}}
+{{- $missing := eq .Kind "404" -}}
+{{- if $missing }}{{ $title = cond $zh "找不到这个页面" "Page not found" }}{{ end -}}
+{{- if and (eq .Kind "taxonomy") (eq .Section "tags") }}{{ $title = cond $zh "标签" "Tags" }}{{ end -}}
+{{- partial "themes/ai-product-studio/head.html" . -}}
+<body class="ai-product-studio aps-archive-page" data-aps-page="catalog"{{ if .Site.Params.theme_preview }} data-pagefind-ignore{{ end }}>
+  {{ partial "themes/ai-product-studio/header.html" . }}
+  <main id="aps-main" class="aps-main aps-shell aps-catalog">
+    <nav aria-label="{{ cond $zh "工作室目录" "Studio catalog" }}">
+      <a href="{{ .Site.Home.RelPermalink }}">YOYO / STUDIO</a>
+      <a href="{{ "blog/" | relLangURL }}">{{ cond $zh "文章" "Journal" }}</a>
+      <a href="{{ "tags/" | relLangURL }}">{{ cond $zh "标签" "Tags" }}</a>
+    </nav>
+    <h1>{{ if $missing }}404 · {{ end }}{{ $title }}</h1>
+    {{ if $missing }}
+      <p>{{ cond $zh "链接可能已过期。可以返回工作室，或从项目档案继续浏览。" "This link may be out of date. Return to the studio or browse the project archive." }}</p>
+      <nav aria-label="{{ cond $zh "继续浏览" "Continue browsing" }}">
+        <a href="{{ .Site.Home.RelPermalink }}">← {{ cond $zh "工作室首页" "Studio home" }}</a>
+        <a href="{{ "projects/" | relLangURL }}">{{ cond $zh "项目档案" "Projects" }} →</a>
+      </nav>
+    {{ else if eq .Kind "taxonomy" }}
+      <div class="aps-topics">
+        {{ range .Pages.ByTitle }}
+          {{ $entries := where .Pages "Section" "in" $sections }}
+          {{ if $entries }}<a href="{{ .RelPermalink }}">{{ .Title }} <span>{{ len $entries }}</span></a>{{ end }}
+        {{ else }}
+          <p>{{ cond $zh "这个目录暂时没有内容。" "No entries yet." }}</p>
+        {{ end }}
+      </div>
+    {{ else }}
+      {{ $entries := (where .RegularPages "Section" "in" $sections).ByDate.Reverse }}
+      {{ $pager := false }}
+      {{ if eq .Section "blog" }}
+        {{ $pager = .Paginate $entries 7 }}
+        {{ $entries = $pager.Pages }}
+      {{ end }}
+      {{ range $entries }}
+        <a class="aps-entry" href="{{ .RelPermalink }}">
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+          <span><strong>{{ .Title }}</strong>{{ with .Params.summary | default .Summary }}<small>{{ . | plainify | truncate 150 }}</small>{{ end }}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      {{ else }}
+        <p>{{ cond $zh "这个目录暂时没有内容。" "No entries yet." }}</p>
+      {{ end }}
+      {{ with $pager }}
+        {{ if gt .TotalPages 1 }}
+          <nav aria-label="{{ cond $zh "文章分页" "Journal pages" }}">
+            {{ with .Prev }}<a rel="prev" href="{{ .URL }}">← {{ cond $zh "上一页" "Previous" }}</a>{{ end }}
+            <span>{{ .PageNumber }} / {{ .TotalPages }}</span>
+            {{ with .Next }}<a rel="next" href="{{ .URL }}">{{ cond $zh "下一页" "Next" }} →</a>{{ end }}
+          </nav>
+        {{ end }}
+      {{ end }}
+    {{ end }}
+  </main>
+  {{ partial "themes/ai-product-studio/footer.html" . }}

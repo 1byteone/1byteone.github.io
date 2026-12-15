@@ -1,6 +1,7 @@
 {{- $zh := hasPrefix .Lang "zh" -}}
 {{- $title := .Title -}}
 {{- if .IsHome -}}{{- $title = cond $zh "YOYO · AI 产品工作室" "YOYO · AI Product Studio" -}}{{- else -}}{{- $title = printf "%s · YOYO AI Product Studio" .Title -}}{{- end -}}
+{{- if eq .Kind "404" }}{{ $title = cond $zh "404 · 找不到这个页面 · YOYO" "404 · Page not found · YOYO" }}{{ end -}}
 {{- $description := .Description | default .Summary | plainify -}}
 <!doctype html>
 <html lang="{{ if $zh }}zh-Hans{{ else }}en{{ end }}" data-aps-mode="light">
@@ -12,11 +13,11 @@
   <meta name="author" content="{{ if $zh }}{{ hugo.Data.site.site.identity.name }}{{ else }}{{ hugo.Data.site.site.identity.name_en }}{{ end }}">
   {{ with $description }}<meta name="description" content="{{ . | htmlEscape }}">{{ end }}
   {{ if .Site.Params.theme_preview }}<meta name="robots" content="noindex,follow">{{ end }}
-  <link rel="canonical" href="{{ .Permalink }}">
+  {{ if ne .Kind "404" }}<link rel="canonical" href="{{ .Permalink }}">{{ end }}
   <meta property="og:title" content="{{ $title | htmlEscape }}">
   {{ with $description }}<meta property="og:description" content="{{ . | htmlEscape }}">{{ end }}
   <meta property="og:url" content="{{ .Permalink }}">
-  <link rel="stylesheet" href="{{ "css/ai-product-studio.css?v=20261107-linear-surface-6" | relURL }}">
+  <link rel="stylesheet" href="{{ "css/ai-product-studio.css?v=20261215-catalog" | relURL }}">
   <link rel="stylesheet" href="{{ "css/linear-contract.css?v=20261107-linear-contract-3" | relURL }}">
   <title>{{ $title }}</title>
 </head>
