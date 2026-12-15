@@ -1,6 +1,6 @@
 {{- $zh := hasPrefix .Lang "zh" -}}
 {{- $isProject := eq .Section "projects" -}}
-{{- $cover := .Resources.GetMatch "featured.*" -}}
+{{- $cover := partial "article-cover.html" . -}}
 {{- partial "themes/astro-tui-portfolio/head.html" . -}}
 <body class="astro-tui"{{ if .Site.Params.theme_preview }} data-pagefind-ignore{{ end }}>
   {{ partial "themes/astro-tui-portfolio/header.html" . }}

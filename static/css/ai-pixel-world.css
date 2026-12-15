@@ -196,6 +196,7 @@
 .pw-article h1 { margin: 16px 0; text-wrap: pretty; }
 .pw-article a, .pw-error a { color: var(--accent); }
 .pw-meta { flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font: 14px/1.8 var(--mono); }
+.pw-article > header > a { display: inline-block; min-height: 28px; margin-inline-end: 12px; text-decoration: underline; text-underline-offset: .2em; }
 .pw-article header p { margin: 10px 0; }
 .pw-toc { margin: 24px 0; padding: 12px 20px; background: var(--soft); }
 .pw-toc summary { font-weight: 650; }

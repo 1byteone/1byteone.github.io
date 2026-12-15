@@ -547,7 +547,7 @@ body::before {
     margin: 0 auto;
     padding: 0 var(--gutter);
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.5rem;
 }
 
@@ -587,9 +587,8 @@ body::before {
 
 .work-card:hover::before { transform: scaleX(1); }
 
-/* Featured 卡片跨两列 */
 .work-card--featured {
-    grid-column: span 2;
+    min-width: 0;
     background: var(--ink);
     color: var(--paper);
     background-image:
@@ -602,8 +601,8 @@ body::before {
 .work-card--featured .card-title { font-size: clamp(2rem, 3.5vw, 2.8rem); }
 .work-card--featured .card-id { color: var(--orange); }
 
-@media (max-width: 800px) {
-    .work-card--featured { grid-column: span 1; }
+@media (max-width: 900px) {
+    .works-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 .card-corner {
@@ -725,12 +724,14 @@ body::before {
 
 .card-actions {
     display: flex;
-    gap: 1.5rem;
+    flex-wrap: wrap;
+    gap: .6rem 1.5rem;
     margin-top: auto;
     padding-top: 0.5rem;
 }
 
 .card-link {
+    min-height: 32px;
     font-family: var(--font-mono);
     font-size: 0.85rem;
     color: inherit;
@@ -976,7 +977,6 @@ body::before {
     .archive-tag .tag-left,
     .archive-tag .tag-right { gap: 0.5rem; }
 
-    .works-grid { grid-template-columns: 1fr; }
 
     .hero-stats { gap: 1.2rem 2rem; }
     .stat-num { font-size: 1.6rem; }

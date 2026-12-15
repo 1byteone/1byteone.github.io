@@ -49,7 +49,7 @@
       {{ else if $pages }}
         <div class="docs-list">
           {{ range $index, $page := $pages }}
-            {{ $cover := $page.Resources.GetMatch "featured.*" }}
+            {{ $cover := $page.Resources.GetMatch ($page.Params.listing_image | default "featured.*") }}
             <article class="docs-item">
               <a class="docs-cover" href="{{ $page.RelPermalink }}" data-index="{{ printf "%02d" (add $index 1) }}" aria-label="{{ $page.Title }}">
                 {{ with $cover }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ end }}<span aria-hidden="true">↗</span>

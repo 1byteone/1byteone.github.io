@@ -21,7 +21,7 @@
     </details>
   {{ end }}
   <div class="pw-prose" data-reader-prose>
-    {{ with .Resources.GetMatch "featured.*" }}
+    {{ with partial "article-cover.html" . }}
       {{ $alt := printf "%s · %s" $.Title (cond $zh "配图" "illustration") }}
       <a href="{{ .RelPermalink }}" data-rich-image-link data-rich-caption="{{ $alt }}">
         <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $alt }}" decoding="async">

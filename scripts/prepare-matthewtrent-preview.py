@@ -53,8 +53,26 @@ html, body { overflow-x: clip; }
 .ed3 button.ed3-evo__version-label {
   min-height: 24px;
 }
+/* Keep the controls above the photo layer while the gallery resizes. */
+.ed3 .ed3__section-tabs > button.ed3__section-tabs__tab,
+.ed3 .expand-section-actions > button.ed3-link {
+  position: relative;
+  z-index: 12;
+  min-height: 32px;
+}
 /* The drifting cards use layer 10 and can cross the summary on resize. */
-.polaroid-life .polaroid-life__hero { z-index: 11; }
+.polaroid-life .polaroid-life__column > .polaroid-life__hero { z-index: 11 !important; }
+/* A card can drift outside the clipped stage. Center it while tabbing,
+   then let the gallery handle zoom and pointer dragging as usual. */
+.pdrift:not(.pdrift--focused) .pdrift__card:focus-visible {
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: 951 !important;
+  outline: 3px solid var(--ed3-ink, #202020);
+  outline-offset: 3px;
+  transition: none;
+}
 /* The capture forces all .ed3-link elements inline with !important. */
 .ed3 .ed3__tldr-copy > a.ed3__tldr-text--link {
   display: inline-block !important;
@@ -350,7 +368,6 @@ def copy_preview(source: Path, destination: Path, prefix: str) -> int:
     english = english.replace("<title>杨劲松 · AI 应用与后端工程</title>", "<title>Jinsong Yang · AI and Backend Engineering</title>")
     english = english.replace('href="#', 'href="' + prefix + 'en/#')
     english = english.replace('href="/blog/', 'href="/en/blog/').replace('href="/projects/', 'href="/en/projects/')
-    english = english.replace('/en/blog/ai-engineering-blog-content-system/', '/blog/ai-engineering-blog-content-system/')
     english_index.write_text(english, encoding="utf-8")
     copied += 1
 

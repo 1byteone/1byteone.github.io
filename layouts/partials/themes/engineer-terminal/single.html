@@ -1,6 +1,6 @@
 {{- $zh := hasPrefix .Lang "zh" -}}
 {{- $isProject := eq .Section "projects" -}}
-{{- $cover := .Resources.GetMatch "featured.*" -}}
+{{- $cover := partial "article-cover.html" . -}}
 {{- partial "themes/engineer-terminal/head.html" . -}}
 <body class="engineer-terminal"{{ if .Site.Params.theme_preview }} data-pagefind-ignore{{ end }}>
   {{ partial "themes/engineer-terminal/header.html" . }}

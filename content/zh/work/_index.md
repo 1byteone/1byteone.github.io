@@ -18,7 +18,7 @@ type: docs
 
 - 技术栈: Spring Boot 3.3.2, Nacos, Gateway, Sentinel, MyBatis-Plus
 - GitHub: [mall-micro-cloud](https://github.com/1byteone/mall-micro-cloud)
-- 亮点: 11个中间件实战、万级并发压测
+- 通过 Redis 去重、RocketMQ 消费和 MySQL 条件更新，追踪重复与乱序消息对库存的影响。
 
 [查看项目详情 →](/projects/ecommerce-rag-search/)
 
@@ -30,7 +30,7 @@ type: docs
 
 - 技术栈: Python 3.10+, Next.js 14, FastAPI, LangGraph, ChromaDB
 - GitHub: [agri-qa-assistant](https://github.com/1byteone/agri-qa-assistant)
-- 亮点: Apple Liquid Glass UI、证据溯源、MCP集成
+- 用作物、地区和症状选择检索路径，再按排名融合候选段落并取回原文。
 
 [查看项目详情 →](/projects/agricultural-qa-agent/)
 

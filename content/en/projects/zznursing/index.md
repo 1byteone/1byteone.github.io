@@ -1,14 +1,14 @@
 ---
 title: "ZhiYi Elderly Care Nursing System"
 date: 2026-08-24
-summary: "Comprehensive management platform for medium-sized nursing homes - IoT monitoring + Health assessment engine + Unified auth"
+summary: "I worked on device ingestion, assessment reports and authentication. Two paths show how telemetry and generated fields enter the care platform."
 tags:
   - Java
   - Spring Boot
   - IoT
   - Team Project
 tech_stack:
-  - Spring Boot 2.7
+  - Spring Boot 2.5.15
   - MyBatis-Plus
   - MySQL 8.0
   - Redis 7
@@ -18,71 +18,42 @@ tech_stack:
 links:
   - type: github
     url: https://github.com/1byteone/zznursing
-    label: Source Code
-    coming_soon: true
+    label: Source code
 featured: true
-status: "Completed"
+article_form: case-study
+listing_image: images/device-flow.png
+status: "Team project"
 role: "Backend Developer"
 duration: "5 months"
 team_size: 6
 highlights:
-  - "Baidu Qianfan AI integration, 8s → 1s response"
-  - "IoT device sync, 3min → 10s"
-  - "ThreadLocal seamless login"
-  - "500+ devices real-time monitoring"
+  - "Batch ingestion"
+  - "Latest device cache"
+  - "Structured assessment records"
 ---
 
-Comprehensive management platform for medium-sized nursing homes (B-end ops dashboard + C-end family mini-program), covering health assessment, IoT device monitoring, and care work orders.
+Staff reviewing a sensor reading need its observation time. Staff reviewing a report need to trace its inputs. In a team of six, I worked on device ingestion, assessments and authentication. The two paths below distinguish **observations from generated fields**.
 
-> 🔒 **Repository is not yet public.** Project details below.
+## How one message becomes several records
 
-## Project Overview
+{{< rich-image src="images/device-flow.png" alt="Original project sequence diagram from IoT platform through message handler and device service to database" caption="Device ingestion design from the public repository’s docs/graph directory. The explanation below follows the current service implementation." >}}
 
-Comprehensive management platform for medium-sized nursing homes with both **B-end operations dashboard** and **C-end family mini-program**. Covers health assessment, IoT device monitoring, and nursing work orders.
+The [device service](https://github.com/1byteone/zznursing/blob/141105adeb98827086fa6ef709247f47ba56ef55/zzyl-nursing-platform/src/main/java/com/zzyl/nursing/service/impl/DeviceDataServiceImpl.java#L162-L200) looks up the local device by its IoT ID. An unknown ID produces a log entry and an early return. For each valid service entry, it skips empty properties, converts UTC to Shanghai time and creates one record per property.
 
-Team of 6 developers; responsible for the **health assessment engine**, **IoT sync service**, and **unified authentication** modules, serving 500+ devices and 2000+ daily family visits.
+The service writes a batch to the database and then updates a Redis hash keyed by device ID. This makes recent values easy to read. Multiple services on one device share that field, so **the last cached batch may cover only part of a report**.
 
-## Core Responsibilities
+## Where the report fields come from
 
-### 1. Health Assessment Module Development & Performance Optimization
-- Integrated **Baidu Qianfan AI model** for semantic analysis of health reports
-- Designed **Redis multi-level caching** for frequently accessed health advice
-- Reduced single analysis response from **8s to under 1s**
-- Improved nurse review efficiency by ~**30%**
-- Effectively supported high-concurrency queries during peak morning hours
+The [assessment service](https://github.com/1byteone/zznursing/blob/141105adeb98827086fa6ef709247f47ba56ef55/zzyl-nursing-platform/src/main/java/com/zzyl/nursing/service/impl/HealthAssessmentServiceImpl.java#L72-L150) builds a prompt from a cached report, calls Qianfan and parses the response into `HealthReportVo`. Some fields come from the model and others from application logic.
 
-### 2. IoT Device Management Module Design
-- Developed **Huawei Cloud IoT platform** integration service
-- Incremental sync of product lists via async thread pool
-- "Device-Location" binding logic for data consistency
-- Sync time reduced from **3 minutes to 10 seconds**
-- Real-time monitoring of **500+ devices**
+| Field | Source | Review |
+|---|---|---|
+| Observation time and value | Device message | Device mapping, time zone and late arrivals |
+| Score and risk description | Structured model output | Input report, missing fields and format |
+| Care category field | Server-side mapping | Boundary values and human review |
 
-### 3. Security Authentication System
-- Interceptor + **ThreadLocal** based seamless login for WeChat mini-program users
-- Multi-thread data isolation and security
-- Zero memory leak stable operation
-- Supporting **2000+ daily** active visits
+## Reproduce with synthetic data
 
-## Project Results
+In an isolated checkout of [revision `141105a`](https://github.com/1byteone/zznursing), create one fictitious device with two service entries reporting different properties. Compare the two stored rows with the fields left in the cache. Then reverse the timestamps to see whether a late message can replace a newer value.
 
-- **Performance**: AI analysis response reduced from 8s to under 1s
-- **Sync**: IoT device list sync from 3min to 10s
-- **Scale**: 500+ devices real-time monitoring, 2000+ daily visits
-- **Stability**: Zero memory leak, stable production operation
-
----
-
-**Project Status**: ✅ Completed  
-**Repository**: 🔒 Not yet public — coming soon
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  document.querySelectorAll('a[href*="zznursing"]').forEach(function(el) {
-    el.addEventListener('click', function(e) {
-      e.preventDefault();
-      alert('🔒 This repository is not yet public. Please check back later!');
-    });
-  });
-});
-</script>
+The [parent POM](https://github.com/1byteone/zznursing/blob/141105adeb98827086fa6ef709247f47ba56ef55/pom.xml) specifies Spring Boot 2.5.15. This review used no resident records or live care devices. Qualified staff must review model outputs.

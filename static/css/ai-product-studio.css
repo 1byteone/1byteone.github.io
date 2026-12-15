@@ -126,6 +126,8 @@
   .aps-search-trigger kbd { color: var(--aps-muted); font: 8px var(--aps-mono); }
   .aps-language { min-width: 34px; font: 9px var(--aps-mono); }
   .aps-menu-toggle { display: none; }
+  .ai-product-studio:not(.aps-home) .linear-header-actions > a { font-size: 13px; white-space: nowrap; }
+  .aps-nav > .aps-mobile-link { display: none; }
   .aps-footer { margin-top: 116px; padding: 46px max(40px, calc((100vw - 1360px) / 2)) 20px; background: #171717; color: #f1efe8; }
   .aps-footer-main { max-width: 1360px; display: grid; grid-template-columns: 1fr minmax(260px, .7fr) auto; align-items: center; gap: 40px; margin-inline: auto; padding-bottom: 44px; }
   .aps-footer-brand { display: inline-flex; align-items: baseline; gap: 10px; width: max-content; color: #f1efe8; text-decoration: none; }
@@ -343,7 +345,7 @@
   .aps-article-aside nav { margin-top: 10px; }
   .aps-article-aside ul { display: grid; gap: 7px; margin: 0; padding-left: 14px; }
   .aps-article-aside li { color: var(--aps-line-strong); font-size: 9px; }
-  .aps-article-aside a { color: var(--aps-muted); text-decoration: none; }
+  .aps-article-aside a { display: block; min-height: 28px; font-size: 13px; padding-block: 4px; color: var(--aps-muted); text-decoration: none; }
   .aps-article-aside a:hover { color: var(--aps-blue); }
   .aps-prose { max-width: 68ch; margin: 34px auto 0; font-size: 14px; line-height: 1.85; overflow-wrap: anywhere; }
   .aps-prose > :first-child { margin-top: 0; }
@@ -416,6 +418,8 @@
     .aps-tools { grid-column: 2; grid-row: 1; }
     .aps-nav { position: absolute; top: calc(100% + 1px); right: 0; left: 0; display: none; flex-wrap: wrap; justify-content: flex-start; gap: 4px 20px; padding: 14px max(28px, calc((100vw - 800px) / 2)); border-bottom: 1px solid var(--aps-line); background: var(--aps-paper); box-shadow: 0 14px 26px rgb(23 23 23 / 5%); }
     .aps-nav.is-open { display: flex; }
+    .aps-tools .linear-header-link, .aps-tools .linear-signup { display: none; }
+    .aps-nav.is-open .aps-mobile-link { display: inline-flex; }
     .aps-nav a { min-height: 34px; font-size: 10px; }
     .aps-hero { min-height: 570px; grid-template-columns: minmax(0, 1fr) minmax(260px, .85fr); gap: 24px; padding-top: 52px; }
     .aps-hero h1 { font-size: clamp(52px, 7.4vw, 76px); }

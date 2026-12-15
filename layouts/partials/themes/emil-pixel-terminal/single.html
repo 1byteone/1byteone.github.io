@@ -1,5 +1,5 @@
 {{- $zh := hasPrefix .Lang "zh" -}}
-{{- $cover := .Resources.GetMatch "featured.*" -}}
+{{- $cover := partial "article-cover.html" . -}}
 {{- $fallbackCover := "" -}}
 {{- if eq .Section "projects" -}}
   {{- if strings.Contains .File.ContentBaseName "ecommerce" -}}{{- $fallbackCover = "images/emil-pixel-terminal/covers/project-cloud.jpg" -}}{{- else -}}{{- $fallbackCover = "images/emil-pixel-terminal/covers/project-agri.jpg" -}}{{- end -}}

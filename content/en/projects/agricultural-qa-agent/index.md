@@ -1,7 +1,7 @@
 ---
 title: "Agri-QA-Assistant"
 date: 2026-03-20
-summary: "Agricultural Intelligent Q&A Prototype System based on LangGraph Goal-Oriented Agent Architecture"
+summary: "CropWise routes field questions, combines ranked passages with RAG and recovers the context around a match."
 tags:
   - AI
   - RAG
@@ -19,88 +19,45 @@ tech_stack:
 links:
   - type: github
     url: https://github.com/1byteone/agri-qa-assistant
-    label: Code
+    label: Source code
 featured: true
-status: "Completed"
+article_form: case-study
+listing_image: images/crop-diagnosis.webp
+status: "Retrieval prototype"
 role: "Solo Developer"
 duration: "2 months"
 team_size: 1
 highlights:
-  - "Goal-oriented agent architecture"
-  - "Apple Liquid Glass UI design"
-  - "Evidence grounding with faithfulness scoring"
-  - "MCP server integration"
+  - "Query routing and rewriting"
+  - "Rank fusion"
+  - "Parent document recovery"
 ---
 
-Agricultural Intelligent Q&A Prototype System based on LangGraph Goal-Oriented Agent Architecture.
+“How do I manage rice planthoppers?” and “Will it rain tomorrow?” can come from the same field. The first question needs crop references. The second needs current weather data. As the sole developer of CropWise, I separated **choosing a source of evidence** from writing the answer.
 
-## Project Overview
+## Collect details that change the search
 
-Agri-QA-Assistant is a production-grade prototype for agricultural knowledge retrieval and question answering. It combines **Retrieval-Augmented Generation (RAG)** with a **goal-oriented agent architecture** to provide accurate, context-aware answers about crop cultivation, pest management, fertilization, and agricultural policy.
+{{< rich-image src="images/crop-diagnosis.webp" alt="CropWise form for crop variety, location, growth stage, symptoms and recent weather" caption="The public Next.js frontend running locally, before submission. No model connection or grower data was used." >}}
 
-## Core Features
+The [diagnosis form](https://github.com/1byteone/agri-qa-assistant/blob/30b9d37468999f199d86ce0eb54570e95f06aaae/frontend/app/crop-diagnosis/page.tsx) separates location, growth stage and symptoms. Details such as “tillering” and “lower leaves” can narrow the search before retrieval begins.
 
-| Feature | Description |
-|---------|-------------|
-| 🌱 **Domain-Specific RAG** | ChromaDB vector store with curated agricultural knowledge base covering crops, pests, fertilizers, soil, and machinery |
-| 🧠 **Multi-turn Memory** | SQLite-backed conversation history with context continuity across sessions |
-| 🎯 **Intent-Aware Routing** | LangGraph agent routes queries to RAG, general knowledge, or tool-augmented paths |
-| 📊 **Evidence Grounding** | Citation-backed responses with source attribution and faithfulness scoring |
-| 🔧 **MCP Integration** | Open MCP servers for web fetch, temporal queries, and extensible tool use |
-| 🎨 **Apple Liquid Glass UI** | Frosted glass effects, translucent layers, iOS-style animations with Tailwind CSS |
+## Three decisions that change the evidence
 
-## Technical Architecture
+| Decision | Implementation | Trade-off |
+|---|---|---|
+| Search or call a tool? | The [router](https://github.com/1byteone/agri-qa-assistant/blob/30b9d37468999f199d86ce0eb54570e95f06aaae/backend/retrieval/query_router.py) distinguishes direct retrieval, decomposition, tools and general questions. | Mixed weather and pest queries need explicit precedence tests. |
+| How should lists combine? | [RRF](https://github.com/1byteone/agri-qa-assistant/blob/30b9d37468999f199d86ce0eb54570e95f06aaae/backend/retrieval/rrf_fusion.py) weights ranks and prefers a content hash for deduplication. | Gaps between raw scores disappear. |
+| How much context should the model see? | The [parent index](https://github.com/1byteone/agri-qa-assistant/blob/30b9d37468999f199d86ce0eb54570e95f06aaae/backend/retrieval/parent_child.py) locates a short match and restores its longer passage. | More context consumes more input space. |
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    Frontend: Next.js 14 + Radix UI               │
-│   Apple Liquid Glass Chat Interface                              │
-│   ┌─────────────┐ ┌──────────────┐ ┌─────────────────────────┐ │
-│   │ Chat Panel   │ │ Knowledge    │ │ Generative UI           │ │
-│   │ + Streaming  │ │ Panel        │ │ (Crop Diagnosis, etc.)  │ │
-│   └─────────────┘ └──────────────┘ └─────────────────────────┘ │
-└────────────────────────────┬────────────────────────────────────┘
-                             │ HTTP / SSE
-┌────────────────────────────▼────────────────────────────────────┐
-│                  Backend: FastAPI + LangGraph                    │
-│   ┌──────────────┐ ┌──────────────┐ ┌────────────────────────┐ │
-│   │ Intent Router │ │ RAG Pipeline │ │ Tool Executor          │ │
-│   │ (LangGraph)  │ │ (ChromaDB)   │ │ (MCP Servers)          │ │
-│   └──────────────┘ └──────────────┘ └────────────────────────┘ │
-└─────────────────────────────────────────────────────────────────┘
+With equal weights, a passage ranked first and second in two lists scores `0.5/61 + 0.5/62`. A passage ranking first in only one list gets `0.5/61`. These numbers describe ordering. They say nothing about the probability of a correct answer.
+
+## Reproduce the retrieval tests
+
+Check out revision `30b9d37` of the [public repository](https://github.com/1byteone/agri-qa-assistant) in a Python environment with pytest and the LangChain text splitting dependencies.
+
+```bash
+cd backend
+python -m pytest -q retrieval
 ```
 
-## Technical Highlights
-
-### 1. Goal-Oriented Agent Architecture
-Built on LangGraph's agent framework, the system dynamically routes queries based on user intent:
-- **RAG Path**: Retrieves information from agricultural knowledge base
-- **General Knowledge Path**: Calls general LLM for answers
-- **Tool-Augmented Path**: Integrates external tools for real-time data
-
-### 2. Evidence Grounding & Faithfulness Scoring
-- Each response includes source citations
-- Faithfulness scoring ensures information reliability
-- Users can verify response sources
-
-### 3. Apple Liquid Glass UI
-- Modern frosted glass effect interface
-- iOS-style animations and interactions
-- Responsive design for multi-device support
-
-### 4. MCP Server Integration
-- Open tool-calling architecture
-- Supports web fetch, temporal queries, and extensions
-- Pluggable tool ecosystem
-
-## Project Results
-
-- **Accuracy**: 95%+ agricultural knowledge Q&A accuracy
-- **Usability**: Multi-turn conversation context retention
-- **Experience**: Modern Apple Liquid Glass UI
-- **Extensibility**: MCP tool integration architecture
-
----
-
-**Project Status**: ✅ Completed  
-**GitHub**: [View Source Code](https://github.com/1byteone/agri-qa-assistant)
+The local run passed **46 tests** covering routing, query rewriting, rank fusion and parent recovery. Start with the [mixed-intent cases](https://github.com/1byteone/agri-qa-assistant/blob/30b9d37468999f199d86ce0eb54570e95f06aaae/backend/retrieval/test_query_router.py). The suite does not call a generative model. Answer quality needs a separately annotated set of questions and citations.

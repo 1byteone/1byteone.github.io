@@ -38,7 +38,7 @@
     {{- else if eq $section "projects" -}}
       <div class="aps-product-grid aps-product-list">
         {{- range $index, $project := $pages -}}
-          {{- $cover := $project.Resources.GetMatch "featured.*" -}}
+          {{- $cover := $project.Resources.GetMatch ($project.Params.listing_image | default "featured.*") -}}
           <article class="aps-product-card" data-aps-reveal>
             <a class="aps-product-visual" href="{{ $project.RelPermalink }}" aria-label="{{ if $zh }}打开项目{{ else }}Open project{{ end }}: {{ $project.Title }}">
               {{ with $cover }}<img src="{{ .RelPermalink }}" alt="{{ $project.Title }}" width="{{ .Width }}" height="{{ .Height }}" loading="lazy" decoding="async">{{ else }}<div class="aps-project-abstract aps-project-abstract-{{ mod (len $project.Title) 3 }}" aria-hidden="true"><span>PRODUCT / {{ printf "%03d" (add $index 1) }}</span><i></i><b></b></div>{{ end }}<span class="aps-product-open linear-icon linear-icon-arrow-up-right" aria-hidden="true"></span>

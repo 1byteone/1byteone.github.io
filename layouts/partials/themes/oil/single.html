@@ -2,7 +2,7 @@
 {{- $zh := hasPrefix .Lang "zh" -}}
 {{- $home := .Site.Home.RelPermalink -}}
 {{- $isProject := eq .Section "projects" -}}
-{{- $cover := .Resources.GetMatch "featured.*" -}}
+{{- $cover := partial "article-cover.html" . -}}
 {{- $translationURL := "/en/" -}}
 {{- if not $zh }}{{- $translationURL = "/" -}}{{- end -}}
 {{- with .Translations -}}{{- $translationURL = (index . 0).RelPermalink -}}{{- end -}}

@@ -117,6 +117,20 @@ function calculateReadingTime(content: string): number {
   return Math.max(1, Math.ceil(words / 200))
 }
 
+// The Pages export reads the same Markdown bundles as Hugo. Use the
+// canonical bundle for media and keep transcripts readable without Hugo.
+function renderBundleBlocks(markdown: string, slug: string): string {
+  const media = (name: string) => `/blog/${slug}/${name}`
+  return markdown
+    .replace(/{{< (rich-image|diagram) src="(images\/[\w.-]+)" alt="([^"]+)" caption="([^"]+)" >}}/g,
+      (_, kind, src, alt, caption) =>
+        `![${alt}](${media(src)})\n\n*${caption}*` + (kind === "diagram" ? "\n\n```mermaid" : ""))
+    .replace(/{{< terminal title="([^"]+)" shell="(\w+)" status="(\d+)" >}}/g,
+      (_, title, shell, status) => `**${title}** · exit ${status}\n\n\`\`\`${shell}`)
+    .replace(/{{< \/(?:diagram|terminal) >}}/g, "```")
+    .replace("](images/source-manifest.yaml)", `](${media("images/source-manifest.yaml")})`)
+}
+
 interface ParsedPost extends Post {
   status: string
 }
@@ -131,13 +145,12 @@ function parsePost(filePath: string, language: ContentLanguage): ParsedPost {
   // Resolve Hugo heading attributes to the slugs emitted by rehype-slug.
   const anchors = new Map<string, string>()
   const slugger = new GithubSlugger()
-  const content = markdown.replace(/^(#{1,3})[ \t]+(.+?)[ \t]*\{#([^}]+)\}[ \t]*\r?$/gm,
+  const content = renderBundleBlocks(markdown, slug).replace(/^(#{1,3})[ \t]+(.+?)[ \t]*\{#([^}]+)\}[ \t]*\r?$/gm,
     (_, level, title, anchor) => {
       anchors.set(anchor, slugger.slug(title.trim()))
       return `${level} ${title.trim()}`
     }).replace(/\]\(#([^)]+)\)/g, (link, anchor) =>
       anchors.has(anchor) ? `](#${anchors.get(anchor)})` : link)
-    .replace("](images/source-manifest.yaml)", `](/blog/${slug}/images/source-manifest.yaml)`)
 
   const headings = extractHeadings(content)
   const tags = Array.isArray(data.tags) ? data.tags.map(String) : []

@@ -1,6 +1,6 @@
 {{- $zh := hasPrefix .Lang "zh" -}}
 {{- $isProject := eq .Section "projects" -}}
-{{- $featured := .Resources.GetMatch "featured.*" -}}
+{{- $featured := partial "article-cover.html" . -}}
 {{- partial "themes/cyberpunk2077/head.html" . -}}
 <body class="cp77 cp77-single-page"{{ if .Site.Params.theme_preview }} data-pagefind-ignore{{ end }}>
   {{ partial "themes/cyberpunk2077/header.html" . }}
@@ -17,7 +17,7 @@
 
         {{ if $featured }}
         <figure class="cp77-article-cover cp77-article-cover--custom"><img src="{{ $featured.RelPermalink }}" alt="{{ .Title }}" fetchpriority="high"><figcaption>{{ if $zh }}文章配图{{ else }}ARTICLE IMAGE{{ end }} / {{ .Date.Format "2006.01.02" }}</figcaption></figure>
-        {{ else }}{{ partial "themes/cyberpunk2077/cover.html" . }}{{ end }}
+        {{ else if ne .Params.article_form "case-study" }}{{ partial "themes/cyberpunk2077/cover.html" . }}{{ end }}
 
         {{ if $isProject }}
         <section class="cp77-project-signal" aria-label="{{ if $zh }}项目状态{{ else }}Project status{{ end }}">

@@ -1,7 +1,7 @@
 {{- $page := . -}}
 {{- $zh := hasPrefix .Lang "zh" -}}
 {{- $project := eq .Section "projects" -}}
-{{- $cover := .Resources.GetMatch "featured.*" -}}
+{{- $cover := partial "article-cover.html" . -}}
 {{- partial "themes/ai-product-studio/head.html" . -}}
 <body class="ai-product-studio aps-article-page" data-aps-page="{{ .Section }}"{{ if .Site.Params.theme_preview }} data-pagefind-ignore{{ end }}>
   <div class="aps-reading-progress" data-aps-reading-progress aria-hidden="true"></div>

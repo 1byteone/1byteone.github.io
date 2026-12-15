@@ -1,5 +1,5 @@
 {{- $page := . -}}
-{{- $featured := $page.Resources.GetMatch "featured.*" -}}
+{{- $featured := $page.Resources.GetMatch ($page.Params.listing_image | default "featured.*") -}}
 {{- with $featured -}}
 <figure class="cp77-cover cp77-cover--editorial"><img src="{{ .RelPermalink }}" alt="" loading="lazy" decoding="async"></figure>
 {{- else -}}

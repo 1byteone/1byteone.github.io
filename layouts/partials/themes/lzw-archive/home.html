@@ -54,10 +54,11 @@
         <div class="section-header" id="projects">
             <div class="section-line"></div>
             <h2 class="section-title"><span class="title-num">§01</span><span class="title-text">{{ if $zh }}作品索引{{ else }}Projects{{ end }}</span><span class="title-num">/ INDEX</span></h2>
-            <p class="section-subtitle">{{ if $zh }}来自项目详情页的真实内容 — 点击卡片查看代码与技术记录{{ else }}Explore the source code and technical notes for each project.{{ end }}</p>
+            <p class="section-subtitle">{{ if $zh }}四个项目，沿着一次请求读懂实现与取舍{{ else }}Explore the source code and technical notes for each project.{{ end }}</p>
         </div>
         <div class="works-grid">
             {{ range $project := $profile.projects }}
+            {{ with $.Site.GetPage (printf "/projects/%s" $project.slug) }}
             <article class="work-card work-card--featured" data-cat="{{ $project.category }}">
                 <div class="card-corner card-corner-tl"><span class="card-id">#{{ $project.id }}</span></div>
                 <div class="card-corner card-corner-tr"><span class="card-status {{ $project.status_class }}">{{ $project.status }}</span></div>
@@ -67,8 +68,16 @@
                     <p class="card-tagline">{{ cond $zh $project.tagline $project.tagline_en }}</p>
                     <p class="card-desc">{{ cond $zh $project.description $project.description_en }} <strong>{{ cond $zh $project.evidence $project.evidence_en }}</strong>{{ if $zh }}。{{ end }}</p>
                     <div class="card-scenario"><span class="scenario-label">{{ if $zh }}使用情景{{ else }}Use case{{ end }} ▸</span><span class="scenario-text">{{ cond $zh $project.scenario $project.scenario_en }}</span></div>
-                    <div class="card-actions"><a href="{{ $project.code_url }}" class="card-link" target="_blank" rel="noopener"><span>{{ cond $zh $project.code_label "View code" }}</span><span class="link-arrow">↗</span></a></div></div>
-            </article>{{ end }}
+                    <div class="card-actions">
+                        <a class="card-link" href="{{ .RelPermalink }}">{{ cond $zh "阅读案例" "Read case" }} <span aria-hidden="true">→</span></a>
+                        {{ range where .Params.links "type" "github" }}
+                        <a class="card-link" href="{{ .url }}" target="_blank" rel="noopener">{{ .label }} <span aria-hidden="true">↗</span></a>
+                        {{ end }}
+                    </div>
+                </div>
+            </article>
+            {{ end }}
+            {{ end }}
         </div>
         <div class="in-progress" id="experience">
             <div class="section-header">
@@ -111,7 +120,7 @@
     </section>
     <footer class="archive-footer" id="contact">
         <div class="footer-divider"><span class="dash">— — —</span><span class="footer-stamp">END OF FILE</span><span class="dash">— — —</span></div>
-        <div class="contact-grid"><a href="mailto:{{ $profile.identity.email }}" class="contact-item"><span class="contact-label">EMAIL</span><span class="contact-value">{{ $profile.identity.email }}</span></a><a href="{{ $profile.identity.github }}" class="contact-item" target="_blank" rel="noopener"><span class="contact-label">GITHUB</span><span class="contact-value">{{ $profile.identity.github_label }}</span></a><a href="{{ "resume.html" | relURL }}" class="contact-item" target="_blank" rel="noopener"><span class="contact-label">RESUME{{ if not $zh }} (CHINESE){{ end }}</span><span class="contact-value">{{ $name }} · {{ $role }}</span></a><a href="{{ (index $profile.projects 0).code_url }}" class="contact-item" target="_blank" rel="noopener"><span class="contact-label">FEATURED</span><span class="contact-value">{{ with index $profile.projects 0 }}{{ cond $zh .title .title_en }}{{ end }} ↗</span></a></div>
+        <div class="contact-grid"><a href="mailto:{{ $profile.identity.email }}" class="contact-item"><span class="contact-label">EMAIL</span><span class="contact-value">{{ $profile.identity.email }}</span></a><a href="{{ $profile.identity.github }}" class="contact-item" target="_blank" rel="noopener"><span class="contact-label">GITHUB</span><span class="contact-value">{{ $profile.identity.github_label }}</span></a><a href="{{ "resume.html" | relURL }}" class="contact-item" target="_blank" rel="noopener"><span class="contact-label">RESUME{{ if not $zh }} (CHINESE){{ end }}</span><span class="contact-value">{{ $name }} · {{ $role }}</span></a><a href="{{ ($.Site.GetPage (printf "/projects/%s" (index $profile.projects 0).slug)).RelPermalink }}" class="contact-item" target="_blank" rel="noopener"><span class="contact-label">FEATURED</span><span class="contact-value">{{ with index $profile.projects 0 }}{{ cond $zh .title .title_en }}{{ end }} ↗</span></a></div>
         <div class="footer-bottom">
             <p class="footer-credits">© {{ now.Format "2006" }} — {{ $name }}<br><span class="dim">{{ $role }} · {{ $location }}</span></p><a href="{{ "about.html" | relURL }}" class="footer-link">{{ if $zh }}关于此人{{ else }}About me (Chinese){{ end }} →</a>
         </div>

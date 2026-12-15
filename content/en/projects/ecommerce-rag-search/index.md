@@ -1,7 +1,7 @@
 ---
 title: "Distributed Micro Cloud Mall"
 date: 2026-05-15
-summary: "Microservice E-commerce Platform - SpringCloud Alibaba Stack (Nacos/Gateway/Sentinel) + MyBatis-Plus + Feign Remote Calls"
+summary: "Follow a flash-sale deduction from RocketMQ to MySQL. Duplicate and reordered messages expose the limits of Redis deduplication and conditional updates."
 tags:
   - Java
   - Spring Boot
@@ -23,118 +23,49 @@ tech_stack:
 links:
   - type: github
     url: https://github.com/1byteone/mall-micro-cloud
-    label: Code
+    label: Source code
 featured: true
-status: "Completed"
+article_form: case-study
+status: "Training project"
 role: "Core Backend Lead"
 duration: "4 months"
 team_size: 4
 highlights:
-  - "Microservice architecture design"
-  - "11 middleware integrations"
-  - "10k+ concurrent stress testing"
-  - "Enterprise-grade solutions"
+  - "Short-lived transaction keys"
+  - "Conditional stock writes"
+  - "Transactional audit records"
 ---
 
-Microservice E-commerce Platform - SpringCloud Alibaba Stack (Nacos/Gateway/Sentinel) + MyBatis-Plus + Feign Remote Calls.
+A product has ten units left. Two reservations reduce that number to nine and then eight. **What does the database show if the second message arrives first?** I led the flash-sale and consistency work on a four-person training project. This example explains why I look at both the message and the inventory log.
 
-## Project Overview
+## Trace one deduction
 
-Complete practice from monolithic to microservice architecture, covering enterprise middleware integration and distributed solutions. The project benchmarks against mid-senior Java backend engineer core competency models.
+The [RocketMQ consumer](https://github.com/1byteone/mall-micro-cloud/blob/d8f86e687bbaeeb010f239eddf1b4b06fcc5bec6/mall-services/mall-seckill-service/src/main/java/itcast/cloud/mall/services/seckill/consumer/StockDeductConsumer.java#L30-L49) parses the payload and builds a Redis key from its transaction ID. Only the first successful insert reaches the stock service. The key expires after 30 seconds.
 
-## Professional GOAL (Position Capability Benchmarking)
+The [stock service](https://github.com/1byteone/mall-micro-cloud/blob/d8f86e687bbaeeb010f239eddf1b4b06fcc5bec6/mall-services/mall-seckill-service/src/main/java/itcast/cloud/mall/services/seckill/service/impl/SeckillStockFlowServiceImpl.java#L33-L60) inserts a pending record, attempts an update and records the outcome in one database transaction. This pseudocode captures the MyBatis-Plus predicate.
 
-| Level | Capability Domain | Coverage Modules | Weight |
-|-------|-------------------|------------------|--------|
-| 🥇 **Distributed Architecture** | Microservice splitting, service governance, distributed transactions, message queues | mall-order-service, mall-seckill-service, Middleware | 35% |
-| 🥈 **Middleware Depth** | Redis cache, ES search, RocketMQ messaging, Seata transactions, Sentinel rate limiting | docs/Middleware/ (11 middlewares) | 30% |
-| 🥉 **Business Implementation** | Product/User/Cart/Order CRUD, JWT auth, AOP logging | mall-product-service, mall-user-service, mall-cart-service | 25% |
-| 🏅 **Engineering** | Docker containerization, Gateway, Nacos config center, CI deployment | mall-gateway, docs/docker/ | 10% |
-
-## Technical Architecture
-
-```
-┌──────────┐   ┌──────────┐   ┌──────────┐
-│ Client    │   │ Client   │   │ Client   │
-└────┬─────┘   └────┬─────┘   └────┬─────┘
-     └──────────────┴──────────────┘
-                │
-         ┌──────┴──────┐
-         │ Spring Cloud │
-         │   Gateway    │  ← Unified Auth + Routing + Rate Limiting
-         └──────┬──────┘
-                │
-     ┌──────────┼──────────┐
-     │          │          │
-┌────┴────┐ ┌──┴───┐ ┌───┴────┐
-│ Services │ │Middle│ │Infra   │
-│ User     │ │Redis │ │Nacos   │
-│ Product  │ │MySQL │ │Sentinel│
-│ Order    │ │Mongo │ │Seata   │
-│ Cart     │ │ES    │ │XXL-Job │
-│ Pay      │ │MQ    │ │        │
-│ Seckill  │ │Canal │ │        │
-└─────────┘ └──────┘ └─────────┘
+```sql
+UPDATE stock
+SET quantity = :after
+WHERE activity_id = :activity
+  AND sku_id = :sku
+  AND quantity = :before
 ```
 
-## Project Structure
+## Reverse the delivery order
 
-```
-mall-micro-cloud/
-├── mall-api/                  # Feign Interface Layer
-├── mall-common/               # Common Utilities
-├── mall-gateway/              # Spring Cloud Gateway
-├── mall-services/
-│   ├── mall-user-service/     # User Service (JWT + BCrypt)
-│   ├── mall-product-service/  # Product Service (MyBatis-Plus)
-│   ├── mall-cart-service/     # Cart Service (Redis Cache)
-│   ├── mall-order-service/    # Order Service (Seata Distributed Tx)
-│   ├── mall-pay-service/      # Payment Service (RocketMQ Tx Messages)
-│   ├── mall-seckill-service/  # Seckill Service (High Concurrency)
-│   ├── mall-es-service/       # Search Service (Elasticsearch)
-│   ├── mall-oss-service/      # Object Storage Service
-│   ├── mall-scheduler-service/ # Scheduler Service (XXL-Job)
-│   ├── mall-consumer-service/ # Message Consumer Service
-│   └── mall-test-service/     # Test Service
-├── docs/
-│   ├── Middleware/             # 11 Middleware Tutorials
-│   ├── interview/             # Interview Questions (9 chapters)
-│   ├── db-sql/                # Business SQL
-│   └── docker/                # Docker Deployment Guide
-└── pom.xml                    # Maven Parent POM
-```
+Let A represent 10 → 9 and B represent 9 → 8. Each trace starts at ten with no other writers. The table follows the published code.
 
-## Technical Highlights
+| Delivery | Result | Stock |
+|---|---|---|
+| A, then B | Both predicates match. Both records get status 1. | 8 |
+| A twice within 30 seconds | Redis rejects the duplicate key. | 9 |
+| B, then A | B misses and gets status 2. A succeeds with status 1. | 9 |
 
-### 1. Distributed Architecture
-- **Microservice Splitting**: Independent services by business domain
-- **Service Governance**: Nacos discovery + Gateway routing
-- **Distributed Transactions**: Seata AT mode for cross-service consistency
+The third trace illustrates the cost. **A valid event that arrives early can also fail the predicate.** Without reconciliation, this path leaves nine units in the database.
 
-### 2. Deep Middleware Integration
-- **Redis**: Cache + Distributed Lock + Session Management
-- **Elasticsearch**: Full-text Search + IK Analyzer
-- **RocketMQ**: Async Messaging + Transaction Messages
-- **Sentinel**: Rate Limiting + Circuit Breaking
+## Verify the failure path
 
-### 3. High-Concurrency Seckill
-- Redis pre-deduction + Redisson reentrant lock
-- RocketMQ async persistence prevents overselling
-- Sentinel rate limiting protects system stability
+In revision `d8f86e6` of the [training repository](https://github.com/1byteone/mall-micro-cloud), follow `stockDeductInput` to `recordStockFlow`. Use a single activity and SKU with two distinct transaction IDs. Replay the three orders and compare the final count with the log.
 
-### 4. Engineering Practices
-- Docker containerization
-- Gateway unified authentication
-- Nacos configuration center
-
-## Project Results
-
-- **Architecture**: 11 microservices designed and governed
-- **Middleware**: 11 enterprise middlewares integrated
-- **Performance**: 10k+ concurrent stress testing passed
-- **Documentation**: Complete middleware tutorials and interview questions
-
----
-
-**Project Status**: ✅ Completed  
-**GitHub**: [View Source Code](https://github.com/1byteone/mall-micro-cloud)
+I would reconcile status 2 records and test a retry while the Redis key survives a database rollback. These are code traces. I did not run a complete messaging cluster or measure throughput for this study.

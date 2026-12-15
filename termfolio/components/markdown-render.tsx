@@ -17,7 +17,7 @@ import {
   OrderedList,
   Table,
 } from "@/components/atoms"
-import type { ReactNode } from "react"
+import { isValidElement, type ReactNode } from "react"
 
 const production = { Fragment: prod.Fragment, jsx: prod.jsx, jsxs: prod.jsxs }
 
@@ -52,6 +52,7 @@ function MdHeading3({ id, children }: { id?: string; children?: ReactNode }) {
 }
 
 function MdParagraph({ children }: { children?: ReactNode }) {
+  if (isValidElement(children) && children.type === MdImage) return children
   return <Paragraph>{children}</Paragraph>
 }
 

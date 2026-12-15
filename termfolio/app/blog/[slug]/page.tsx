@@ -87,12 +87,16 @@ export default async function BlogPostPage({
           <Link href="/blog" className="mb-8 inline-flex items-center gap-2 text-[var(--term-gray)] transition-colors hover:text-[var(--term-cyan)]">
             ← {copy.post.back}
           </Link>
-          <Link
-            href={language === "zh" ? `/blog/${post.slug}?lang=en` : `/blog/${post.slug}`}
-            className="mb-8 ml-4 inline-flex items-center gap-2 text-xs text-[var(--term-cyan)] transition-colors hover:text-[var(--term-white)]"
-          >
-            {language === "zh" ? "阅读 English 版本 →" : "← 阅读中文版本"}
-          </Link>
+          {process.env.TERMFOLIO_STATIC_EXPORT === "1" ? (
+            <a href={`/en/blog/${post.slug}/`} hrefLang="en" className="inline-flex items-center px-3 py-2 text-sm text-[var(--term-cyan)] hover:underline">English →</a>
+          ) : (
+            <Link
+              href={language === "zh" ? `/blog/${post.slug}?lang=en` : `/blog/${post.slug}`}
+              className="mb-8 ml-4 inline-flex items-center gap-2 text-xs text-[var(--term-cyan)] transition-colors hover:text-[var(--term-white)]"
+            >
+              {language === "zh" ? "阅读 English 版本 →" : "← 阅读中文版本"}
+            </Link>
+          )}
 
           <article className="cli-frame overflow-hidden rounded-xl">
             <div className="flex items-center justify-between border-b border-[var(--term-line)] px-4 py-3 text-xs uppercase tracking-[0.16em] text-[var(--term-gray)]">

@@ -50,7 +50,7 @@
             {{ else }}
               <p>{{ cond $zh "用 LangGraph 拆解种植问题，从知识库检索资料并追溯答案来源。" "LangGraph breaks down farming questions and traces answers to their sources." }}</p>
             {{ end }}
-            {{ range where .Params.links "type" "github" }}<a href="{{ .url }}">{{ cond $zh "查看源码" "Source code" }} ↗</a>{{ end }}
+            {{ range where .Params.links "type" "github" }}<a href="{{ .url }}">{{ .label | default "GitHub" }} ↗</a>{{ end }}
           </div>
         </article>
       {{ end }}

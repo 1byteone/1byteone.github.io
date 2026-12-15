@@ -11,6 +11,7 @@
     </a>
     <button class="aps-menu-toggle" type="button" data-aps-menu-toggle aria-expanded="false" aria-controls="aps-primary-nav" aria-label="{{ if $zh }}打开导航菜单{{ else }}Open navigation menu{{ end }}"><span></span><span></span></button>
     <nav class="aps-nav linear-nav" id="aps-primary-nav" data-aps-nav aria-label="{{ if $zh }}工作室导航{{ else }}Studio navigation{{ end }}">
+      {{ if .IsHome }}
       <div class="linear-nav-menu" data-linear-menu-root>
         <button type="button" data-linear-menu-trigger="product" aria-haspopup="true" aria-expanded="false">{{ if $zh }}产品{{ else }}Product{{ end }}<span class="linear-icon linear-icon-chevron" aria-hidden="true"></span></button>
         <div class="linear-mega-menu" data-linear-menu-panel="product" hidden>
@@ -27,14 +28,19 @@
           <a href="{{ "resource/" | relLangURL }}"><span>02</span><strong>{{ if $zh }}资料档案{{ else }}Archive{{ end }}</strong><small>{{ if $zh }}工具、开源项目与学习路径{{ else }}Tools, open source, and learning paths{{ end }}</small></a>
         </div>
       </div>
+      {{ else }}
+      <a href="{{ "resource/" | relLangURL }}">{{ if $zh }}资源{{ else }}Resources{{ end }}</a>
+      {{ end }}
       <a href="{{ "projects/" | relLangURL }}">{{ if $zh }}项目{{ else }}Projects{{ end }}</a>
       <a href="{{ "experiments/" | relLangURL }}">{{ if $zh }}实验室{{ else }}Lab{{ end }}</a>
       <a href="{{ "blog/" | relLangURL }}">{{ if $zh }}文章{{ else }}Journal{{ end }}</a>
+      <a class="aps-mobile-link" href="{{ "tech-stack/" | relLangURL }}">{{ if $zh }}文档{{ else }}Docs{{ end }}</a>
+      <a class="aps-mobile-link" href="{{ "about/" | relLangURL }}">{{ if $zh }}关于{{ else }}About{{ end }}</a>
     </nav>
     <div class="aps-tools linear-header-actions">
       <a class="linear-header-link" href="{{ "tech-stack/" | relLangURL }}">{{ if $zh }}文档{{ else }}Docs{{ end }}</a>
       <a class="linear-header-link linear-login" href="{{ "about/" | relLangURL }}">{{ if $zh }}关于{{ else }}About{{ end }}</a>
-      <a class="linear-signup" href="{{ "projects/" | relLangURL }}">{{ if $zh }}开始构建{{ else }}Get started{{ end }}</a>
+      {{ if .IsHome }}<a class="linear-signup" href="{{ "projects/" | relLangURL }}">{{ if $zh }}开始构建{{ else }}Get started{{ end }}</a>{{ end }}
       {{ partial "theme-switcher.html" $page }}
       <button class="aps-mode-toggle" type="button" data-aps-mode-toggle aria-pressed="false" aria-label="{{ if $zh }}切换深色模式{{ else }}Toggle dark mode{{ end }}" title="{{ if $zh }}切换深色模式{{ else }}Toggle dark mode{{ end }}"><span class="linear-icon linear-icon-mode" aria-hidden="true"></span></button>
       <button class="aps-search-trigger" type="button" data-aps-search-open aria-label="{{ if $zh }}搜索工作室档案{{ else }}Search studio archive{{ end }}"><span class="linear-icon linear-icon-search" aria-hidden="true"></span><kbd data-aps-shortcut>⌘K</kbd></button>

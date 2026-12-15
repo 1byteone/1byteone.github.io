@@ -353,7 +353,7 @@
         </div>
         <div class="project-link">github.com/1byteone/mall-micro-cloud</div>
         <ul class="project-desc">
-          <li>主导微服务拆分、服务治理、统一网关、分布式事务与研发规范。</li><li>集成 <b>11 个中间件</b>：Nacos、Gateway、Sentinel、Redis、Elasticsearch、RocketMQ、Seata 等。</li><li>采用 Redis 预扣库存、Redisson 可重入锁和 RocketMQ 异步落库解决超卖，完成 <b>万级并发压测</b>。</li>
+          <li>主导微服务拆分、服务治理、统一网关、分布式事务与研发规范。</li><li>集成 <b>11 个中间件</b>：Nacos、Gateway、Sentinel、Redis、Elasticsearch、RocketMQ、Seata 等。</li><li>采用 Redis 预扣库存和 RocketMQ 异步落库，通过<b>事务编号去重与库存前值校验</b>处理重复消息。</li>
         </ul>
       </div>
 

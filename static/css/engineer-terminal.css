@@ -280,7 +280,7 @@ body[data-terminal-mode="cyber"] .et-main, body[data-terminal-mode="cyber"] .et-
 .et-article-aside nav { margin-top: 9px; }
 .et-article-aside ul { display: grid; gap: 6px; margin: 0; padding-left: 13px; list-style: none; }
 .et-article-aside li { line-height: 1.45; }
-.et-article-aside a { color: var(--et-muted); text-decoration: none; }
+.et-article-aside a { display: block; min-height: 28px; font-size: 13px; padding-block: 4px; color: var(--et-muted); text-decoration: none; }
 .et-article-aside a:hover { color: var(--et-success); }
 .et-article-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 42px; }
 .et-article-nav a { display: grid; gap: 5px; min-width: 0; padding: 11px; border: 1px solid var(--et-line); border-radius: 4px; text-decoration: none; }

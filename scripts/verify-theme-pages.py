@@ -31,6 +31,7 @@ class Page(HTMLParser):
         self.visits = set()
         self.covers = set()
         self.artwork = set()
+        self.images = set()
         self.nodes = {}
         self.current = set()
         self.reader = None
@@ -62,6 +63,8 @@ class Page(HTMLParser):
             self.visits.add(attrs["href"])
         if "tc-preview-image" in attrs.get("class", "").split():
             self.covers.add(attrs["src"])
+        if tag == "img" and attrs.get("src"):
+            self.images.add(urljoin(self.base, attrs["src"]))
         if tag in ("source", "img") and (
             "/ai-minimal-tech/studio" in attrs.get("srcset", "")
             or (self.reader == "ai-pixel-world" and "srcset" in attrs)
@@ -85,11 +88,34 @@ class Page(HTMLParser):
 # Browsers request this fallback on pages without a theme-specific icon.
 require("/favicon.ico", "site icon")
 
+PROJECTS = {
+    "ai-passage-creator": ("ai-passage-creator-demo", "comparison.webp"),
+    "agricultural-qa-agent": ("agri-qa-assistant", "crop-diagnosis.webp"),
+    "ecommerce-rag-search": ("mall-micro-cloud", None),
+    "zznursing": ("zznursing", "device-flow.png"),
+}
+GITHUB = "https://github.com/1byteone/"
+ARTICLE = "blog/ai-engineering-blog-content-system/"
 pixel_nodes = None
 for language in ("", "en/"):
     home = Page("/" + language)
     if home.current != {"lzw-archive"}:
         errors.append(f"{home.path}: expected lzw-archive, got {home.current}")
+    for slug, (repo, image) in PROJECTS.items():
+        path = "/" + language + "projects/" + slug + "/"
+        project = Page(path)
+        if ORIGIN + path not in home.links or GITHUB + repo not in project.links:
+            errors.append(f"{path}: missing case study or public repository link")
+        source_url = re.escape(GITHUB + repo + "/blob/") + r"[0-9a-f]{40}/"
+        if not any(re.match(source_url, link) for link in project.links):
+            errors.append(f"{path}: expected a source link pinned to a commit")
+        if image and f"{ORIGIN}/projects/{slug}/images/{image}" not in project.images:
+            errors.append(f"{path}: missing case study image {image}")
+        if slug == "ai-passage-creator" and GITHUB + slug + "-ui-comparison" not in project.links:
+            errors.append(f"{path}: missing UI comparison")
+    article = Page("/" + language + ARTICLE)
+    if len([url for url in article.images if url.endswith(".jpg") and ARTICLE in url]) < 9:
+        errors.append(f"{article.path}: missing gallery references")
     missing = HOME_ANCHORS - home.ids
     if missing:
         errors.append(f"{home.path}: missing home anchors {sorted(missing)}")
@@ -194,8 +220,16 @@ for asset in ("resume-yang-jinsong.html", "media/gallery-thumb/img-5592.jpg",
 for file in ("index.original.html", "index.test-hydrate.html"):
     if (ROOT / mirror[1:] / file).exists():
         errors.append("Unexpected mirror snapshot " + file)
-for page in ROOT.glob("themes/**/*.html"):
-    if re.search(rb'href=["\x27]?/en/themes/', page.read_bytes()):
+# A path boundary distinguishes the inaccessible repository from its public
+# -demo and -ui-comparison siblings, including minified, unquoted hrefs.
+private_repo = re.compile(rb'github\.com/1byteone/ai-passage-creator(?:\.git)?(?=[/?#\s"\x27<>]|$)', re.I)
+for page in ROOT.rglob("*.html"):
+    markup = page.read_bytes()
+    if re.search(rb"/projects/(?:ai-passage-creator|zznursing)/featured\.", markup):
+        errors.append(f"{page}: concept art contains simulated product metrics")
+    if private_repo.search(markup):
+        errors.append(f"{page}: private project URL")
+    if re.search(rb'href=["\x27]?/en/themes/', markup):
         errors.append(f"{page}: language before preview prefix")
 if errors:
     raise SystemExit("\n".join(sorted(set(errors))[:50]))

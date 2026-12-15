@@ -182,7 +182,8 @@ body.alxian-theme{background:var(--alx-bg);transition:background-color .7s cubic
 .alxian-playlist button.is-current{background:#0000000f;font-weight:600}
 .alxian-playlist button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.alxian-playlist button em{flex:none;color:var(--alx-muted);font-size:10px;font-style:normal}
 .alxian-theme.is-dark .alxian-music:hover{background:#ffffff0d}.alxian-theme.is-dark .alxian-progress{background:#ffffff26}.alxian-theme.is-dark .alxian-progress i,.alxian-theme.is-dark .alxian-progress b{background:#fff}.alxian-theme.is-dark .alxian-playlist button:hover{background:#ffffff0f}.alxian-theme.is-dark .alxian-playlist button.is-current{background:#ffffff1a}
-.alxian-track[data-audio-error]{position:relative}.alxian-track[data-audio-error]::after{content:'Audio unavailable';position:absolute;right:12px;bottom:6px;color:var(--alx-muted);font-size:9px}.alxian-theme[data-lang="zh"] .alxian-track[data-audio-error]::after{content:'音频暂不可用'}
+[data-music-notice]:empty { display: none; }
+[data-music-notice] { font-size: 13px; line-height: 1.5; padding: 4px 0; }
 
 /* Music modal parity: the source opens a focused player layer while the
    compact card remains the transport control. Audio keeps playing when the

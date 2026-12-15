@@ -1,7 +1,7 @@
 ---
 title: "分布式微云商城"
 date: 2026-05-15
-summary: "微服务电商平台 - SpringCloud Alibaba技术栈 + MyBatis-Plus + Feign远程调用"
+summary: "一次秒杀扣库存，从 RocketMQ 消费到 MySQL 落库。用重复和乱序两种消息检查 Redis 去重与条件更新的边界。"
 tags:
   - Java
   - Spring Boot
@@ -25,120 +25,47 @@ links:
     url: https://github.com/1byteone/mall-micro-cloud
     label: 查看代码
 featured: true
-status: "已完成"
+article_form: case-study
+status: "微服务实训"
 role: "核心后端负责人"
 duration: "4个月"
 team_size: 4
 highlights:
-  - "微服务架构设计与拆分"
-  - "11个中间件实战集成"
-  - "万级并发压测验证"
-  - "完整企业级解决方案"
+  - "按事务编号短时去重"
+  - "条件更新保护库存"
+  - "事务内记录同步结果"
 ---
 
-微服务电商平台 - SpringCloud Alibaba技术栈 + MyBatis-Plus + Feign远程调用。
+数据库里剩 10 件商品，两个请求先后把库存预扣到 9 和 8。**如果第二条消息先到，数据库最后会剩几件？** 在四人商城实训中，我负责秒杀链路和分布式一致性设计。这个问题最能解释为什么要同时看消息和库存流水。
 
-## 项目概述
+## 追踪一次扣减
 
-从单体架构到微服务演进的完整实践，覆盖企业级中间件集成与分布式解决方案。项目对标中高级Java后端工程师核心能力模型，按技术深度分层实现。
+[RocketMQ 消费者](https://github.com/1byteone/mall-micro-cloud/blob/d8f86e687bbaeeb010f239eddf1b4b06fcc5bec6/mall-services/mall-seckill-service/src/main/java/itcast/cloud/mall/services/seckill/consumer/StockDeductConsumer.java#L30-L49)解析消息，用事务编号构造 Redis 键。只有首次写入成功的消息会进入库存服务，键的有效期为 30 秒。
 
-## 专业GOAL（岗位能力对标）
+[库存流水服务](https://github.com/1byteone/mall-micro-cloud/blob/d8f86e687bbaeeb010f239eddf1b4b06fcc5bec6/mall-services/mall-seckill-service/src/main/java/itcast/cloud/mall/services/seckill/service/impl/SeckillStockFlowServiceImpl.java#L33-L60)在同一个数据库事务中插入待处理流水、尝试更新库存，再回写结果。下面是从 MyBatis-Plus 条件提炼出的等价伪 SQL。
 
-| 层级 | 能力域 | 覆盖模块 | 权重 |
-|------|--------|---------|------|
-| 🥇 **分布式架构** | 微服务拆分、服务治理、分布式事务、消息队列 | mall-order-service, mall-seckill-service, Middleware | 35% |
-| 🥈 **中间件深度** | Redis缓存、ES搜索、RocketMQ消息、Seata事务、Sentinel限流 | docs/Middleware/ (11个中间件) | 30% |
-| 🥉 **业务实现** | 商品/用户/购物车/订单CRUD、JWT鉴权、AOP日志 | mall-product-service, mall-user-service, mall-cart-service | 25% |
-| 🏅 **工程化** | Docker容器化、Gateway网关、Nacos配置中心、CI部署 | mall-gateway, docs/docker/ | 10% |
-
-## 核心职责
-
-主导秒杀链路、搜索/RAG、分布式一致性与研发规范。
-
-## 技术架构
-
-```
-┌──────────┐   ┌──────────┐   ┌──────────┐
-│ 客户端     │   │ 客户端    │   │ 客户端    │
-└────┬─────┘   └────┬─────┘   └────┬─────┘
-     └──────────────┴──────────────┘
-                │
-         ┌──────┴──────┐
-         │ Spring Cloud │
-         │   Gateway    │  ← 统一鉴权 + 路由 + 限流
-         └──────┬──────┘
-                │
-     ┌──────────┼──────────┐
-     │          │          │
-┌────┴────┐ ┌──┴───┐ ┌───┴────┐
-│ 业务服务  │ │ 中间件 │ │ 基础设施 │
-│ User     │ │ Redis │ │ Nacos   │
-│ Product  │ │ MySQL │ │ Sentinel│
-│ Order    │ │ Mongo │ │ Seata   │
-│ Cart     │ │ ES    │ │ XXL-Job │
-│ Pay      │ │ MQ    │ │         │
-│ Seckill  │ │ Canal │ │         │
-└─────────┘ └──────┘ └─────────┘
+```sql
+UPDATE stock
+SET quantity = :after
+WHERE activity_id = :activity
+  AND sku_id = :sku
+  AND quantity = :before
 ```
 
-## 项目结构
+## 把两条消息调换顺序
 
-```
-mall-micro-cloud/
-├── mall-api/                  # Feign接口声明层
-├── mall-common/               # 公共工具模块
-├── mall-gateway/              # Spring Cloud Gateway网关
-├── mall-services/
-│   ├── mall-user-service/     # 用户服务（JWT + BCrypt鉴权）
-│   ├── mall-product-service/  # 商品服务（MyBatis-Plus）
-│   ├── mall-cart-service/     # 购物车服务（Redis缓存）
-│   ├── mall-order-service/    # 订单服务（Seata分布式事务）
-│   ├── mall-pay-service/      # 支付服务（RocketMQ事务消息）
-│   ├── mall-seckill-service/  # 秒杀服务（高并发 + 限流）
-│   ├── mall-es-service/       # 商品搜索服务（Elasticsearch）
-│   ├── mall-oss-service/      # 对象存储服务
-│   ├── mall-scheduler-service/ # 分布式调度服务（XXL-Job）
-│   ├── mall-consumer-service/  # 消息消费服务
-│   └── mall-test-service/     # 测试服务
-├── docs/
-│   ├── Middleware/             # 11个中间件实战文档
-│   ├── interview/             # 面试题库（9章）
-│   ├── db-sql/                # 业务表SQL
-│   └── docker/                # Docker容器化部署指南
-└── pom.xml                    # Maven父POM
-```
+设 A 表示 10 → 9，B 表示 9 → 8。下表按公开代码推演，每行从库存 10 开始，假设没有其他写入。
 
-## 技术亮点
+| 投递顺序 | 流水结果 | 库存 |
+|---|---|---|
+| A，再 B | 两次条件都成立，均记为 1 | 8 |
+| A，30 秒内重复 A | 第二次未取得 Redis 键，跳过写入 | 9 |
+| B，再 A | B 的前值不匹配，记为 2。A 成功，记为 1 | 9 |
 
-### 1. 分布式架构
-- **微服务拆分**: 按业务域拆分为用户、商品、订单、支付等独立服务
-- **服务治理**: Nacos服务注册发现 + Gateway统一路由
-- **分布式事务**: Seata AT模式保证跨服务数据一致性
+第三行解释了一个容易漏掉的代价。条件更新能拦住不匹配的写入，**它也可能跳过提前到达的有效消息**。如果没有后续补偿，单看这段代码，库存会停在 9。
 
-### 2. 中间件深度集成
-- **Redis**: 缓存 + 分布式锁 + 会话管理
-- **Elasticsearch**: 全文搜索 + IK分词
-- **RocketMQ**: 异步消息 + 事务消息
-- **Sentinel**: 限流降级 + 熔断保护
+## 如何复查和改进
 
-### 3. 高并发秒杀
-- Redis预扣库存 + Redisson可重入锁
-- RocketMQ异步落库解决超卖
-- Sentinel限流保护系统稳定
+在[实训仓库](https://github.com/1byteone/mall-micro-cloud)的 `d8f86e6` 版本中，沿 `stockDeductInput` 查到 `recordStockFlow`。用同一活动和 SKU、两个不同的事务编号，分别按表中顺序投递，核对库存值与流水状态。
 
-### 4. 工程化实践
-- Docker容器化部署
-- Gateway统一鉴权
-- Nacos配置中心
-
-## 项目成果
-
-- **架构**: 完成11个微服务拆分与治理
-- **中间件**: 集成11个企业级中间件
-- **性能**: 万级并发压测稳定运行
-- **文档**: 完整的中间件实战文档与面试题库
-
----
-
-**项目状态**: ✅ 已完成  
-**GitHub**: [查看源代码](https://github.com/1byteone/mall-micro-cloud)
+下一步应对状态 2 做对账，再验证数据库回滚后 Redis 键仍在有效期内的重试行为。这是代码推演，未运行完整消息集群，也没有据此推算并发容量。

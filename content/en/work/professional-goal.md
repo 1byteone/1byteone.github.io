@@ -1,5 +1,6 @@
 ---
 title: "Professional Goal Matrix"
+summary: "How I check inventory synchronization in a Java service and evidence retrieval in an agricultural assistant."
 date: 2026-01-05
 type: docs
 ---
@@ -69,25 +70,25 @@ RAG Pipeline
 
 ## 📊 Project-Capability Mapping
 
-### Distributed Micro Cloud Mall
+### Distributed Cloud Store
 
-| Capability Domain | Implementation | Key Results |
-|-------------------|----------------|-------------|
-| **Microservices** | 11 independent services | Business-domain decoupling |
-| **Service Governance** | Nacos + Gateway | Unified routing & auth |
-| **Distributed Transactions** | Seata AT mode | Cross-service consistency |
-| **High Concurrency** | Redis + RocketMQ | 10k+ QPS stability |
-| **Search** | ES + IK Analyzer | 2s → 20ms response |
+The [inventory case study](/en/projects/ecommerce-rag-search/) follows two deductions. If the second event arrives first, its expected stock value does not match. Check the transaction log to find the skipped deduction.
+
+| Capability | Implementation | Check |
+|---|---|---|
+| Deduplication | Short-lived Redis key per transaction | Deliver the same event twice before expiry and count the rows |
+| Stock synchronization | RocketMQ consumer and conditional MySQL update | Reverse two events and compare the expected quantities with the log |
+| Recovery | Separate cache and database writes | Simulate a rollback and check whether the key blocks a retry |
 
 ### Agri-QA-Assistant
 
-| Capability Domain | Implementation | Key Results |
-|-------------------|----------------|-------------|
-| **Agent Architecture** | LangGraph routing | 95%+ intent accuracy |
-| **RAG Pipeline** | ChromaDB + chunking | 90%+ retrieval recall |
-| **Multi-turn Memory** | SQLite sessions | Full context retention |
-| **Evidence Grounding** | Citations + scoring | <5% hallucination rate |
-| **UI Design** | Apple Liquid Glass | Modern UX |
+The [agricultural assistant case study](/en/projects/agricultural-qa-agent/) starts with a crop diagnosis form. Retrieval tests show which passages the system selects. Answer quality needs a separate evaluation.
+
+| Capability | Implementation | Check |
+|---|---|---|
+| Routing | Crop, symptom and location cues | Compare single and mixed intent cases |
+| Retrieval | Rank fusion across candidate lists | Vary the weights and track a passage that appears in both lists |
+| Context recovery | Parent and child chunks | Check for missing conditions around a matched passage |
 
 ---
 
@@ -120,7 +121,7 @@ RAG Pipeline
 ### 2. Project Quality
 - Enterprise-grade project architecture
 - Complete technical documentation
-- Quantifiable achievement metrics
+- Source references and reproducible retrieval tests
 
 ### 3. Learning Ability
 - Quick mastery of new technologies

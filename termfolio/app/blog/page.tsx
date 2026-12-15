@@ -63,12 +63,16 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <SearchPosts locale="en" />
-              <Link
-                href={language === "zh" ? "/blog?lang=en" : "/blog"}
-                className="rounded border border-[var(--term-line)] px-3 py-2 text-xs text-[var(--term-gray)] transition-colors hover:border-[var(--term-cyan)] hover:text-[var(--term-cyan)]"
-              >
-                {language === "zh" ? "English" : "中文"}
-              </Link>
+              {process.env.TERMFOLIO_STATIC_EXPORT === "1" ? (
+                <a href={`/en/blog/`} hrefLang="en" className="inline-flex items-center px-3 py-2 text-sm text-[var(--term-cyan)] hover:underline">English →</a>
+              ) : (
+                <Link
+                  href={language === "zh" ? "/blog?lang=en" : "/blog"}
+                  className="rounded border border-[var(--term-line)] px-3 py-2 text-xs text-[var(--term-gray)] transition-colors hover:border-[var(--term-cyan)] hover:text-[var(--term-cyan)]"
+                >
+                  {language === "zh" ? "English" : "中文"}
+                </Link>
+              )}
             </div>
           </div>
 

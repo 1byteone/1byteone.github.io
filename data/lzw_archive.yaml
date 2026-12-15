@@ -26,39 +26,69 @@ typewriter:
   - 用压测、日志与链路追踪定位问题。
 projects:
   - id: 001
-    status: LIVE
-    status_class: status-live
+    slug: ecommerce-rag-search
+    status: BACKEND
+    status_class: status-dev
     category: Java / 分布式
     tags: [Spring Boot 3, Spring Cloud, Redis, RocketMQ]
     title_en: Distributed Cloud Store
     tagline_en: An e-commerce platform built with Spring Cloud Alibaba
     description_en: I migrated a monolith to microservices, adding a gateway, service discovery, caching, search, messaging and distributed transactions.
-    evidence_en: I integrated 11 middleware components and tested 10,000 concurrent requests.
-    scenario_en: During flash sales, Redis reserves stock, Redisson locks prevent overselling and RocketMQ queues database writes.
+    evidence_en: The case follows an inventory update from Redis to MySQL.
+    scenario_en: During flash sales, what happens when two inventory updates arrive out of order?
     title: 分布式微云商城
     tagline: SpringCloud Alibaba 微服务电商平台
     description: 从单体到微服务的完整实践，覆盖网关、注册配置、缓存、搜索、消息与分布式事务。
-    evidence: 11 个中间件实战集成 · 万级并发压测验证
-    scenario: 秒杀链路通过 Redis 预扣库存、Redisson 锁与 RocketMQ 异步落库控制超卖。
-    code_url: https://github.com/1byteone/mall-micro-cloud
-    code_label: 查看代码
+    evidence: 案例追踪库存从 Redis 到 MySQL 的同步过程
+    scenario: 两条扣减消息乱序到达，库存会停在哪个值？
   - id: 002
-    status: BUILD
+    slug: agricultural-qa-agent
+    status: RAG
     status_class: status-dev
     category: AI / RAG
     tags: [Python, FastAPI, LangGraph, ChromaDB]
     title_en: Agricultural Q&A
     tagline_en: A goal-driven agent with domain-specific retrieval
     description_en: The service processes PDFs, retrieves passages and streams structured answers through FastAPI with conversation history.
-    evidence_en: It supports source tracking, confidence scores and MCP integration.
+    evidence_en: The retrieval suite covers routing, ranking and context recovery.
     scenario_en: The agent routes each question to a private knowledge base, general knowledge or external tools.
     title: 农业知识问答系统
     tagline: 目标导向型 Agent + 领域 RAG
     description: 从 PDF 文档预处理、向量检索到 FastAPI 接口的完整闭环，支持多轮记忆、SSE 流式输出与结构化结果。
-    evidence: 证据溯源与可信度评分 · MCP 服务器集成
+    evidence: 46 项检索单元测试覆盖路由、改写、排序与上下文恢复
     scenario: 农业问题进入意图路由后，在私有知识库、通用知识和工具增强路径之间选择。
-    code_url: https://github.com/1byteone/agri-qa-assistant
-    code_label: 查看代码
+  - id: 003
+    slug: ai-passage-creator
+    status: DEMO
+    status_class: status-dev
+    category: AI / Writing
+    tags: [Spring Boot, Spring AI Alibaba, SSE]
+    title: 灵犀智能写作
+    title_en: LingXi AI Writing
+    tagline: 从选题到成稿的协作式写作
+    tagline_en: An editor in the drafting loop
+    description: 作者先选标题、改大纲，再启动正文生成。编辑器按任务订阅进度。
+    description_en: The writer selects a title and edits the outline before drafting begins. The editor streams progress for each task.
+    evidence: 提供公开教学示例与四套界面录屏
+    evidence_en: Includes a public teaching demo and four interface recordings.
+    scenario: 编辑中途刷新页面，如何找回同一篇稿件？
+    scenario_en: How does an editor recover a draft after a refresh?
+  - id: 004
+    slug: zznursing
+    status: IoT
+    status_class: status-dev
+    category: Java / IoT
+    tags: [Spring Boot, MyBatis-Plus, Redis, IoT]
+    title: 智颐养老护理系统
+    title_en: ZhiYi Care
+    tagline: 从设备上报到护理记录
+    tagline_en: From device events to care records
+    description: 负责设备同步、健康评估与统一鉴权，区分设备观测值和模型生成的字段。
+    description_en: I worked on telemetry, assessments and authentication. The case traces measured and generated fields.
+    evidence: 对照时序图与服务实现
+    evidence_en: Compare the sequence diagram with the service code.
+    scenario: 同一设备上报多组属性，哪些值会留在缓存里？
+    scenario_en: Which properties survive in the cache after a multi-service report?
 progress:
   - id: P-01
     date: 2026.09 — 至今
@@ -104,10 +134,10 @@ achievements:
     meta: 微服务商城
     description: Nacos、Gateway、Redis、ES、RocketMQ、Seata 等
   - icon: ◎
-    title_en: 10,000 concurrent requests
+    title_en: Inventory consistency
     meta_en: Flash sales
     description_en: Redis stock reservations, Redisson locks and asynchronous RocketMQ writes
-    title: 万级并发压测
+    title: 库存一致性分析
     meta: 秒杀链路
     description: Redis 预扣库存 + Redisson 锁 + RocketMQ 异步落库
   - icon: ⌁

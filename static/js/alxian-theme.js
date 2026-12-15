@@ -617,7 +617,15 @@
       { title: langText('专注时刻 07', 'Focus session 07'), author: 'SoundHelix · T. Schürger', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3', cover: assetCover('wuha.jpg'), lyrics: ['A little progress', 'Every single day'] },
     ];
     var audio = new Audio();
-    audio.preload = 'metadata';
+    audio.preload = 'none';
+    var playAttempt = 0;
+    var chartsRequested = false;
+    var musicNotices = qsa('[data-music-notice]');
+    function showPlaybackError(failed) {
+      var message = failed ? langText('音源不可用，请重试或切歌', 'Audio unavailable. Retry or skip.') : '';
+      musicNotices.forEach(function (node) { node.textContent = message; });
+      if (musicMiniState && failed) musicMiniState.textContent = langText('播放失败', 'Unavailable');
+    }
     function formatTime(seconds) { var value = Math.max(0, Math.floor(seconds)); return String(Math.floor(value / 60)).padStart(2, '0') + ':' + String(value % 60).padStart(2, '0'); }
     function renderMusic(current, total) {
       elapsed = Math.max(0, current || 0); duration = total || duration;
@@ -660,10 +668,11 @@
       var active = lines[activeIndex];
       if (active && musicModalIsOpen && active.scrollIntoView && !reduceMotion) active.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
-    function renderMusicModalPlaylist() {
+    function renderMusicModalPlaylist(appendFrom = 0) {
       if (!musicModalList) return;
-      musicModalList.innerHTML = '';
+      if (!appendFrom) musicModalList.innerHTML = '';
       musicItems.forEach(function (item, index) {
+        if (index < appendFrom) return;
         var button = document.createElement('button'); button.type = 'button'; button.dataset.modalTrackIndex = String(index); button.className = index === selectedTrack ? 'is-current' : '';
         var title = document.createElement('span'); title.textContent = (index + 1) + '. ' + item.title;
         var state = document.createElement('em'); state.textContent = index === selectedTrack ? (musicButton.getAttribute('aria-pressed') === 'true' ? langText('播放中', 'Playing') : langText('已选', 'Selected')) : '';
@@ -677,7 +686,7 @@
       var item = musicItems[selectedTrack] || {};
       if (musicModalTitle) musicModalTitle.textContent = item.title || '';
       if (musicModalAuthor) musicModalAuthor.textContent = item.author || '';
-      if (musicModalCover) { musicModalCover.src = item.cover || ''; musicModalCover.alt = item.title || ''; }
+      if (musicModalCover && musicModalCover.getAttribute('src') !== item.cover) { musicModalCover.src = item.cover || ''; musicModalCover.alt = item.title || ''; }
       if (musicModalIndex) musicModalIndex.textContent = (selectedTrack + 1) + ' / ' + musicItems.length;
       var modalRatio = duration ? Math.min(1, elapsed / duration) : 0;
       if (musicModalProgressFill) musicModalProgressFill.style.width = (modalRatio * 100) + '%';
@@ -689,12 +698,16 @@
       if (musicMiniTitle) musicMiniTitle.textContent = item.title || '';
       if (musicMiniState) musicMiniState.textContent = musicButton.getAttribute('aria-pressed') === 'true' ? langText('播放中', 'Playing') : langText('已暂停', 'Paused');
       if (musicMiniIcon) musicMiniIcon.textContent = musicButton.getAttribute('aria-pressed') === 'true' ? 'Ⅱ' : '▶';
-      if (musicMiniCover && item.cover) musicMiniCover.src = item.cover;
+      if (musicMiniCover && item.cover && musicMiniCover.getAttribute('src') !== item.cover) musicMiniCover.src = item.cover;
       renderMusicLyrics(); syncMusicLyrics();
       if (musicModalList) qsa('button[data-modal-track-index]', musicModalList).forEach(function (button) { var current = Number(button.dataset.modalTrackIndex) === selectedTrack; button.classList.toggle('is-current', current); var state = button.querySelector('em'); if (state) state.textContent = current ? (musicButton.getAttribute('aria-pressed') === 'true' ? langText('播放中', 'Playing') : langText('已选', 'Selected')) : ''; });
     }
     function openMusicModal() {
       if (!musicModal) return;
+      if (!chartsRequested) {
+        chartsRequested = true;
+        loadAudiusTrending();
+      }
       musicLastFocus = document.activeElement; musicModal.hidden = false; musicModal.classList.add('is-open'); musicModalIsOpen = true; root.classList.add('alxian-music-open'); syncMusicModal();
       var closeButton = qs('[data-music-modal-close]:not(.alxian-music-modal-backdrop)', musicModal); if (closeButton) closeButton.focus();
     }
@@ -719,10 +732,11 @@
       var rect = progressNode.getBoundingClientRect(); var ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / Math.max(1, rect.width))); var next = ratio * duration;
       if (Number.isFinite(audio.duration)) audio.currentTime = next; renderMusic(next, duration);
     }
-    function renderPlaylist() {
+    function renderPlaylist(appendFrom = 0) {
       if (!playlist) return;
-      playlist.innerHTML = '';
+      if (!appendFrom) playlist.innerHTML = '';
       musicItems.forEach(function (item, itemIndex) {
+        if (itemIndex < appendFrom) return;
         var button = document.createElement('button');
         button.type = 'button'; button.dataset.trackIndex = String(itemIndex);
         button.className = itemIndex === selectedTrack ? 'is-current' : '';
@@ -737,6 +751,7 @@
       });
     }
     function stopMusic(reset) {
+      playAttempt++;
       audio.pause();
       if (reset) renderMusic(0, duration);
       setMusicState(false);
@@ -744,10 +759,8 @@
     function selectMusic(index, autoplay) {
       selectedTrack = (index + musicItems.length) % musicItems.length;
       var item = musicItems[selectedTrack];
-      stopMusic(true); duration = item.duration || 224; elapsed = 0;
-      audio.src = item.url;
-      audio.load();
-      if (track) track.removeAttribute('data-audio-error');
+      stopMusic(true); duration = item.duration || 0; elapsed = 0;
+      showPlaybackError(false);
       if (titleNode) titleNode.textContent = item.title;
       if (authorNode) authorNode.textContent = item.author;
       if (coverNode) { coverNode.src = item.cover; coverNode.alt = item.title; }
@@ -755,28 +768,31 @@
       if (playlist) qsa('button[data-track-index]', playlist).forEach(function (button) { button.classList.toggle('is-current', Number(button.dataset.trackIndex) === selectedTrack); });
       lastLyricsTrack = -1;
       renderMusic(0, duration);
-      renderMusicModalPlaylist();
       if (autoplay) startMusic();
     }
-    function startMusic() {
-      setMusicState(true);
-      audio.play().catch(function () { setMusicState(false); if (track) track.setAttribute('data-audio-error', 'true'); });
-    }
-    audio.addEventListener('loadedmetadata', function () { duration = audio.duration || duration; renderMusic(audio.currentTime, duration); if (track) track.removeAttribute('data-audio-error'); });
-    audio.addEventListener('timeupdate', function () { renderMusic(audio.currentTime, audio.duration || duration); });
-    audio.addEventListener('ended', function () { selectMusic(selectedTrack + 1, true); });
-    audio.addEventListener('error', function () {
+    function playbackFailed() {
       setMusicState(false);
-      if (track) track.setAttribute('data-audio-error', 'true');
-      var failedItem = musicItems[selectedTrack];
-      if (failedItem && failedItem.source && failedItem.source.indexOf('audius') === 0 && musicItems.length > 1) {
-        window.setTimeout(function () {
-          musicItems.splice(selectedTrack, 1);
-          selectedTrack = selectedTrack % musicItems.length;
-          renderPlaylist();
-          selectMusic(selectedTrack, false);
-        }, 180);
-      }
+      showPlaybackError(true);
+    }
+    function startMusic() {
+      var attempt = ++playAttempt;
+      var url = musicItems[selectedTrack].url;
+      showPlaybackError(false);
+      if (audio.src !== url || audio.error) audio.src = url;
+      setMusicState(true);
+      audio.play().catch(function () {
+        // Pausing or switching tracks can reject the previous play promise.
+        if (attempt === playAttempt) playbackFailed();
+      });
+    }
+    function updatePlaybackTime() {
+      if (Number.isFinite(audio.duration)) renderMusic(audio.currentTime, audio.duration);
+    }
+    audio.addEventListener('loadedmetadata', updatePlaybackTime);
+    audio.addEventListener('timeupdate', updatePlaybackTime);
+    audio.addEventListener('ended', function () { if (audio.ended) selectMusic(selectedTrack + 1, true); });
+    audio.addEventListener('error', function () {
+      if (audio.error && musicButton.dataset.playing === 'true') playbackFailed();
     });
     if (progressTrack) {
       function seekFromEvent(event) { var rect = progressTrack.getBoundingClientRect(); var ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / Math.max(1, rect.width))); var next = ratio * duration; if (Number.isFinite(audio.duration)) audio.currentTime = next; renderMusic(next, duration); }
@@ -809,7 +825,7 @@
       renderMusicModalPlaylist();
     }
     if (musicMini) musicMini.addEventListener('click', function (event) { event.stopPropagation(); openMusicModal(); });
-    document.addEventListener('keydown', function (event) { if (!musicModalIsOpen) return; if (event.key === 'Escape') closeMusicModal(); if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && !event.target.closest('input,textarea')) { if (event.key === 'ArrowLeft') selectMusic(selectedTrack - 1, true); else selectMusic(selectedTrack + 1, true); } });
+    document.addEventListener('keydown', function (event) { if (!musicModalIsOpen || event.defaultPrevented) return; if (event.key === 'Escape') closeMusicModal(); if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && !event.target.closest('input,textarea')) { if (event.key === 'ArrowLeft') selectMusic(selectedTrack - 1, true); else selectMusic(selectedTrack + 1, true); } });
 
     function setMusicSource(message) {
       if (sourceNode) sourceNode.textContent = message;
@@ -837,7 +853,7 @@
           items.forEach(function (item) {
             var trackId = String(item && (item.track_id || item.id) || '');
             var seconds = Number(item && item.duration);
-            if (!trackId || seen[trackId] || !item.title || seconds < 60) return;
+            if (!trackId || seen[trackId] || !item.title || !Number.isFinite(seconds) || seconds < 60) return;
             seen[trackId] = true;
             var artwork = item.artwork && (item.artwork['480x480'] || item.artwork['150x150']);
             var artist = item.user && (item.user.name || item.user.handle);
@@ -862,17 +878,18 @@
         });
         var liveItems = groups.zh.slice(0, 5).concat(groups.global).slice(0, 10);
         if (liveItems.length < 6) throw new Error('Audius chart returned too few full tracks');
-        var wasPlaying = musicButton.getAttribute('aria-pressed') === 'true';
-        var keepIndex = Math.min(selectedTrack, liveItems.length - 1);
-        musicItems = liveItems;
-        renderPlaylist();
-        selectMusic(keepIndex, wasPlaying);
+        // Keep the active track, focus, and order of the original playlist.
+        var offset = musicItems.length;
+        musicItems = musicItems.concat(liveItems);
+        renderPlaylist(offset);
+        renderMusicModalPlaylist(offset);
+        if (indexNode) indexNode.textContent = (selectedTrack + 1) + '/' + musicItems.length;
+        setMusicState(musicButton.dataset.playing === 'true');
         setMusicSource(langText('中文 + 国际热榜 · Audius', 'Mandarin + global charts · Audius'));
       }).catch(function () {
-        setMusicSource(langText('完整歌单 · 本地回退', 'Full tracks · fallback'));
+        setMusicSource(langText('精选歌单 · 热榜不可用', 'Playlist · Charts unavailable'));
       });
     }
-    loadAudiusTrending();
 
   }
 
