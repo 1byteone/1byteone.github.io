@@ -119,9 +119,9 @@
     return { query: query.slice(prefix?.[0].length || 0), section };
   }
 
-  function rank(keywords, section) {
+  function rank(keywords, section, corpus = docs) {
     const ranked = [];
-    for (const doc of docs) {
+    for (const doc of corpus) {
       if (section !== "all" && doc.section !== section) continue;
       const points = (field, weight) => {
         const value = field.toLowerCase();
@@ -218,18 +218,25 @@
       input.select();
     });
   }
-  form.querySelector("#pw-copy").addEventListener("click", async () => {
+  async function copyText(prompt, feedback) {
     const value = prompt.value;
     try {
       await navigator.clipboard.writeText(value);
-      if (prompt.value === value) copyStatus.textContent = zh ? "已复制" : "Copied";
+      if (prompt.value === value) feedback.textContent = zh ? "已复制" : "Copied";
     } catch {
       if (prompt.value !== value) return;
       prompt.focus();
       prompt.select();
-      copyStatus.textContent = zh ? "已选中，请手动复制。" : "Selected. Copy the text manually.";
+      feedback.textContent = zh ? "已选中，请手动复制。" : "Selected. Copy the text manually.";
     }
-  });
+  }
+  form.querySelector("#pw-copy").addEventListener("click", () => copyText(prompt, copyStatus));
+  const comparison = document.querySelector("#retrieval");
+  if (comparison) {
+    import(new URL("pixel-retrieval.js", document.currentScript.src).href)
+      .then(module => module.initComparison(comparison, docs.filter(doc => doc.indexed), rank, copyText, zh))
+      .catch(error => console.warn("Pixel Lab comparison unavailable", error));
+  }
   document.addEventListener("keydown", event => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();

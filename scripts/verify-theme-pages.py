@@ -160,6 +160,8 @@ for language in ("", "en/"):
         errors.append(f"{home.path}: incorrect Pixel Lab route")
     desk = Page(pixel)
     lab_ids = {"pw-corpus", "isles", "lab", "query", "limit", "pw-router", "pw-coding", "topics-heading"}
+    if not {"retrieval", "pw-examples", "pw-evidence", "pw-context"} <= desk.ids:
+        errors.append(f"{pixel}: missing retrieval comparison. Regenerate data/pixel_similarity.json from this build.")
     if len(desk.artwork) != 18 or not lab_ids <= desk.ids:
         errors.append(f"{pixel}: expected day/night workstation, map, three scenes, two project illustrations and lab tools")
     if len(desk.nodes) != 12 or (pixel_nodes is not None and set(desk.nodes) != pixel_nodes):

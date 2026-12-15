@@ -1,8 +1,5 @@
-{{- $zh := eq .Lang "zh" -}}
-{{- $docs := slice -}}
-{{- range where .Site.RegularPages "Section" "in" (slice "blog" "projects") }}
-  {{- $docs = $docs | append (dict "section" .Section "title" .Title "url" .RelPermalink "tags" (delimit (.Params.tags | default slice) " ") "summary" (.Params.summary | default "" | plainify)) -}}
-{{- end }}
+{{- $zh := eq .page.Lang "zh" -}}
+{{- $docs := .docs -}}
 <section id="lab" aria-labelledby="lab-heading" tabindex="-1">
   <div class="pw-heading">
     <h2 id="lab-heading"><small>02 /</small> {{ cond $zh "工程实验室" "Tech lab" }}</h2>
@@ -51,5 +48,6 @@
     </details>
   </form>
   <noscript>{{ cond $zh "启用 JavaScript 可运行本地检索。" "Enable JavaScript to run local search." }}</noscript>
+  <a href="#retrieval" hidden>{{ cond $zh "对比三种检索结果" "Compare three rankings" }} ↓</a>
   <a href="{{ "blog/rag-retriever-optimization/" | relLangURL }}">{{ cond $zh "阅读检索与重排笔记" "Read about retrieval and reranking" }} →</a>
 </section>

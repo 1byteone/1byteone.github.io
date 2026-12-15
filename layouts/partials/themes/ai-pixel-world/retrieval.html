@@ -1,0 +1,66 @@
+{{- $zh := .zh -}}
+<section id="retrieval" aria-labelledby="pw-compare-title" hidden>
+  <script type="application/json" id="pw-examples">{{ .examples | jsonify | safeJS }}</script>
+  <div class="pw-heading">
+    {{ partial "themes/ai-pixel-world/icon.html" "journal" }}
+    <h2 id="pw-compare-title">{{ cond $zh "检索对照实验" "Compare retrieval methods" }}</h2>
+    <label for="pw-k">Top-K</label>
+    <select id="pw-k"><option>1</option><option selected>3</option><option>5</option></select>
+  </div>
+  <div class="pw-case">
+    <h3 id="pw-question" aria-live="polite"></h3>
+    <div role="group" aria-label="{{ cond $zh "选择示例问题" "Choose a sample question" }}">
+      {{ range $i, $example := .examples }}
+        <button type="button" aria-pressed="false" title="{{ .question }}" aria-label="{{ printf "%02d" (add $i 1) }} · {{ .question }}">{{ printf "%02d" (add $i 1) }}</button>
+      {{ end }}
+    </div>
+  </div>
+  <p class="pw-method">{{ .count }} {{ cond $zh "篇对照文档" "indexed documents" }} · {{ cond $zh "10 个示例使用 BGE-M3 预计算问题与文档标题、摘要的余弦相似度。关键词检索和排名融合在浏览器内运行。" "BGE-M3 cosine scores were computed offline for these 10 questions against titles and summaries. Keyword search and rank fusion run in your browser." }}</p>
+  <div class="pw-ranks">
+    <div>
+      <h3>{{ cond $zh "关键词" "Keywords" }}</h3>
+      <p id="pw-terms"></p>
+      <ol id="pw-lexical"></ol>
+    </div>
+    <div>
+      <h3>BGE-M3</h3>
+      <p>{{ cond $zh "语义相似度 · 余弦值" "Semantic similarity · cosine" }}</p>
+      <ol id="pw-dense"></ol>
+    </div>
+    <div>
+      <h3>{{ cond $zh "融合排名" "Rank fusion" }}</h3>
+      <p>{{ cond $zh "倒数排名融合" "Reciprocal rank fusion" }} · RRF</p>
+      <ol id="pw-fused"></ol>
+    </div>
+  </div>
+  <details class="pw-math">
+    <summary>{{ cond $zh "为什么它排在融合榜首？" "Why did this source rank first?" }}</summary>
+    <p id="pw-equation"></p>
+    <p>{{ cond $zh "关键词从示例问题中手动提取，按标题、标签、摘要分别计 4、2、1 分。两份完整榜单各按 1 / (60 + 名次) 贡献分数，未命中计 0，同分沿用文档顺序。Top-K 只改变展示和引用的条数。" "Keywords are manually selected from each example. Title, tags and summary score 4, 2 and 1 per match. Each full ranking contributes 1 / (60 + rank), or zero for a missing result. Ties follow corpus order. Top-K limits displayed and cited sources only." }}</p>
+  </details>
+  <details class="pw-ask">
+    <summary>{{ partial "themes/ai-pixel-world/icon.html" "guide" }}{{ cond $zh "用这些来源提问" "Ask about these sources" }}</summary>
+    <div class="pw-ask-bar">
+      <label for="pw-evidence">{{ cond $zh "引用来源" "Sources" }}</label>
+      <select id="pw-evidence">
+        <option value="fused">{{ cond $zh "融合排名" "Rank fusion" }}</option>
+        <option value="dense">BGE-M3</option>
+        <option value="lexical">{{ cond $zh "关键词" "Keywords" }}</option>
+      </select>
+    </div>
+    <label for="pw-followup">{{ cond $zh "修改提问只更新提示词，检索结果仍对应上方示例。" "Editing your question changes the prompt only. Rankings still refer to the selected example." }}</label>
+    <textarea id="pw-followup" maxlength="600" rows="2"></textarea>
+    <label for="pw-context">{{ cond $zh "提示词与引用摘要" "Prompt and cited summaries" }}</label>
+    <textarea id="pw-context" rows="7" readonly></textarea>
+    <p>{{ cond $zh "生成仅使用浏览器已就绪的本地模型。本站不会上传问题或下载模型。请对照来源核实回答。" "Generation uses a ready on-device browser model only. This page never uploads questions or starts model downloads. Check answers against the sources." }}</p>
+    <div class="pw-ask-bar">
+      <button type="button" id="pw-copy-context">{{ cond $zh "复制提示词" "Copy prompt" }}</button>
+      <button type="button" id="pw-check-model">{{ cond $zh "检测本地模型" "Check local model" }}</button>
+      <button type="button" id="pw-generate" hidden>{{ cond $zh "本地生成" "Generate locally" }}</button>
+      <button type="button" id="pw-stop" hidden>{{ cond $zh "停止生成" "Stop" }}</button>
+      <span role="status" id="pw-clipboard"></span>
+    </div>
+    <p id="pw-model-status" role="status"></p>
+    <div id="pw-answer" hidden></div>
+  </details>
+</section>

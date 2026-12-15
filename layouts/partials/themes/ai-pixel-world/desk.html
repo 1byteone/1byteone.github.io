@@ -28,6 +28,16 @@
     <a class="pw-servers" href="{{ "projects/" | relLangURL }}"><span>{{ cond $zh "项目" "Projects" }} ↗</span></a>
   </div>
 </section>
+{{- $docs := slice -}}
+{{- $data := index hugo.Data.pixel_similarity .Lang -}}
+{{- $indexed := 0 -}}
+{{- range where .Site.RegularPages "Section" "in" (slice "blog" "projects") }}
+  {{- $summary := .Params.summary | default "" | plainify -}}
+  {{- $digest := crypto.SHA256 (printf "%s %s" .Title $summary) -}}
+  {{- $matched := and $data (eq (index $data.hashes (path.Base .RelPermalink)) $digest) -}}
+  {{- if $matched }}{{ $indexed = add $indexed 1 }}{{ end -}}
+  {{- $docs = $docs | append (dict "section" .Section "title" .Title "url" .RelPermalink "tags" (delimit (.Params.tags | default slice) " ") "summary" $summary "indexed" $matched) -}}
+{{- end }}
 <div class="pw-panels">
   <section class="pw-projects">
     <div class="pw-heading">
@@ -56,8 +66,14 @@
       {{ end }}
     {{ end }}
   </section>
-  {{ partial "themes/ai-pixel-world/lab.html" . }}
+  {{ partial "themes/ai-pixel-world/lab.html" (dict "docs" $docs "page" .) }}
 </div>
+{{ if $indexed }}
+  {{ partial "themes/ai-pixel-world/retrieval.html" (dict "examples" $data.examples "count" $indexed "zh" $zh) }}
+{{ end }}
+{{ if ne $indexed (len $docs) }}
+  {{ warnf "Pixel Lab %s uses %d of %d documents in fixed examples. Refresh pixel_similarity.json to include changes." .Lang $indexed (len $docs) }}
+{{ end }}
 <section class="pw-journal">
   <div class="pw-heading">
     <h2><small>03 /</small> {{ cond $zh "工程日志" "Engineering journal" }}</h2>
