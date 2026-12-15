@@ -24,7 +24,10 @@
 <body class="pw" data-reader="ai-pixel-world"{{ if .Site.Params.theme_preview }} data-pagefind-ignore{{ end }}>
   <a class="pw-skip" href="#main">{{ cond $zh "跳到正文" "Skip to content" }}</a>
   <header class="pw-header">
-    <a class="pw-brand" href="{{ $home }}">YOYO<span> / </span>PIXEL LAB</a>
+    <a class="pw-brand" href="{{ $home }}">
+      {{ with resources.Get "ai-pixel-world/owl.png" }}<img class="pw-mark" src="{{ (.Resize "96x webp q95").RelPermalink }}" width="38" height="38" alt="">{{ end }}
+      <span>YOYO <b>/</b> PIXEL LAB</span>
+    </a>
     <nav aria-label="{{ cond $zh "主导航" "Primary navigation" }}">
       <a href="{{ "projects/" | relLangURL }}"{{ if eq .Section "projects" }} aria-current="location"{{ end }}>{{ cond $zh "项目" "Projects" }}</a>
       <a href="{{ "blog/" | relLangURL }}"{{ if eq .Section "blog" }} aria-current="location"{{ end }}>{{ cond $zh "文章" "Writing" }}</a>

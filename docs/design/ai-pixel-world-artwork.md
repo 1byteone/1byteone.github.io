@@ -1,6 +1,6 @@
 # YOYO / Pixel Lab 插画记录
 
-原图位于 `assets/ai-pixel-world/`。本项目使用 OpenAI ImageGen 逐张生成，使用条件依生成服务条款和仓库许可。浅色工作站以深色版为参考，夜间空岛以白天版为参考。四张透明素材保留 Alpha 通道。Hugo 输出响应式 WebP，空岛大图复用 `assets/media/ai-pixel-world/` 中的压缩版本。主题中心封面取自真实中文首页截图。
+原图位于 `assets/ai-pixel-world/`。本项目使用 OpenAI ImageGen 逐张生成，使用条件依生成服务条款和仓库许可。浅色工作站以深色版为参考，夜间空岛以白天版为参考。七张透明素材保留 Alpha 通道。Hugo 输出响应式 WebP，空岛大图复用 `assets/media/ai-pixel-world/` 中的压缩版本。主题中心封面取自真实中文首页截图。
 
 ## 浅色工作站 · lab-day.png
 
@@ -67,3 +67,21 @@ Original Byte Isles art direction. Premium indie 16-bit pixel art, lovingly hand
 2026-12-15 · 1254 × 1254 · `exec-2d6f6d63-5273-4b0f-8d6f-90c36d7f07db.png`
 
 Original Byte Isles art direction. Premium indie 16-bit pixel art, lovingly hand-placed pixel clusters with crisp square steps on a consistent grid, deep navy ink outlines, restrained ramp shading, no vector shapes, no blur or smooth painting. Art only, no letters, no numbers, no logo, no watermark, no UI or borders. No existing franchise or game characters. One compact golden brown leather tool satchel inventory icon with a single wide strap and brass buckle, handle and a small teal rolled blueprint sticking out. Slight 3/4 front view. Square transparent PNG, true transparent background, one isolated object only. Center it, fill 86% of frame, keep entire silhouette inside image. Strong dark ink keyline and large clean pixel clusters for a tiny retro navigation sprite readable at 32px. No ground, shadows, floating particles, backdrop, text, frame, matting, grid or checkerboard.
+
+## 站点品牌 · 机械猫头鹰 · owl.png
+
+2026-12-15 · 1254 × 1254 · `exec-bf705a6c-1dfa-4d6b-8272-a4aa20983c3f.png`
+
+Use case: stylized-concept. Single original pixel art brand avatar for YOYO / PIXEL LAB, an AI engineer portfolio. Isolate the head of the mechanical owl engineer from a vintage computer workstation. Centered front view, symmetrical tapered outline, two pointed metal ear tufts, large square bright cyan eyes on dark navy face, small geometric ivory chevron beak, round steel blue goggles perched on forehead. Charming, knowing expression. Only the head, no shoulders, hands, tools or body. Very bold silhouette, designed specifically to read at 32 by 32 pixels in a technical website masthead. True retro pixel art using a coarse logical 32 by 32 grid scaled up with nearest neighbor, flat clusters of solid color, hard square steps, very minimal detail, no antialiasing or dither noise. Four ink colors only: midnight navy, steel blue, ivory white and electric cyan. Dark keyline with thin ivory outer rim so it is visible on both dark and light backgrounds. Genuine transparent background. 1:1 square, 90% subject fill with margin all around. No backdrop or square container, no gradients or glow, no shadow, no text or letters, no numbers or watermark.
+
+## 灵犀智能写作 · 针式打印机 · lingxi.png
+
+2026-12-15 · 1254 × 1254 · `exec-2a674166-91f8-4318-92f4-4369f5bb0f86.png`
+
+Use case: stylized-concept. A single original high-end pixel art spot illustration for a small 128px project entry in an AI developer's retro workstation portfolio. Square 1:1 canvas with genuine transparent alpha background, isolated object centered taking up 88% of the square, all edges intact with a clear breathing margin. Slightly elevated three-quarter isometric view, front facing left, iconic and tangible. Match a Japanese 1980s microcomputer service manual: bold dark ink stair-step contour with thin ice white rim for dark backgrounds, chunky deliberate square pixels, strong large silhouette, sparse precise ordered 1-bit Bayer dither, restrained highlights. Only four ink colors: extremely dark navy, muted steel blue, ivory white, tiny luminous electric cyan accents. No typography or letters, words, digits, logos, border, badge, enclosing square, ground plane, shadow outside the object, gradients, blur, glow, reflections, smooth vector outlines or extraneous decoration. Subject: an ivory retro dot-matrix printer in the act of writing. One prominent curled sheet of tractor-feed paper with a few horizontal navy bars and a tiny cyan node-branch diagram emerges vertically at the back. The wide carriage slot, cyan status light, ribbed rollers and two blue square keys are legible. One compact machine, visually clear even at thumbnail size.
+
+## 农业知识问答 · 作物观测终端 · agri.png
+
+2026-12-15 · 1254 × 1254 · `exec-ddb7233c-7524-4329-afbc-a7d8ef23cd6f.png`
+
+Use case: stylized-concept. A single original high-end pixel art spot illustration for a small 128px project entry in an AI developer's retro workstation portfolio. Square 1:1 canvas with genuine transparent alpha background, isolated object centered taking up 88% of the square, all edges intact with a clear breathing margin. Slightly elevated three-quarter isometric view, front facing left, iconic and tangible. Match a Japanese 1980s microcomputer service manual: bold dark ink stair-step contour with thin ice white rim for dark backgrounds, chunky deliberate square pixels, strong large silhouette, sparse precise ordered 1-bit Bayer dither, restrained highlights. Only four ink colors: extremely dark navy, muted steel blue, ivory white, tiny luminous electric cyan accents. No typography or letters, words, digits, logos, border, badge, enclosing square, ground plane, shadow outside the object, gradients, blur, glow, reflections, smooth vector outlines or extraneous decoration. Subject: an ivory retro agricultural data terminal, with a transparent small bell jar protecting a striking single crop seedling with three large cyan and blue dithered leaves growing inside. The dome sits on a chunky cream vintage computer base with ribbed vents and a tiny horizontal navy screen showing four cyan vertical signal bars. One compact cohesive appliance, no additional objects, strong plant silhouette, clear even at thumbnail size.

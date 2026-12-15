@@ -1,15 +1,20 @@
 {{- $zh := eq .Lang "zh" -}}
 {{- $docs := slice -}}
 {{- range where .Site.RegularPages "Section" "in" (slice "blog" "projects") }}
-  {{- $docs = $docs | append (dict "title" .Title "url" .RelPermalink "tags" (delimit (.Params.tags | default slice) " ") "summary" (.Params.summary | default "" | plainify)) -}}
+  {{- $docs = $docs | append (dict "section" .Section "title" .Title "url" .RelPermalink "tags" (delimit (.Params.tags | default slice) " ") "summary" (.Params.summary | default "" | plainify)) -}}
 {{- end }}
 <section id="lab" aria-labelledby="lab-heading" tabindex="-1">
   <div class="pw-heading">
-    <h2 id="lab-heading">{{ cond $zh "检索实验室" "Retrieval lab" }}</h2>
+    <h2 id="lab-heading"><small>02 /</small> {{ cond $zh "工程实验室" "Tech lab" }}</h2>
     <span>{{ len $docs }} {{ cond $zh "篇本地文档" "local documents" }}</span>
   </div>
   <script type="application/json" id="pw-corpus">{{ $docs | jsonify | safeJS }}</script>
   <form hidden role="search" aria-labelledby="lab-heading">
+    <div class="pw-modes" role="group" aria-label="{{ cond $zh "选择实验" "Choose experiment" }}">
+      <button type="button" data-mode="search" aria-pressed="true">{{ cond $zh "检索" "Search" }}</button>
+      <button type="button" data-mode="agent" aria-pressed="false">{{ cond $zh "Agent 路由" "Agent routing" }}</button>
+      <button type="button" data-mode="coding" aria-pressed="false">AI Coding</button>
+    </div>
     <div class="pw-query">
       <label for="query" aria-hidden="true">&gt;_</label>
       <input id="query" aria-label="{{ cond $zh "检索词" "Query" }}" type="search" value="RAG" maxlength="80" autocomplete="off" aria-keyshortcuts="Control+k Meta+k" placeholder="{{ cond $zh "输入关键词" "Keywords" }}">
@@ -21,10 +26,27 @@
       {{ range slice "RAG" "Agent" "Spring Boot" }}<button type="button">{{ . }}</button>{{ end }}
       <kbd>Ctrl / ⌘ K</kbd>
     </div>
-    <p role="status"></p>
+    <div id="pw-router" hidden>
+      <label for="pw-scope">{{ cond $zh "工具选择" "Tool selection" }}</label>
+      <select id="pw-scope">
+        <option value="auto">{{ cond $zh "自动路由" "Auto" }}</option>
+        <option value="projects">{{ cond $zh "只查项目" "Projects only" }}</option>
+        <option value="blog">{{ cond $zh "只查文章" "Writing only" }}</option>
+      </select>
+      <p>{{ cond $zh "本地规则演示。在关键词前加「项目」或「文章」指定来源，默认搜索两者。未调用模型。" "Local rules only. Prefix keywords with project or article to select a source. Otherwise both are searched. No model calls." }}</p>
+      <code id="pw-trace"></code>
+    </div>
+    <p id="pw-status" role="status"></p>
     <ol></ol>
+    <div id="pw-coding" hidden>
+      <label for="pw-prompt">{{ cond $zh "根据命中文档组装编程提示词" "Coding prompt built from matching sources" }}</label>
+      <textarea id="pw-prompt" rows="6" readonly></textarea>
+      <button type="button" id="pw-copy">{{ cond $zh "复制提示词" "Copy prompt" }}</button>
+      <span role="status"></span>
+    </div>
     <details>
-      <summary>{{ cond $zh "如何排序？" "How are results ranked?" }}</summary>
+      <summary>{{ cond $zh "查看首条结果的计分过程" "Inspect the top score" }}</summary>
+      <p id="pw-score"></p>
       <p>{{ cond $zh "按空格拆分关键词，忽略大小写。每个词在标题、标签、摘要中命中分别加 4、2、1 分，各字段只计一次。按总分取前 K 条。耗时仅统计浏览器本地检索与排序。" "Each space-separated keyword scores once per field. A match in the title adds 4 points, tags add 2 and the summary adds 1. The top K results are ranked by total score. Time covers local search and sorting." }}</p>
     </details>
   </form>

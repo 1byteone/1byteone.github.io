@@ -133,8 +133,9 @@ for language in ("", "en/"):
     if home.options.get("ai-pixel-world") != pixel:
         errors.append(f"{home.path}: incorrect Pixel Lab route")
     desk = Page(pixel)
-    if len(desk.artwork) != 14 or not {"pw-corpus", "isles", "lab", "query", "limit"} <= desk.ids:
-        errors.append(f"{pixel}: expected day/night workstation, map, three scenes and retrieval lab")
+    lab_ids = {"pw-corpus", "isles", "lab", "query", "limit", "pw-router", "pw-coding", "topics-heading"}
+    if len(desk.artwork) != 18 or not lab_ids <= desk.ids:
+        errors.append(f"{pixel}: expected day/night workstation, map, three scenes, two project illustrations and lab tools")
     if len(desk.nodes) != 12 or (pixel_nodes is not None and set(desk.nodes) != pixel_nodes):
         errors.append(f"{pixel}: expected the same twelve learning nodes in both languages")
     pixel_nodes = set(desk.nodes)

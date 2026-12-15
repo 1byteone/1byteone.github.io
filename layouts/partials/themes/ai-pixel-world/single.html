@@ -29,6 +29,22 @@
     {{ end }}
     {{ .Content }}
   </div>
+  {{ $experiments := dict
+      "langchain-tool-calling-agent" (slice "agent" "Agent")
+      "building-ai-agents" (slice "agent" "Agent")
+      "agricultural-qa-agent" (slice "agent" (cond $zh "项目 RAG" "project RAG"))
+      "rag-retriever-optimization" (slice "search" "RAG")
+      "rag-basic-pipeline" (slice "search" "RAG")
+      "fastapi-ai-streaming-api" (slice "coding" "FastAPI")
+      "spring-boot-production-architecture" (slice "coding" "Spring Boot")
+  }}
+  {{ with index $experiments $slug }}
+    {{ $mode := index . 0 }}
+    {{ $labels := dict "agent" (cond $zh "试试 Agent 路由" "Try Agent routing") "search" (cond $zh "调整 Top-K，比较检索结果" "Compare results with different Top-K values") "coding" (cond $zh "组装编程提示词" "Build a coding prompt") }}
+    <aside class="pw-experiment">
+      <a href="{{ printf "%s?%s#lab" $.Site.Home.RelPermalink (querify "mode" $mode "q" (index . 1)) }}">{{ index $labels $mode }} ↗</a>
+    </aside>
+  {{ end }}
   {{ range hugo.Data.pixel_routes }}
     {{ if or (and (eq $.Section "blog") (in .posts $slug)) (and (eq $.Section "projects") (eq .project $slug)) }}
       <div class="pw-checkpoint">
