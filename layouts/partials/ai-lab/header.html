@@ -30,6 +30,7 @@
       <details class="al-ref-dropdown al-ref-company">
         <summary class="al-ref-pill" aria-expanded="false">{{ if $zh }}关于{{ else }}About{{ end }} <span aria-hidden="true">⌄</span></summary>
         <div class="al-ref-dropdown-panel">
+          <a href="{{ cond $zh "/ai-lab/blog/" "/en/ai-lab/blog/" }}"><span>{{ cond $zh "技术文章" "Articles" }}</span><span aria-hidden="true">↗</span></a>
           <a href="{{ "ai-lab/profile/" | relLangURL }}"><span>{{ if $zh }}个人资料{{ else }}Profile{{ end }}</span><span aria-hidden="true">↗</span></a>
           <a href="{{ "ai-lab/projects/" | relLangURL }}"><span>{{ if $zh }}项目档案{{ else }}Projects{{ end }}</span><span aria-hidden="true">↗</span></a>
           <a href="{{ "ai-lab/contact/" | relLangURL }}"><span>{{ if $zh }}联系与协作{{ else }}Contact{{ end }}</span><span aria-hidden="true">↗</span></a>
@@ -51,6 +52,7 @@
           <a href="{{ "ai-lab/engineering/" | relLangURL }}">{{ if $zh }}工程实践{{ else }}Engineering{{ end }}</a>
           <a href="{{ "ai-lab/" | relLangURL }}#archive">{{ if $zh }}技术文章{{ else }}Journal{{ end }}</a>
           <a href="{{ "ai-lab/projects/" | relLangURL }}">{{ if $zh }}项目{{ else }}Projects{{ end }}</a>
+          <a href="{{ cond $zh "/ai-lab/blog/" "/en/ai-lab/blog/" }}"><span>{{ cond $zh "技术文章" "Articles" }}</span><span aria-hidden="true">↗</span></a>
           <a href="{{ "ai-lab/profile/" | relLangURL }}">{{ if $zh }}关于{{ else }}About{{ end }}</a>
           <button class="al-ref-menu-theme" type="button" data-lab-theme-toggle aria-label="{{ if $zh }}切换明暗主题{{ else }}Toggle color theme{{ end }}"><span aria-hidden="true">◐</span>{{ if $zh }}切换明暗主题{{ else }}Color mode{{ end }}</button>
         </div>

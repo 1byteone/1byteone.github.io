@@ -1,0 +1,56 @@
+{{- $zh := hasPrefix .Lang "zh" -}}
+{{- $archive := eq .Site.Params.site_theme "lzw-archive" -}}
+{{- $brand := cond $archive "1BYTEONE / ARCHIVE" "YOYO Engineering Lab" -}}
+{{- $summary := .Description | default .Summary | plainify | truncate 170 -}}
+{{- $canonical := .Permalink -}}
+{{- if .IsSection -}}
+  {{- $pager := .Paginate .RegularPages.ByDate.Reverse 7 -}}
+  {{- $canonical = $pager.URL | absURL -}}
+{{- end -}}
+<!doctype html>
+<html lang="{{ cond $zh "zh-Hans" "en" }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="{{ cond $archive "#ebe3d2" "#0c0f12" }}">
+  <meta name="author" content="{{ .Site.Data.site.site.identity.name_en }}">
+  <meta name="description" content="{{ $summary }}">
+  {{ if .Site.Params.theme_preview }}<meta name="robots" content="noindex,follow">{{ end }}
+  <title>{{ .Title }} · {{ $brand }}</title>
+  <link rel="canonical" href="{{ $canonical }}">
+  {{ range .AllTranslations }}<link rel="alternate" hreflang="{{ .Lang }}" href="{{ .Permalink }}">{{ end }}
+  <meta property="og:title" content="{{ .Title }} · {{ $brand }}">
+  <meta property="og:description" content="{{ $summary }}">
+  <meta property="og:url" content="{{ $canonical }}">
+  {{ if not $archive }}<link rel="stylesheet" href="{{ "css/engineer-terminal.css" | relURL }}">{{ end }}
+  {{ partial "rich-content/head.html" . }}
+  {{ partial "journal/assets.html" . }}
+</head>
+<body class="journal {{ cond $archive "jr-archive" "engineer-terminal" }}"{{ if .Site.Params.theme_preview }} data-pagefind-ignore{{ end }}>
+  <a class="jr-skip" href="#journal">{{ cond $zh "跳到内容" "Skip to content" }}</a>
+  {{ if $archive }}
+    <header class="jr-mast">
+      <a class="jr-mark" href="{{ .Site.Home.RelPermalink }}">1BYTEONE <span>/ ARCHIVE</span></a>
+      <nav aria-label="{{ cond $zh "主要导航" "Main navigation" }}">
+        <a href="{{ .Site.Home.RelPermalink }}#projects">{{ cond $zh "作品" "Projects" }}</a>
+        <a href="{{ "blog/" | relLangURL }}" aria-current="{{ cond .IsSection "page" "true" }}">{{ cond $zh "文章" "Articles" }}</a>
+        <a href="{{ .Site.Home.RelPermalink }}#contact">{{ cond $zh "联系" "Contact" }}</a>
+      </nav>
+      {{ with .Translations }}<a class="jr-lang" href="{{ (index . 0).RelPermalink }}" lang="{{ cond $zh "en" "zh-Hans" }}">{{ cond $zh "EN" "中文" }}</a>{{ end }}
+      {{ partial "theme-switcher.html" . }}
+    </header>
+  {{ else }}
+    {{ partial "themes/engineer-terminal/header.html" . }}
+  {{ end }}
+  {{ $body := partial (cond .IsSection "journal/index.html" "journal/article.html") . }}
+  <main class="jr-main" id="journal">{{ $body }}</main>
+  {{ if and (not .Site.Params.theme_preview) (not hugo.IsServer) }}
+    {{ partial "journal/export.html" (dict "page" . "body" $body) }}
+  {{ end }}
+  {{ if $archive }}
+    <footer class="jr-foot"><a href="{{ .Site.Home.RelPermalink }}">← {{ cond $zh "个人档案" "Portfolio" }}</a><span>© {{ now.Year }} 1BYTEONE</span></footer>
+  </body>
+  </html>
+  {{ else }}
+    {{ partial "themes/engineer-terminal/footer.html" . }}
+  {{ end }}

@@ -37,6 +37,11 @@
     </nav>
     <div class="tc-header-tools">
       {{ partial "theme-switcher.html" $page }}
+      {{- $paths := slice "blog/" -}}
+      {{- range where .Site.RegularPages "Section" "blog" -}}
+        {{- $paths = $paths | append (strings.TrimPrefix $.Site.Home.RelPermalink .RelPermalink) -}}
+      {{- end -}}
+      <script type="application/json" id="theme-content-paths">{{ $paths | jsonify | safeJS }}</script>
       {{- $translationURL := "/en/theme-center/" -}}
       {{- if not $zh -}}{{- $translationURL = "/theme-center/" -}}{{- end -}}
       {{- with .Translations -}}{{- $translationURL = (index . 0).RelPermalink -}}{{- end -}}

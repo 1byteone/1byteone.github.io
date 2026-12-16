@@ -1,10 +1,10 @@
 {{- $profile := lower (default "" .Params.render_profile) -}}
 {{- $features := default (slice) .Params.content_features -}}
-{{- if or (eq $profile "rich") (gt (len $features) 0) (and .IsPage (partial "is-reading-theme.html" .)) -}}
+{{- if or (eq $profile "rich") (gt (len $features) 0) (and .IsPage (or (partial "is-reading-theme.html" .) (and (eq .Section "blog") (in (slice "lzw-archive" "ai-terminal") .Site.Params.site_theme)))) -}}
   {{- $theme := lower (default "ai-terminal" (index .Site.Params "site_theme")) -}}
   {{- $version := "20261105-2" -}}
 <link rel="stylesheet" href="{{ printf "css/rich-content.css?v=%s" $version | relURL }}">
-{{- if or (eq $theme "ai-terminal") (eq $theme "lzw-archive") (eq $theme "termfolio") -}}
+{{- if or (eq $theme "ai-terminal") (and (eq $theme "lzw-archive") (ne .Section "blog")) (eq $theme "termfolio") -}}
 <link rel="stylesheet" href="{{ printf "css/rich-content-engineer-terminal.css?v=%s" $version | relURL }}">
 {{- else if eq $theme "bloggpt" -}}
 <link rel="stylesheet" href="{{ printf "css/rich-content-bloggpt.css?v=%s" $version | relURL }}">

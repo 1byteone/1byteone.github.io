@@ -1209,3 +1209,15 @@ body.cp77-motion-ready .cp77-profile-main .cp77-skill-module { opacity: 1; trans
   .cp77-index-copy .cp77-text-link, .cp77-index-hero .cp77-hero-scroll { color: #101114; }
   .cp77-index-copy .cp77-text-link:hover { text-decoration: underline; }
 }
+
+/* The full desktop grid must release the off-canvas navigation column. */
+@media (max-width: 1000px) {
+  .cp77-header:has([data-theme-content]) .cp77-header-inner { grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+  .cp77-header:has([data-theme-content]) .cp77-menu-toggle { display: flex; }
+  .cp77-header:has([data-theme-content]) .cp77-brand { max-width: 100%; }
+  .cp77-header:has([data-theme-content]) .cp77-brand-logo { max-width: 100%; height: auto; }
+}
+@media (max-width: 640px) {
+  .cp77-header [data-theme-content] .theme-manager-trigger-icon { display: inline; }
+  .cp77-header [data-theme-content] .theme-manager-trigger-copy { display: none; }
+}

@@ -1,4 +1,5 @@
 """Smoke-test the actual Pages artifact after preview compaction."""
+import json
 import re
 from html.parser import HTMLParser
 from pathlib import Path
@@ -96,9 +97,50 @@ PROJECTS = {
 }
 GITHUB = "https://github.com/1byteone/"
 ARTICLE = "blog/ai-engineering-blog-content-system/"
+def check_journal(home, language):
+    lang = "en" if language else "zh"
+    manifest = json.loads((ROOT / "journal" / f"{lang}.json").read_text(encoding="utf-8"))
+    routes = {item["path"] for item in manifest}
+    if not routes or len(routes) != len(manifest) or len({item["id"] for item in manifest}) != len(manifest):
+        errors.append(f"{lang}: missing or duplicate journal identities")
+    for theme, prefix in [("lzw-archive", home.path), *home.options.items()]:
+        folder = ROOT / prefix.strip("/") / "blog"
+        actual = {f"blog/{page.parent.name}/" for page in folder.glob("*/index.html")
+                  if page.parent.name != "page" and 'http-equiv="refresh"' not in page.read_text(encoding="utf-8")}
+        index = folder / "index.html"
+        if index.is_file() and "jr-index" in index.read_text(encoding="utf-8"):
+            # Check the visible static rows only. Off-page filter templates are inert.
+            published = []
+            for item in [index, *sorted((folder / "page").glob("*/index.html"))]:
+                markup = item.read_text(encoding="utf-8").split("<template", 1)[0]
+                if "jr-rows" in markup:
+                    rows = markup.split("jr-rows", 1)[1]
+                    published.extend(re.findall(r'<h2>\s*<a href="?([^" >]+)', rows))
+            if sorted(published) != sorted(prefix + path for path in routes):
+                errors.append(f"{prefix}: static pagination skipped or duplicated articles")
+        if actual != routes:
+            errors.append(f"{prefix}: journal mismatch {sorted(actual ^ routes)}")
+        for path in sorted(routes | {"blog/"}):
+            page = require(prefix + path, theme)
+            if not page.is_file():
+                continue
+            markup = page.read_text(encoding="utf-8")
+            if "<h1" not in markup or 'http-equiv="refresh"' in markup:
+                errors.append(f"{page}: missing rendered article or list")
+            if theme == "termfolio" and not language:
+                if f"/theme-center/?read={path}" not in markup:
+                    errors.append(f"{page}: missing return to theme center")
+            else:
+                for attr, value in [("current", theme), ("content", path)]:
+                    if not re.search(rf'data-theme-{attr}="?{re.escape(value)}"?(?:\s|>)', markup):
+                        errors.append(f"{page}: missing {attr}={value}")
+    print(f"{lang}: checked {len(routes)} published posts in {len(home.options)} themes plus root")
+
+
 pixel_nodes = None
 for language in ("", "en/"):
     home = Page("/" + language)
+    check_journal(home, language)
     if home.current != {"lzw-archive"}:
         errors.append(f"{home.path}: expected lzw-archive, got {home.current}")
     for slug, (repo, image) in PROJECTS.items():

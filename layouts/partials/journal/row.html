@@ -1,0 +1,14 @@
+{{- $zh := hasPrefix .Lang "zh" -}}
+<article class="jr-row" data-tags="{{ .Params.tags | jsonify }}">
+  <div class="jr-meta">
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+    {{ if .Params.picked }}<strong>{{ cond $zh "精选" "Picked" }}</strong>{{ end }}
+  </div>
+  <div class="jr-entry">
+    <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+    <p>{{ .Summary | plainify | truncate (cond $zh 95 185) }}</p>
+    {{ with .Params.tags }}<div class="jr-tags">
+      {{ range first 3 . }}<a href="{{ $.CurrentSection.RelPermalink }}?tag={{ . }}">#{{ . }}</a>{{ end }}
+    </div>{{ end }}
+  </div>
+</article>

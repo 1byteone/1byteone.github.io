@@ -128,7 +128,7 @@ def check_content(browser, origin):
     expect(page.locator("article img[src*='/images/code-hike.jpg']")).to_have_count(1)
     expect(page.locator(".post-content")).not_to_contain_text("{{<")
     page.locator("a[hreflang=en]").first.click()
-    expect(page).to_have_url(origin + "/en/" + article)
+    expect(page).to_have_url(origin + "/themes/engineer-terminal/termfolio/en/" + article)
     page.close()
 
 

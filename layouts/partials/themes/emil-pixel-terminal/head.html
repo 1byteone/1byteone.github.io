@@ -16,4 +16,5 @@
   <link rel="stylesheet" href="{{ "css/emil-pixel-terminal.css" | relURL }}?v=20261103-8">
   {{ partial "rich-content/head.html" . }}
   <title>{{ if .IsHome }}{{ if $zh }}YOYO 像素终端{{ else }}YOYO / Pixel Terminal{{ end }}{{ else }}{{ .Title }} · YOYO Pixel Terminal{{ end }}</title>
+{{ if and .IsSection (eq .Section "blog") }}{{ partial "journal/assets.html" . }}{{ end }}
 </head>

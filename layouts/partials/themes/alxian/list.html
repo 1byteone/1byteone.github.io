@@ -17,11 +17,16 @@
     <link rel="canonical" href="{{ .Permalink }}">
     <link rel="stylesheet" href="{{ "css/alxian-theme.css" | relURL }}?v=7"><link rel="stylesheet" href="{{ "css/alxian-pages.css" | relURL }}?v=4">
     <script defer src="{{ "js/alxian-theme.js" | relURL }}?v=11"></script><script defer src="{{ "js/alxian-pages.js" | relURL }}?v=4"></script>
-  </head>
-    <body class="alxian-theme alxian-page" data-lang="{{ if $zh }}zh{{ else }}en{{ end }}"{{ if .Site.Params.theme_preview }} data-pagefind-ignore{{ end }} data-api-base="{{ .Site.Params.api_base | default "" }}"{{ if not $isProject }} data-blog-list="true"{{ end }}>
+  {{ if and .IsSection (eq .Section "blog") }}{{ partial "journal/assets.html" . }}{{ end }}
+</head>
+    <body class="alxian-theme alxian-page" data-lang="{{ if $zh }}zh{{ else }}en{{ end }}"{{ if .Site.Params.theme_preview }} data-pagefind-ignore{{ end }} data-api-base="{{ .Site.Params.api_base | default "" }}"{{ if and (not $isProject) (ne .Section "blog") }} data-blog-list="true"{{ end }}>
     <div class="alxian-grid-bg" aria-hidden="true"></div>
     {{ partial "themes/alxian/shell.html" . }}
     <main class="alxian-page-main" id="top">
+    {{ if and .IsSection (eq .Section "blog") }}
+      {{ partial "journal/index.html" . }}
+    {{ else }}
+
       <a class="alxian-page-back" href="{{ .Site.Home.RelPermalink }}">← {{ if $zh }}返回主页{{ else }}Back home{{ end }}</a>
       <header class="alxian-page-heading alxian-reveal"><span class="alxian-page-eyebrow">{{ if $isProject }}WORKS / SELECTED BUILDS{{ else }}NOTES / ENGINEERING{{ end }}</span><h1>{{ .Title }}</h1><p>{{ with .Description }}{{ . }}{{ else }}{{ .Content | plainify | strings.TrimSpace }}{{ end }}</p></header>
       {{ if $pages }}
@@ -52,7 +57,9 @@
         </section>
       </div>
       {{ end }}
-    </main>
+
+    {{ end }}
+  </main>
     {{ partial "themes/alxian/footer.html" . }}
   </body>
 </html>

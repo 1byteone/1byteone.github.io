@@ -1,0 +1,129 @@
+"""Exercise static blog routes and cross-theme reading in the Pages artifact."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
+from urllib.parse import urlsplit
+import argparse
+import re
+
+from playwright.sync_api import expect, sync_playwright
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    def copyfile(self, source, outputfile):
+        try:
+            super().copyfile(source, outputfile)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass  # A navigation can interrupt lazy image downloads.
+
+    def log_message(self, *args):
+        pass
+
+
+def check(browser, origin):
+    errors = []
+    context = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce",
+                                  has_touch=True, permissions=["clipboard-read", "clipboard-write"])
+    context.route("**/*", lambda r: r.continue_() if r.request.url.startswith(origin + "/") else r.abort())
+    page = context.new_page()
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.set_default_timeout(15000)
+
+    def visit(path):
+        assert page.goto(origin + path).status == 200, path
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), path
+
+    for lang in ("", "en/"):
+        article = "blog/ai-engineering-blog-content-system/"
+        root = "/" + lang
+        visit(root + article)
+        manager = page.locator("[data-theme-manager]").first
+        manager.locator("summary").tap()
+        links = manager.locator("[data-theme-visit]")
+        expected = manager.locator("[data-theme-option]").evaluate_all(
+            "items => items.map(item => item.dataset.themePath)")
+        paths = links.evaluate_all("items => items.map(link => link.pathname)")
+        assert sorted(paths) == sorted(path + article for path in expected), paths
+        manager.locator("[data-theme-quick-search]").fill("pixel")
+        manager.locator('[data-theme-visit][data-theme-id="ai-pixel-world"]').click()
+        expect(page).to_have_url(origin + "/themes/ai-pixel-world/" + lang + article)
+        expect(page.locator("[data-rich-image-figure]")).to_have_count(9)
+        page.locator("[data-theme-manager] summary").first.click()
+        page.locator(".theme-manager-center-link").first.click()
+        cards = page.locator("[data-theme-catalog] a[data-theme-visit]")
+        expect(cards.first).to_have_attribute("href", re.compile(".+" + article + "$"))
+        assert set(cards.evaluate_all("items => items.map(a => a.pathname)")) == {p + article for p in expected}
+        visit(root + "theme-center/?read=../outside/")
+        assert set(cards.evaluate_all("items => items.map(a => a.pathname)")) == set(expected)
+        assert page.evaluate("localStorage.getItem('ai-engineering-theme-default-v2')") is None
+
+        for prefix in ["/", "/themes/engineer-terminal/"]:
+            blog = prefix + lang + "blog/"
+            visit(blog)
+            rows = page.locator(".jr-row")
+            assert rows.first.bounding_box()["y"] < 360
+            total = page.locator(".jr-count b").inner_text()
+            visit(blog + "?tag=rag")
+            count = int(page.locator(".jr-count b").inner_text())
+            assert count > 0
+            assert rows.evaluate_all("rows => rows.every(row => JSON.parse(row.dataset.tags).some(t => t.toLowerCase()==='rag'))")
+            page.locator(".jr-filter").select_option("")
+            expect(page.locator(".jr-count b")).to_have_text(total)
+            page.go_back()
+            expect(page.locator(".jr-count b")).to_have_text(str(count))
+            visit(blog + "?tag=missing-tag-for-check")
+            expect(page.locator(".jr-empty")).to_be_visible()
+            page.locator(".jr-empty a").click()
+            expect(rows.first).to_be_visible()
+            visit(blog + "?page=2")
+            first = rows.first.locator("h2 a").get_attribute("href")
+            visit(blog + "page/2/")
+            expect(rows.first.locator("h2 a")).to_have_attribute("href", first)
+            page.locator(".jr-filter").select_option("RAG")
+            page.locator(".jr-filter").select_option("")
+            expect(page.locator(".jr-pages a").first).to_have_attribute("aria-current", "page")
+            page.go_back()
+            page.go_back()
+            expect(rows.first.locator("h2 a")).to_have_attribute("href", first)
+            visit(prefix + lang + article)
+            page.locator(".jr-toc summary").tap()
+            page.locator(".jr-toc a").first.click()
+            assert urlsplit(page.url).fragment
+            page.locator("[data-rich-code-copy]").first.click()
+            copied = page.evaluate("navigator.clipboard.readText()")
+            assert "def retrieve" in copied and "&#34;" not in copied and "&gt;" not in copied
+            page.locator("[data-rich-image-link]").first.click()
+            expect(page.locator(".rich-lightbox")).to_be_visible()
+            page.keyboard.press("Escape")
+            if prefix != "/":
+                page.keyboard.press("Control+k")
+                expect(page.locator("[data-palette-input]")).to_be_focused()
+                page.keyboard.press("Escape")
+                expect(page.locator("[data-command-palette]")).to_be_hidden()
+    assert not errors, errors
+    context.close()
+
+    offline = browser.new_context(java_script_enabled=False, viewport={"width": 320, "height": 740})
+    page = offline.new_page()
+    for blog in ["/blog/", "/themes/engineer-terminal/en/blog/"]:
+        visit(blog)
+        page.locator(".jr-pages a").nth(1).click()
+        expect(page).to_have_url(origin + blog + "page/2/")
+        expect(page.locator(".jr-row h2 a").first).to_be_visible()
+    offline.close()
+    print("Journal routes, cross-theme navigation, filters, copy, keyboard, touch and static pagination passed")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--origin")
+    args = parser.parse_args()
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory="public")) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            with sync_playwright() as pw:
+                browser = pw.chromium.launch(channel="chrome")
+                check(browser, args.origin or f"http://127.0.0.1:{server.server_port}")
+                browser.close()
+        finally:
+            server.shutdown()

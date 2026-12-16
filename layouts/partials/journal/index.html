@@ -1,0 +1,39 @@
+{{- $zh := hasPrefix .Lang "zh" -}}
+{{- $posts := .RegularPages.ByDate.Reverse -}}
+{{- $size := 7 -}}
+{{- $pager := .Paginate $posts $size -}}
+{{- $tags := slice -}}
+{{- $items := slice -}}
+{{- range $i, $post := $posts -}}
+  {{- with .Params.tags }}{{ $tags = union $tags . }}{{ end -}}
+  {{- $items = $items | append (dict "@type" "ListItem" "position" (add 1 $i) "name" .Title "url" .Permalink) -}}
+{{- end -}}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@type" "CollectionPage" "name" .Title "url" .Permalink "mainEntity" (dict "@type" "ItemList" "itemListElement" $items) | jsonify | safeJS }}</script>
+<div class="jr-index" data-page="{{ $pager.PageNumber }}" data-size="{{ $size }}" data-root="{{ .RelPermalink }}">
+  <header class="jr-heading">
+    <div>
+      <div class="jr-kicker">{{ if eq .Site.Params.site_theme "ai-terminal" }}~/blog $ ls -t{{ else if eq .Site.Params.site_theme "lzw-archive" }}§03 &nbsp; / &nbsp; FIELD NOTES{{ else }}{{ if eq .Site.Params.site_theme "minimal" }}{{ .Site.Params.minimal_variant | upper }}{{ else }}{{ .Site.Params.site_theme | upper }}{{ end }} / {{ cond $zh "文章索引" "INDEX" }}{{ end }}</div>
+      <h1>{{ cond $zh "技术文章" "Articles" }}</h1>
+    </div>
+    <div class="jr-tools">
+      <span class="jr-count" role="status"><b>{{ len $posts }}</b> {{ cond $zh "篇文章" "articles" }}</span>
+      <select class="jr-filter" aria-label="{{ cond $zh "按标签筛选" "Filter by tag" }}" hidden>
+        <option value="">{{ cond $zh "全部标签" "All tags" }}</option>
+        {{ range sort $tags }}<option value="{{ . }}">{{ . }}</option>{{ end }}
+      </select>
+    </div>
+  </header>
+  <div class="jr-rows">
+    {{ range $pager.Pages }}{{ partial "journal/row.html" . }}{{ end }}
+  </div>
+  {{/* Inert rows keep filtering local and leave real static pages for non-JS readers. */}}
+  <template class="jr-others">
+    {{ range $pager.Pagers }}{{ if ne .PageNumber $pager.PageNumber }}
+      {{ range .Pages }}{{ partial "journal/row.html" . }}{{ end }}
+    {{ end }}{{ end }}
+  </template>
+  <p class="jr-empty" {{ if $posts }}hidden{{ end }}>{{ cond $zh "没有匹配的文章。" "No matching articles." }} <a href="{{ .RelPermalink }}">{{ cond $zh "查看全部" "Show all" }}</a></p>
+  <nav class="jr-pages" aria-label="{{ cond $zh "文章分页" "Article pages" }}">
+    {{ range $pager.Pagers }}<a href="{{ .URL }}"{{ if eq .PageNumber $pager.PageNumber }} aria-current="page"{{ end }}>{{ .PageNumber }}</a>{{ end }}
+  </nav>
+</div>

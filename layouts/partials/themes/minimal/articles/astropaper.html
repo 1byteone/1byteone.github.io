@@ -15,10 +15,11 @@
   <link rel="canonical" href="{{ .Permalink }}">
   <meta property="og:title" content="{{ .Title }}">
   <meta property="og:description" content="{{ .Summary | plainify | truncate 160 }}">
-  <meta property="og:type" content="article">
+  <meta property="og:type" content="{{ cond .IsSection "website" "article" }}">
   <meta property="og:url" content="{{ .Permalink }}">
   <link rel="stylesheet" href="{{ "css/minimal-tech.css" | relURL }}">
   <title>{{ .Title }} · YOYO / Engineering Notes</title>
+{{ if and .IsSection (eq .Section "blog") }}{{ partial "journal/assets.html" . }}{{ end }}
 </head>
 <body class="paper-site paper-article-page"{{ if .Site.Params.theme_preview }} data-pagefind-ignore{{ end }}>
   {{ partial "rich-content/head.html" . }}
@@ -30,6 +31,10 @@
   </header>
 
   <main id="top" class="paper-article-main">
+    {{ if and .IsSection (eq .Section "blog") }}
+      {{ partial "journal/index.html" . }}
+    {{ else }}
+
     <a class="paper-breadcrumb" href="{{ .CurrentSection.RelPermalink }}">← {{ if $isProject }}{{ if $zh }}返回项目{{ else }}Back to projects{{ end }}{{ else }}{{ if $zh }}返回文章{{ else }}Back to notes{{ end }}{{ end }}</a>
     <div class="paper-article-grid">
       <article class="paper-article-content" data-reading-article>
@@ -47,6 +52,8 @@
       <aside class="paper-article-aside"><strong>{{ if $zh }}本页导航{{ else }}ON THIS PAGE{{ end }}</strong>{{ with .TableOfContents }}{{ . }}{{ else }}<p>{{ if $zh }}从问题到验证，保持工程上下文。{{ else }}Keep the engineering context from problem to verification.{{ end }}</p>{{ end }}</aside>
     </div>
     <nav class="paper-article-nav" aria-label="{{ if $zh }}文章导航{{ else }}Article navigation{{ end }}">{{ with .PrevInSection }}<a href="{{ .RelPermalink }}"><small>← {{ if $zh }}上一篇{{ else }}PREVIOUS{{ end }}</small>{{ .Title }}</a>{{ else }}<span></span>{{ end }}{{ with .NextInSection }}<a href="{{ .RelPermalink }}"><small>{{ if $zh }}下一篇{{ else }}NEXT{{ end }} →</small>{{ .Title }}</a>{{ end }}</nav>
+
+    {{ end }}
   </main>
 
   <footer class="paper-footer"><span>© {{ now.Format "2006" }} {{ $site.identity.name_en }}</span><span>{{ if $zh }}静态工程档案{{ else }}Static engineering archive{{ end }}</span><a href="mailto:{{ $site.identity.email }}">{{ $site.identity.email }}</a></footer>

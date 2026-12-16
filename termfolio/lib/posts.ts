@@ -180,13 +180,20 @@ export async function getAllPosts(language: ContentLanguage = "zh"): Promise<Pos
     return []
   }
 
+  // Pages exports use Hugo's publication decisions, including scheduling and expiry.
+  const manifest = process.env.TERMFOLIO_JOURNAL
+  const published = manifest
+    ? new Set<string>((JSON.parse(fs.readFileSync(path.join(manifest, language + ".json"), "utf8")) as
+        { path: string }[]).map(entry => entry.path))
+    : null
+
   // Ignore section indexes, loose Markdown and resource notes inside bundles.
   const parsedPosts = fs.readdirSync(postsDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => path.join(postsDir, entry.name, "index.md"))
     .filter((file) => fs.existsSync(file))
     .map((file) => parsePost(file, language))
-    .filter((post) => post.status === "published")
+    .filter((post) => published ? published.has(`blog/${post.slug}/`) : post.status === "published")
 
   // Give every current article a distinct local Bitmap cover. The assignment
   // is based on slug order instead of request order, so the same article does

@@ -119,6 +119,7 @@ jobs:
         working-directory: termfolio
         env:
           TERMFOLIO_BASE_PATH: /themes/engineer-terminal/termfolio
+          TERMFOLIO_JOURNAL: ${{ github.workspace }}/public/journal
         run: |
           set -euo pipefail
           npm ci
@@ -126,6 +127,12 @@ jobs:
           rm -rf ../public/themes/engineer-terminal/termfolio
           mkdir -p ../public/themes/engineer-terminal/termfolio
           cp -R out/. ../public/themes/engineer-terminal/termfolio/
+
+      - name: Install shared journal pages for independent previews
+        run: |
+          set -euo pipefail
+          cp -R public/reader-exports/. public/
+          mv public/reader-exports "$RUNNER_TEMP/journal-exports"
 
       - name: Verify Minimal family previews
         run: |
@@ -254,6 +261,7 @@ jobs:
           google-chrome --version || python3 -m playwright install --with-deps chrome
           python3 scripts/validation/check-portfolio.py
           python3 scripts/validation/check-pixel-world.py
+          python3 scripts/validation/check-journal.py
 
       - name: Build search index
         run: npm run pagefind

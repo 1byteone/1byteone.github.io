@@ -12,4 +12,5 @@
   <link rel="stylesheet" href="{{ "css/cyberpunk2077.css" | relURL }}">
   {{ partial "rich-content/head.html" . }}
   <title>{{ if .IsHome }}YOYO / FIELD NOTES{{ else }}{{ .Title }} / YOYO ARCHIVE{{ end }}</title>
+{{ if and .IsSection (eq .Section "blog") }}{{ partial "journal/assets.html" . }}{{ end }}
 </head>

@@ -74,6 +74,8 @@ export default async function BlogPostPage({
   }
 
   const allPosts = await getAllPosts(language)
+  const translated = process.env.TERMFOLIO_STATIC_EXPORT === "1"
+    ? await getPostBySlug(slug, "en") : null
   const relatedPosts = allPosts.filter((candidate) => candidate.id !== post.id && candidate.tags.some((tag: string) => post.tags.includes(tag))).slice(0, 2)
   const copy = localeCopy.en
 
@@ -88,7 +90,10 @@ export default async function BlogPostPage({
             ← {copy.post.back}
           </Link>
           {process.env.TERMFOLIO_STATIC_EXPORT === "1" ? (
-            <a href={`/en/blog/${post.slug}/`} hrefLang="en" className="inline-flex items-center px-3 py-2 text-sm text-[var(--term-cyan)] hover:underline">English →</a>
+            <>
+              <a className="mb-8 ml-4 inline-flex text-sm underline" href={`/theme-center/?read=blog/${encodeURIComponent(post.slug)}/`}>切换阅读主题</a>
+              {translated && <a href={`${process.env.TERMFOLIO_BASE_PATH}/en/blog/${post.slug}/`} hrefLang="en" className="inline-flex items-center px-3 py-2 text-sm text-[var(--term-cyan)] hover:underline">English →</a>}
+            </>
           ) : (
             <Link
               href={language === "zh" ? `/blog/${post.slug}?lang=en` : `/blog/${post.slug}`}

@@ -19,7 +19,7 @@
   {{- if $source -}}
     <details class="rich-diagram-source">
       <summary>{{ if eq .Page.Language.Lang "zh" }}查看 Mermaid 源文本{{ else }}View Mermaid source{{ end }}</summary>
-      <pre><code class="language-mermaid">{{ $source | htmlEscape }}</code></pre>
+      <pre><code class="language-mermaid">{{ $source }}</code></pre>
     </details>
   {{- end -}}
   {{- with $caption -}}<figcaption class="rich-media-caption">{{ . }}</figcaption>{{- end -}}

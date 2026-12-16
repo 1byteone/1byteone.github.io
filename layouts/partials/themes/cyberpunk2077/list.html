@@ -11,6 +11,10 @@
   {{ partial "themes/cyberpunk2077/hobby.html" . }}
   {{ else }}
   <main class="cp77-shell cp77-page-main">
+    {{ if and .IsSection (eq .Section "blog") }}
+      {{ partial "journal/index.html" . }}
+    {{ else }}
+
     <div class="cp77-breadcrumb"><a href="{{ .Site.Home.RelPermalink }}">YOYO</a><span>/</span><span>{{ upper .Section }}</span></div>
     <header class="cp77-page-heading"><span>ARCHIVE / {{ upper .Section }}</span><h1>{{ .Title }}</h1>{{ with .Description }}<p>{{ . }}</p>{{ end }}</header>
     {{ with .Content }}<div class="cp77-prose cp77-intro">{{ . }}</div>{{ end }}
@@ -29,6 +33,8 @@
       </div>
       <aside class="cp77-index-aside"><div class="cp77-aside-mark" aria-hidden="true">///</div><span>ARCHIVE SIGNAL</span><strong>{{ upper .Section }}</strong><p>{{ if $zh }}按日期浏览真实工程记录。{{ else }}Browse real engineering records by date.{{ end }}</p><div class="cp77-aside-rule"></div><span>STATUS</span><strong>PUBLISHED</strong></aside>
     </div>
+
+    {{ end }}
   </main>
   {{ end }}
   {{ partial "themes/cyberpunk2077/footer.html" . }}

@@ -10,7 +10,7 @@ export const metadata = {
 
 const sections = [
   ["ls projects/", "Project case studies", "/en/projects/"],
-  ["ls posts/", "Engineering notes", "/en/blog/"],
+  ["ls posts/", "Engineering notes", `${process.env.TERMFOLIO_BASE_PATH || ""}/en/blog/`],
   ["cd lab/", "AI experiments", "/en/ai-lab/"],
   ["cat skills.md", "Technical stack", "/en/tech-stack/"],
 ]

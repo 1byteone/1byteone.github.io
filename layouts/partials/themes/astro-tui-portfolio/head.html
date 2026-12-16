@@ -16,4 +16,5 @@
   <link rel="stylesheet" href="{{ "css/astro-tui.css" | relURL }}">
   {{ partial "rich-content/head.html" . }}
   <title>{{ if .IsHome }}ASTRO TUI / YOYO{{ else }}{{ .Title }} · ASTRO TUI{{ end }}</title>
+{{ if and .IsSection (eq .Section "blog") }}{{ partial "journal/assets.html" . }}{{ end }}
 </head>

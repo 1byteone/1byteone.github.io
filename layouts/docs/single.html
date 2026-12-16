@@ -1,6 +1,8 @@
 {{- $theme := lower (default "ai-terminal" (index .Site.Params "site_theme")) -}}
 {{- if partial "is-reading-theme.html" . -}}
   {{ partial "theme-router.html" . }}
+{{- else if and (eq .Section "blog") (in (slice "lzw-archive" "ai-terminal") $theme) -}}
+  {{ partial "journal/page.html" . }}
 {{- else if eq $theme "lzw-archive" -}}
   {{ partial "themes/engineer-terminal/single.html" . }}
 {{- else if eq $theme "cyberpunk2077" -}}
@@ -14,7 +16,7 @@
 {{- else if eq $theme "emil-pixel-terminal" -}}
   {{ partial "themes/emil-pixel-terminal/single.html" . }}
 {{- else if eq $theme "bloggpt" -}}
-  {{ partial "themes/bloggpt/tech-stack-single.html" . }}
+  {{ if eq .Type "tech-stack" }}{{ partial "themes/bloggpt/tech-stack-single.html" . }}{{ else }}{{ partial "themes/bloggpt/single.html" . }}{{ end }}
 {{- else if eq $theme "alxian" -}}
   {{ partial "themes/alxian/single.html" . }}
 {{- else if eq $theme "minimal" -}}

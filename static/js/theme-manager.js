@@ -79,6 +79,22 @@
   const themeOptions = (manager) => Array.from(manager.querySelectorAll("[data-theme-option]"));
   const getTheme = (manager, id) => themeOptions(manager).find((option) => option.dataset.themeId === id);
 
+  // Only published paths in the current language are valid catalog targets.
+  // Keep home URLs untouched for default preferences and future visits.
+  const paths = document.getElementById("theme-content-paths");
+  const requested = new URLSearchParams(location.search).get("read");
+  const reading = paths && JSON.parse(paths.textContent).includes(requested)
+    ? requested : managers[0].dataset.themeContent;
+  if (reading && paths) {
+    const zh = document.documentElement.lang.startsWith("zh");
+    document.querySelectorAll("[data-theme-catalog] a[data-theme-visit]").forEach(link => {
+      link.href = new URL(reading, link.href);
+      if (link.classList.contains("tc-preview-link")) {
+        link.textContent = zh ? "用此主题阅读 ↗" : "Read in this theme ↗";
+      }
+    });
+  }
+
   const recordRecent = (id) => {
     if (!id) return;
     const recent = [id, ...readList(recentKey).filter((item) => item !== id)].slice(0, 5);
@@ -133,11 +149,12 @@
     const query = (manager.querySelector("[data-theme-quick-search]")?.value || "").trim().toLocaleLowerCase();
     const options = themeOptions(manager);
     const matching = ids.map((id) => options.find((option) => option.dataset.themeId === id)).filter(Boolean).filter((option) => {
-      const text = `${option.dataset.themeLabel} ${option.dataset.themeDescription}`.toLocaleLowerCase();
+      const text = `${option.dataset.themeId} ${option.dataset.themeLabel} ${option.dataset.themeDescription}`.toLocaleLowerCase();
       return !query || text.includes(query);
     });
 
     target.replaceChildren();
+    if (listName === "more") manager.querySelector("[data-theme-more]").hidden = !matching.length;
     if (!matching.length) {
       const empty = document.createElement("p");
       empty.className = "theme-manager-empty";
@@ -151,7 +168,7 @@
       item.className = "theme-manager-quick-item";
       const link = document.createElement("a");
       link.className = "theme-manager-quick-link";
-      link.href = option.dataset.themePath;
+      link.href = reading ? option.dataset.themePath + reading : option.dataset.themePath;
       link.dataset.themeVisit = "";
       link.dataset.themeId = option.dataset.themeId;
       const title = document.createElement("strong");
@@ -183,6 +200,14 @@
     const recentOnly = recent.filter((id) => !favoriteIDs.has(id));
     managers.forEach((manager) => {
       const isChinese = manager.dataset.themeUiLang === "zh";
+      const more = manager.querySelector("[data-theme-more]");
+      if (more) {
+        const searching = Boolean(manager.querySelector("[data-theme-quick-search]")?.value.trim());
+        const used = new Set([...recentOnly, ...favorites]);
+        const remaining = themeOptions(manager).map(option => option.dataset.themeId).filter(id => !used.has(id));
+        more.hidden = !(reading || searching) || !remaining.length;
+        if (!more.hidden) renderList(manager, "more", remaining, "");
+      }
       renderList(manager, "recent", recentOnly, isChinese ? "浏览主题后会显示在这里。" : "Themes you visit will appear here.");
       renderList(manager, "favorites", favorites, isChinese ? "收藏的主题会显示在这里。" : "Your saved themes will appear here.");
     });
@@ -250,7 +275,7 @@
     }
   }
 
-  updateDefaultButtons(preferredId || rootHome?.dataset.themeFallback || managers[0]?.dataset.themeFallback);
+  updateDefaultButtons(preferredId || "lzw-archive");
   managers.forEach((manager) => recordRecent(manager.dataset.themeCurrent));
   renderManagers();
 })();

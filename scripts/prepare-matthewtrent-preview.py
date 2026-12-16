@@ -319,7 +319,7 @@ def copy_preview(source: Path, destination: Path, prefix: str) -> int:
             text = rewrite_root_urls(text, prefix, item.suffix.lower())
             if relative.as_posix() in ENTRY_FILES:
                 text = text.replace('href="#about"', 'href="#main-content"').replace('href="#writing"', 'href="#blog"')
-                text = text.replace(prefix + "blog/", "/blog/").replace(prefix + "projects/", "/projects/")
+                text = text.replace(prefix + "projects/", "/projects/")
                 text = text.replace(prefix + "rss.xml", "/index.xml")
             if relative.name == "index.html":
                 text = text.replace("<head>", "<head>" + PREVIEW_STYLE, 1)
@@ -367,7 +367,7 @@ def copy_preview(source: Path, destination: Path, prefix: str) -> int:
     )
     english = english.replace("<title>杨劲松 · AI 应用与后端工程</title>", "<title>Jinsong Yang · AI and Backend Engineering</title>")
     english = english.replace('href="#', 'href="' + prefix + 'en/#')
-    english = english.replace('href="/blog/', 'href="/en/blog/').replace('href="/projects/', 'href="/en/projects/')
+    english = english.replace(f'href="{prefix}blog/', f'href="{prefix}en/blog/').replace('href="/projects/', 'href="/en/projects/')
     english_index.write_text(english, encoding="utf-8")
     copied += 1
 
@@ -376,7 +376,7 @@ def copy_preview(source: Path, destination: Path, prefix: str) -> int:
     if (player / "stream").is_file():
         shutil.copyfile(player / "stream", player / "index.json")
     # Keep already shared preview links usable without publishing stale captures.
-    for route in ["blog", "projects"]:
+    for route in ["projects"]:
         for page in (source / route).glob("*/index.html"):
             if page.parent.name == "a":
                 continue

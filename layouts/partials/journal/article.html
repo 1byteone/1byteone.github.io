@@ -1,0 +1,29 @@
+{{- $zh := hasPrefix .Lang "zh" -}}
+{{- $index := .CurrentSection.RelPermalink -}}
+<a class="jr-back" href="{{ $index }}">← {{ cond $zh "全部文章" "All articles" }}</a>
+<article class="jr-article">
+  <header class="jr-article-head">
+    <div class="jr-meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time> / {{ .ReadingTime }} {{ cond $zh "分钟阅读" "min read" }}</div>
+    <h1>{{ .Title }}</h1>
+    {{ with or .Description .Params.summary }}<p>{{ . | plainify }}</p>{{ end }}
+    {{ with .Params.tags }}<div class="jr-tags">
+      {{ range . }}<a href="{{ $index }}?tag={{ . }}">#{{ . }}</a>{{ end }}
+    </div>{{ end }}
+  </header>
+  {{ if strings.Contains .TableOfContents "<a " }}
+    <aside class="jr-toc">
+      <details>
+        <summary>{{ cond $zh "本页目录" "On this page" }}</summary>
+        {{ .TableOfContents }}
+      </details>
+    </aside>
+  {{ end }}
+  <div class="jr-prose">
+    {{ with partial "article-cover.html" . }}<img class="jr-cover" src="{{ .RelPermalink }}" alt="{{ $.Title }}" width="{{ .Width }}" height="{{ .Height }}" fetchpriority="high">{{ end }}
+    {{ .Content }}
+  </div>
+  <nav class="jr-adjacent" aria-label="{{ cond $zh "相邻文章" "Adjacent articles" }}">
+    {{ with .PrevInSection }}<a href="{{ .RelPermalink }}"><span>← {{ cond $zh "上一篇" "Previous" }}</span>{{ .Title }}</a>{{ end }}
+    {{ with .NextInSection }}<a href="{{ .RelPermalink }}"><span>{{ cond $zh "下一篇" "Next" }} →</span>{{ .Title }}</a>{{ end }}
+  </nav>
+</article>

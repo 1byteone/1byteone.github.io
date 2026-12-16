@@ -1,0 +1,25 @@
+{{- /* Stage only HTML for independent shells. Pages installs it after Next
+       and the mirror, which own and replace their output directories. */ -}}
+{{- $page := .page -}}
+{{- $zh := hasPrefix $page.Lang "zh" -}}
+{{- $route := strings.TrimPrefix $page.Site.Home.RelPermalink $page.RelPermalink -}}
+{{- if $page.IsSection }}{{ $route = strings.TrimPrefix $page.Site.Home.RelPermalink $page.Paginator.URL }}{{ end -}}
+{{- $body := .body -}}
+{{- if and $page.IsSection (eq $page.Paginator.PageNumber 1) -}}
+  {{- $articles := slice -}}
+  {{- range $page.RegularPages.ByDate.Reverse -}}
+    {{- $target := strings.TrimPrefix $page.Site.Home.RelPermalink .RelPermalink -}}
+    {{- $articles = $articles | append (dict "id" .TranslationKey "path" $target "title" .Title "date" (.Date.Format "2006-01-02") "tags" .Params.tags) -}}
+  {{- end -}}
+  {{- $index := resources.FromString (printf "journal/%s.json" $page.Lang) ($articles | jsonify) -}}
+  {{- $published := $index.RelPermalink -}}
+{{- end -}}
+{{- range $theme := $page.Site.Data.theme_registry.themes -}}
+  {{- if or (in (slice "ai-lab" "matthewtrent") $theme.id) (and (eq $theme.id "termfolio") (not $zh)) -}}
+    {{- $home := partial "theme-path.html" (dict "theme" $theme "zh" $zh) -}}
+    {{- $path := printf "reader-exports%s%sindex.html" $home $route -}}
+    {{- $html := partial "journal/standalone.html" (dict "page" $page "theme" $theme "home" $home "body" $body) -}}
+    {{- $resource := resources.FromString $path (string $html) -}}
+    {{- $published := $resource.RelPermalink -}}
+  {{- end -}}
+{{- end -}}
