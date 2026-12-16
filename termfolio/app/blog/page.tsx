@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import MinimalNav from "@/components/minimal-nav"
+import ReadingLink from "@/components/reading-link"
 import SearchPosts from "@/components/search-posts"
 import TerminalFooter from "@/components/terminal-footer"
 import { getAllPosts } from "@/lib/posts"
@@ -62,10 +63,10 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
               记录 AI 应用、后端工程与技术实践，让复杂系统变得清晰可验证。
             </p>
             <div className="flex flex-wrap items-center gap-3">
-              <SearchPosts locale="en" />
+              {process.env.TERMFOLIO_STATIC_EXPORT !== "1" && <SearchPosts locale="en" />}
               {process.env.TERMFOLIO_STATIC_EXPORT === "1" ? (
                 <>
-                  <a className="text-sm underline" href="/theme-center/?read=blog/">切换阅读主题</a>
+                  <ReadingLink path="blog/" />
                   <a href={`${process.env.TERMFOLIO_BASE_PATH}/en/blog/`} hrefLang="en" className="inline-flex items-center px-3 py-2 text-sm text-[var(--term-cyan)] hover:underline">English →</a>
                 </>
               ) : (
@@ -81,7 +82,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
 
           {/* Client-side interactive section */}
           <div className="space-y-6">
-            <JournalClient posts={posts} locale="en" />
+            <JournalClient posts={posts} locale="en" shared={process.env.TERMFOLIO_STATIC_EXPORT === "1"} />
           </div>
 
           <div className="mt-14 border-t border-[var(--term-line)] pt-8">

@@ -542,19 +542,12 @@ article,
   margin-bottom: 2rem;
 }
 
-/* ── View Transitions (supported browsers) ────────── */
-@view-transition {
-  navigation: auto;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.25s;
-}
-
-/* ── Page fade-in on mount ────────────────────────── */
-main {
-  animation: page-fade-in 0.3s ease-out;
+/* Shared Hugo readers and the theme center do not participate in Next's
+   cross-document view transitions. Keep the local entrance effect only. */
+@media (prefers-reduced-motion: no-preference) {
+  main {
+    animation: page-fade-in 0.3s ease-out;
+  }
 }
 
 @keyframes page-fade-in {

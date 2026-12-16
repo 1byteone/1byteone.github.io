@@ -13,6 +13,10 @@
       <a href="{{ "blog/" | relLangURL }}">{{ cond $zh "文章" "Journal" }}</a>
       <a href="{{ "tags/" | relLangURL }}">{{ cond $zh "标签" "Tags" }}</a>
     </nav>
+    {{ if eq .Section "blog" }}
+    {{ partial "journal/assets.html" . }}
+    {{ partial "journal/index.html" . }}
+    {{ else }}
     <h1>{{ if $missing }}404 · {{ end }}{{ $title }}</h1>
     {{ if $missing }}
       <p>{{ cond $zh "链接可能已过期。可以返回工作室，或从项目档案继续浏览。" "This link may be out of date. Return to the studio or browse the project archive." }}</p>
@@ -31,11 +35,6 @@
       </div>
     {{ else }}
       {{ $entries := (where .RegularPages "Section" "in" $sections).ByDate.Reverse }}
-      {{ $pager := false }}
-      {{ if eq .Section "blog" }}
-        {{ $pager = .Paginate $entries 7 }}
-        {{ $entries = $pager.Pages }}
-      {{ end }}
       {{ range $entries }}
         <a class="aps-entry" href="{{ .RelPermalink }}">
           <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
@@ -45,15 +44,7 @@
       {{ else }}
         <p>{{ cond $zh "这个目录暂时没有内容。" "No entries yet." }}</p>
       {{ end }}
-      {{ with $pager }}
-        {{ if gt .TotalPages 1 }}
-          <nav aria-label="{{ cond $zh "文章分页" "Journal pages" }}">
-            {{ with .Prev }}<a rel="prev" href="{{ .URL }}">← {{ cond $zh "上一页" "Previous" }}</a>{{ end }}
-            <span>{{ .PageNumber }} / {{ .TotalPages }}</span>
-            {{ with .Next }}<a rel="next" href="{{ .URL }}">{{ cond $zh "下一页" "Next" }} →</a>{{ end }}
-          </nav>
-        {{ end }}
-      {{ end }}
+    {{ end }}
     {{ end }}
   </main>
   {{ partial "themes/ai-product-studio/footer.html" . }}

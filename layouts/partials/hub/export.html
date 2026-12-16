@@ -10,6 +10,11 @@
   {{- $html := partial "hub/page.html" (dict "page" $page "model" $.model "reader" $theme.id "theme" $theme.id "home" $home "other" $other) -}}
   {{- $library := resources.FromString (printf "reader-exports%slibrary/index.html" $home) (string $html) -}}
   {{- $published := $library.RelPermalink -}}
+  {{- if eq $theme.id "matthewtrent" -}}
+    {{- $fragment := partial "hub/highlights.html" (dict "page" $page "home" $home) -}}
+    {{- $asset := resources.FromString (printf "catalog/mirror-%s.html" $page.Lang) (string $fragment) -}}
+    {{- $published := $asset.RelPermalink -}}
+  {{- end -}}
   {{- range $projects -}}
     {{- $route := strings.TrimPrefix .Site.Home.RelPermalink .RelPermalink -}}
     {{- $body := partial "journal/article.html" . -}}

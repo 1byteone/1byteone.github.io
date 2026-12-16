@@ -1,4 +1,5 @@
 import Link from "next/link"
+import CatalogHighlights from "@/components/catalog-highlights"
 import LiveClock from "@/components/live-clock"
 import HalftoneImage from "@/components/halftone-image"
 import { siteConfig } from "@/content/site"
@@ -45,6 +46,7 @@ export default function EnglishHome() {
             <HalftoneImage src={siteConfig.avatar} alt={siteConfig.name} />
           </div>
         </div>
+        <CatalogHighlights lang="en" />
       </section>
     </main>
   )

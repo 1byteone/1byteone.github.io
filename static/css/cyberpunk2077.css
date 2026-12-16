@@ -924,7 +924,12 @@ body.cp77.cp77-scrolled .cp77-header {
 .cp77-index-aside { border-top-color: var(--cp-yellow); border-bottom-color: #555; }
 .cp77-index-aside > span { color: var(--cp-yellow); }
 .cp77-index-aside strong { color: #fff; font-family: var(--cp-display); font-size: 22px; }
-.cp77-article-layout { grid-template-columns: minmax(0, 860px) 190px; gap: 70px; padding-top: 62px; }
+.cp77-article-layout { padding-top: 62px; overflow-wrap: anywhere; }
+.cp77-article-content, .cp77-article-aside { min-width: 0; }
+.cp77-prose table { display: block; max-width: 100%; overflow-x: auto; }
+@media (min-width: 1001px) {
+  .cp77-article-layout { gap: 70px; }
+}
 .cp77-article-heading > span, .cp77-article-aside > span { color: var(--cp-yellow); }
 .cp77-article-heading h1 { max-width: 900px; font-family: var(--cp-display); font-size: clamp(42px, 5.6vw, 72px); font-weight: 700; line-height: .95; letter-spacing: -.015em; }
 .cp77-article-heading p { max-width: 730px; color: #d9d9d9; font-size: 19px; line-height: 1.5; }
@@ -1016,7 +1021,10 @@ body.cp77.cp77-scrolled .cp77-header {
   .cp77-record-cover { grid-column: 2; grid-row: 3; width: 100%; margin-top: 12px; }
   .cp77-row-arrow { grid-column: 3; grid-row: 1 / span 2; }
   .cp77-article-layout { padding-top: 45px; }
-  .cp77-article-heading h1 { font-size: 52px; }
+  .cp77-article-heading h1 { font-size: clamp(32px, 10vw, 48px); line-height: 1.12; }
+  .cp77-article-aside { order: 0; }
+  .cp77-prose h2 { font-size: 27px; line-height: 1.25; }
+  .cp77-prose h3 { font-size: 21px; line-height: 1.3; }
   .cp77-article-heading p { font-size: 16px; }
   .cp77-prose { font-size: 16px; }
   .cp77-journal--featured { margin-top: 0; padding: 70px 0 54px; }

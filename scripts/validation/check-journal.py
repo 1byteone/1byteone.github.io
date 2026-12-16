@@ -20,14 +20,14 @@ class Quiet(SimpleHTTPRequestHandler):
         pass
 
 
-def open_theme_center(page, manager, center, content):
+def open_theme_center(page, manager, center, content, suffix=""):
     manager.locator(".theme-manager-center-link").click()
     # A response can start rendering the header before the deferred manager
     # has had a chance to apply the validated reading path to the catalog.
     page.wait_for_url(center + "?**", wait_until="domcontentloaded")
     assert parse_qs(urlsplit(page.url).query).get("read") == [content], page.url
     cards = page.locator("[data-theme-catalog] a[data-theme-visit]")
-    expect(cards.first, page.url).to_have_attribute("href", re.compile(".+" + re.escape(content) + "$"))
+    expect(cards.first, page.url).to_have_attribute("href", re.compile(".+" + re.escape(content + suffix) + "$"))
     return cards
 
 
@@ -64,12 +64,67 @@ def check_library(page, origin, lang):
     page.locator("#projects").evaluate("el => el.scrollIntoView({ block: 'start' })")
     expect(manager.locator("summary")).not_to_be_in_viewport()
     expect(manager.locator(".theme-manager-center-link")).to_be_in_viewport(ratio=1)
-    open_theme_center(page, manager, origin + root + "theme-center/", "library/")
+    open_theme_center(page, manager, origin + root + "theme-center/", "library/", "#projects")
     for mode in ["search", "agent", "coding"]:
         page.goto(origin + root + "library/#labs")
         page.locator(f'[data-entry="demo:pixel-{mode}"]').tap()
         expect(page).to_have_url(origin + "/themes/ai-pixel-world/" + lang + f"?mode={mode}#lab")
         expect(page.locator(f'[data-mode="{mode}"]')).to_have_attribute("aria-pressed", "true")
+    assert page.evaluate("localStorage.getItem('ai-engineering-theme-default-v2')") is None
+
+
+def check_reading_state(page, origin, lang):
+    root = origin + "/" + lang
+    pixel = origin + "/themes/ai-pixel-world/" + lang
+    manager = page.locator("[data-theme-manager]").first
+    switch = manager.locator('[data-theme-visit][data-theme-id="ai-pixel-world"]').first
+    page.goto(root + "library/")
+    page.locator("#lookup").fill("FastAPI LangGraph")
+    manager.locator("summary").tap()
+    switch.tap()
+    expect(page.locator("#lookup")).to_have_value("FastAPI LangGraph")
+    assert not urlsplit(page.url).query and urlsplit(page.url).fragment == "q=FastAPI+LangGraph", page.url
+    expect(page.locator('[data-entry="/projects/agricultural-qa-agent"]')).to_be_visible()
+    page.locator('.lib-nav a[href*="section=projects"]').tap()
+    expect(page.locator("#projects")).to_be_in_viewport()
+    expect(page.locator("#lookup")).to_have_value("FastAPI LangGraph")
+    manager.locator("summary").tap()
+    open_theme_center(page, manager, pixel + "theme-center/", "library/", "#q=FastAPI+LangGraph&section=projects")
+    page.locator('.tc-preview-link[data-theme-id="ai-terminal"]').tap()
+    expect(page.locator("#lookup")).to_have_value("FastAPI LangGraph")
+    expect(page.locator("#projects")).to_be_in_viewport()
+    page.locator("button[type=reset]").click()
+    expect(page).to_have_url(origin + "/themes/engineer-terminal/" + lang + "library/")
+
+    page.goto(root + "blog/page/2/")
+    first = page.locator(".jr-row h2 a").first.inner_text()
+    manager.locator("summary").tap()
+    switch.tap()
+    expect(page).to_have_url(pixel + "blog/?page=2")
+    expect(page.locator("[data-reader-row] a").first).to_have_text(first)
+    page.locator(".reading-filter select").select_option("RAG")
+    page.locator("[data-reader-search] input").fill("RAG")
+    manager.locator("summary").tap()
+    manager.locator(".theme-manager-center-link").tap()
+    target = page.locator('.tc-preview-link[data-theme-id="ai-terminal"]')
+    expect(target).to_have_attribute("href", re.compile(r"blog/\?tag=RAG#q=RAG$"))
+    target.tap()
+    expect(page.locator(".jr-query")).to_have_value("RAG")
+    expect(page.locator(".jr-filter")).to_have_value("RAG")
+
+    article = "blog/ai-engineering-blog-content-system/"
+    page.goto(root + article)
+    page.locator(".jr-prose h2").nth(2).evaluate(
+        "h => scrollBy({top:h.getBoundingClientRect().top-100,behavior:'instant'})")
+    page.locator("[data-continue-reading]").tap()
+    target = page.locator('.tc-preview-link[data-theme-id="ai-pixel-world"]')
+    expect(target).to_have_attribute("href", re.compile(article + r"#resume=\d+\.\d+\.\d+$"))
+    target.tap()
+    page.wait_for_url(pixel + article + "#resume=*", wait_until="domcontentloaded")
+    page.wait_for_function("""() => {
+        const h = document.querySelectorAll('.pw-prose h2')[2];
+        return h && Math.abs(h.getBoundingClientRect().top - 100) < 75;
+    }""")
     assert page.evaluate("localStorage.getItem('ai-engineering-theme-default-v2')") is None
 
 
@@ -88,6 +143,7 @@ def check(browser, origin):
 
     for lang in ("", "en/"):
         check_library(page, origin, lang)
+        check_reading_state(page, origin, lang)
         article = "blog/ai-engineering-blog-content-system/"
         root = "/" + lang
         visit(root + article)
@@ -168,7 +224,7 @@ def check(browser, origin):
     page.locator(".lib-nav a[href='#resources']").click()
     expect(page.locator("#resources a").first).to_be_in_viewport()
     offline.close()
-    print("Library search, experiments, projects, journal routes, cross-theme navigation, filters, copy, keyboard, touch and static pagination passed")
+    print("Library search, theme filters, reading position, projects, experiments, copy, keyboard, touch and static pagination passed")
 
 
 if __name__ == "__main__":

@@ -30,10 +30,11 @@
 {{- $libraryHome := .Site.Home.RelPermalink -}}
 {{- if or $reader (eq $activeID "ai-lab") }}{{ $libraryHome = $activePath }}{{ end -}}
 <link rel="stylesheet" href="{{ "css/theme-manager.css" | relURL }}">
+{{- $hasUpdates := or .IsHome (and (eq .Section "ai-lab") (eq .RelPermalink ("ai-lab/" | relLangURL))) -}}
 <details class="theme-manager" data-theme-manager{{ with $contentPath }} data-theme-content="{{ . }}"{{ end }} data-theme-current="{{ $activeID }}" data-theme-fallback="{{ $activeID }}" data-theme-ui-lang="{{ if $zh }}zh{{ else }}en{{ end }}"{{ if and .IsHome (not .Site.Params.theme_preview) (not hugo.IsServer) }} data-theme-root-home data-theme-lang="{{ if $zh }}zh{{ else }}en{{ end }}"{{ end }}>
-  <summary class="theme-manager-trigger" aria-label="{{ if $zh }}主题切换，当前为{{ $activeLabel }}{{ else }}Theme switcher, current theme: {{ $activeLabel }}{{ end }}">
+  <summary class="theme-manager-trigger" aria-label="{{ if $zh }}主题切换{{ if $hasUpdates }}与内容更新{{ end }}，当前为{{ $activeLabel }}{{ else }}Theme switcher{{ if $hasUpdates }} and updates{{ end }}, current theme: {{ $activeLabel }}{{ end }}">
     <span class="theme-manager-trigger-icon" aria-hidden="true">◈</span>
-    <span class="theme-manager-trigger-copy"><span>{{ if $zh }}主题{{ else }}Theme{{ end }}</span><strong data-theme-current-label>{{ $activeLabel }}</strong></span>
+    <span class="theme-manager-trigger-copy"><span>{{ if $hasUpdates }}{{ cond $zh "主题与更新" "Themes & updates" }}{{ else }}{{ cond $zh "主题" "Theme" }}{{ end }}</span><strong data-theme-current-label>{{ $activeLabel }}</strong></span>
     <span class="theme-manager-trigger-chevron" aria-hidden="true">⌄</span>
   </summary>
   <div class="theme-manager-panel">
@@ -44,6 +45,20 @@
       <a class="theme-manager-center-link" href="{{ "theme-center/" | relLangURL }}{{ with $contentPath }}?read={{ . }}{{ end }}">{{ if $zh }}主题中心{{ else }}Theme center{{ end }} <span aria-hidden="true">↗</span></a>
       </div>
     </header>
+    {{ if and .IsPage $contentPath (not .IsTranslated) }}
+      {{ $otherHome := (index .Site.Home.Translations 0).RelPermalink }}
+      {{ if $reader }}
+        {{ $otherTheme := index (where $catalog "id" $reader) 0 }}
+        {{ $otherHome = partial "theme-path.html" (dict "theme" $otherTheme "zh" (not $zh)) }}
+      {{ end }}
+      <aside class="translation-note" data-translation-note>
+        {{ cond $zh "本文暂无英文译文。" "Chinese translation unavailable." }}
+        <a href="{{ $otherHome }}library/#originals-title" hreflang="{{ cond $zh "en" "zh" }}">{{ cond $zh "浏览英文目录" "Browse the Chinese library" }}</a>
+      </aside>
+    {{ end }}
+    {{ if $hasUpdates }}
+      {{ partial "hub/highlights.html" (dict "page" . "home" $libraryHome) }}
+    {{ end }}
     <label class="theme-manager-search"><span aria-hidden="true">⌕</span><input type="search" data-theme-quick-search placeholder="{{ if $zh }}搜索可预览主题{{ else }}Search previewable themes{{ end }}" aria-label="{{ if $zh }}搜索主题{{ else }}Search themes{{ end }}"></label>
     <section class="theme-manager-shortlist" aria-labelledby="theme-manager-recent-title">
       <div class="theme-manager-list-heading"><h2 id="theme-manager-recent-title">{{ if $zh }}最近使用{{ else }}Recent{{ end }}</h2><span>{{ if $zh }}最多 5 个{{ else }}UP TO 5{{ end }}</span></div>
@@ -78,4 +93,11 @@
   </div>
 </details>
 <script defer src="{{ "js/theme-manager.js" | relURL }}"></script>
+{{ if or $contentPath (eq .Section "theme-center") }}
+  <link rel="stylesheet" href="{{ "css/reading-context.css" | relURL }}">
+  {{ if and (eq $contentPath "blog/") (in (slice "ai-minimal-tech" "ai-editorial" "ai-pixel-world") $activeID) }}
+    <script defer src="{{ "js/journal.js" | relURL }}"></script>
+  {{ end }}
+  <script defer src="{{ "js/reading-context.js" | relURL }}"></script>
+{{ end }}
 {{- end -}}

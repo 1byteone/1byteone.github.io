@@ -23,7 +23,7 @@
   });
 
   const search = document.querySelector("[data-reader-search]");
-  if (search) {
+  if (search && document.querySelector("[data-theme-manager]")?.dataset.themeContent !== "blog/") {
     const input = search.querySelector("input");
     const count = document.querySelector("[data-reader-count]");
     const empty = document.querySelector("[data-reader-empty]");

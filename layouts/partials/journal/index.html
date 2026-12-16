@@ -17,6 +17,7 @@
     </div>
     <div class="jr-tools">
       <span class="jr-count" role="status"><b>{{ len $posts }}</b> {{ cond $zh "篇文章" "articles" }}</span>
+      <input type="search" class="jr-query" placeholder="{{ cond $zh "标题或标签" "Title or tag" }}" aria-label="{{ cond $zh "搜索文章" "Search articles" }}" hidden>
       <select class="jr-filter" aria-label="{{ cond $zh "按标签筛选" "Filter by tag" }}" hidden>
         <option value="">{{ cond $zh "全部标签" "All tags" }}</option>
         {{ range sort $tags }}<option value="{{ . }}">{{ . }}</option>{{ end }}

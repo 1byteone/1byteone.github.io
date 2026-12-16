@@ -26,19 +26,46 @@
       const count = link.querySelector("small");
       if (count) count.textContent = matches;
       section.hidden = link.hidden = Boolean(query) && !matches;
+      link.hash = query ? new URLSearchParams({ q: input.value.trim(), section: section.id }) : section.id;
       total += matches;
+    }
+    const originals = document.querySelector("[data-originals]");
+    if (originals) {
+      let found = 0;
+      originals.querySelectorAll("[data-original]").forEach(link => {
+        link.hidden = !words.every(word => normalize(link.textContent).includes(word));
+        if (!link.hidden) found++;
+      });
+      originals.hidden = found === 0;
+      total += found;
     }
     empty.hidden = !query || total > 0;
     status.textContent = query ? (zh ? `找到 ${total} 项` : `${total} results`) : "";
   }
 
+  // Keep keywords out of HTTP requests, including when changing theme.
+  function search() {
+    const url = new URL(location.href);
+    url.hash = input.value.trim() ? new URLSearchParams({ q: input.value.trim() }) : "";
+    history.replaceState(history.state, "", url);
+    filter();
+    document.dispatchEvent(new Event("reading:change"));
+  }
+  function restore() {
+    const params = new URLSearchParams(location.hash.slice(1));
+    input.value = params.get("q") || "";
+    filter();
+    const target = groups.find(({ section }) => section.id === params.get("section"));
+    if (target && !target.section.hidden) target.section.scrollIntoView();
+  }
   form.addEventListener("submit", event => event.preventDefault());
   form.addEventListener("reset", () => {
-    requestAnimationFrame(filter);
+    requestAnimationFrame(search);
     input.focus();
   });
-  input.addEventListener("input", filter);
-  window.addEventListener("pageshow", filter);
+  input.addEventListener("input", search);
+  window.addEventListener("pageshow", restore);
+  window.addEventListener("hashchange", restore);
   form.hidden = false;
-  filter();
+  restore();
 })();

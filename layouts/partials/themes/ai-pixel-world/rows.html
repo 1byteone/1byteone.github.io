@@ -1,6 +1,6 @@
 <ul class="pw-rows">
   {{ range . }}
-    <li data-reader-row data-tags="{{ delimit (.Params.tags | default slice) " " }}">
+    <li data-reader-row data-reader-tags="{{ .Params.tags | jsonify }}" data-tags="{{ delimit (.Params.tags | default slice) " " }}">
       {{ if eq .Kind "term" }}
         <span>{{ len (where .Pages "Section" "in" (slice "blog" "projects")) }}</span>
       {{ else }}

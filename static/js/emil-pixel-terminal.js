@@ -382,7 +382,7 @@
   };
   menu.forEach((link, index) => link.addEventListener("mouseenter", () => select(index)));
   document.addEventListener("keydown", (event) => {
-    if (!state.active) return;
+    if (!state.active || event.target.closest(".ep-home-tools, #ep-updates")) return;
     if (document.activeElement === artCanvas && event.key.startsWith("Arrow")) {
       event.preventDefault();
       if (event.key === "ArrowLeft") state.artYaw = Math.max(-1.25, state.artYaw - .12);

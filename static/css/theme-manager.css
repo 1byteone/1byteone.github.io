@@ -40,6 +40,9 @@
 
 .theme-manager-panel {
   position: fixed;
+  /* A theme-wide transition on width/left makes the previous viewport's
+     coordinates persist after rotation. Only animate the panel's reveal. */
+  transition-property: opacity, transform;
   top: var(--tm-panel-top, 58px);
   left: var(--tm-panel-left, 12px);
   right: auto;
@@ -85,6 +88,17 @@
 .theme-manager-set-default:hover { border-color: var(--tm-accent); color: var(--tm-accent); }
 .theme-manager-set-default[aria-pressed="true"] { border-color: var(--tm-accent); background: var(--tm-accent); color: #fff; }
 .theme-manager-option-source { display: none !important; }
+.hub-highlights { display: grid; min-width: 0; padding: 10px 14px; gap: 2px; border-bottom: 1px solid var(--tm-line, currentColor); }
+.hub-highlights > strong { color: var(--tm-accent, inherit); font-size: 12px; }
+.hub-highlights a + strong { margin-top: 8px; }
+.hub-highlights a { display: flex; align-items: baseline; gap: .8em; font-size: 13px; line-height: 1.5; padding: 4px 0; text-decoration: none; color: inherit; overflow-wrap: anywhere; }
+.hub-highlights time { flex: none; white-space: nowrap; font: 11px ui-monospace, monospace; color: var(--tm-muted, inherit); }
+.site-column .theme-manager[open] > .theme-manager-trigger { background: var(--tm-surface); border-color: var(--tm-accent); }
+.hub-highlights a:is(:focus-visible, :hover) { text-decoration: underline; text-underline-offset: 3px; }
+.ed3 .hub-highlights { color: var(--ed3-ink, inherit); padding: 1rem 0; margin-block: .5rem 1.5rem; border-color: currentColor; }
+.ed3 .hub-highlights a { font-size: 1rem; min-height: 32px; }
+.ed3 .hub-highlights > strong { font: 600 .82rem/1.6 system-ui, sans-serif; }
+.theme-manager:has([data-theme-quick-search]:not(:placeholder-shown)) .hub-highlights { display: none; }
 .bloggpt-sidebar .theme-manager-panel { right: auto; left: var(--tm-panel-left, 12px); }
 
 @media (max-width: 640px) {

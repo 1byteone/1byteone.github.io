@@ -280,6 +280,8 @@ body.ep-home-page .ep-signal-canvas { opacity: .52; }
 .ep-home-brand { color: var(--ep-green); font-size: 11px; letter-spacing: .15em; text-decoration: none; }
 .ep-home-brand span { color: var(--ep-faint); }
 .ep-home-tools { position: static; justify-self: end; display: flex; align-items: center; gap: 8px; }
+.ep-home-tools button { color: var(--ep-lime); background: transparent; border: 1px solid currentColor; padding: 8px; font: 12px system-ui, sans-serif; cursor: pointer; }
+#ep-updates { width: min(380px, 90vw); background: #06120d; color: #bafdd6; border: 1px solid #72f0a8; font-family: system-ui, sans-serif; }
 .ep-home-tools a { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; border: 1px solid rgb(114 240 168 / 28%); padding: 0 10px; background: rgb(3 8 6 / 58%); color: var(--ep-green); font-size: 8px; text-decoration: none; }
 .ep-home-tools a:hover, .ep-home-tools a:focus-visible { border-color: var(--ep-lime); color: var(--ep-lime); outline: none; }
 .ep-home-header .ep-game-menu { display: flex; width: auto; justify-content: center; gap: clamp(10px, 1.5vw, 24px); }

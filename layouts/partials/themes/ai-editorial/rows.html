@@ -1,6 +1,6 @@
 <ul class="ed-rows">
   {{ range . }}
-    <li data-reader-row data-tags="{{ delimit (.Params.tags | default (slice)) " " }}">
+    <li data-reader-row data-reader-tags="{{ .Params.tags | jsonify }}" data-tags="{{ delimit (.Params.tags | default (slice)) " " }}">
       {{ if eq .Kind "term" }}
         <span class="ed-meta">{{ printf "%02d" (len (partial "themes/ai-editorial/entries.html" .)) }}</span>
       {{ else if not .Date.IsZero }}

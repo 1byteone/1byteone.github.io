@@ -14,7 +14,14 @@
 | 公开资料 | `data/site.yaml` 的 `site.identity` | 姓名、职业、简介、所在地、技能、GitHub 和公开邮箱。目录仅导出指定字段。 |
 | 导航 | `data/site.yaml` 的 `site.navigation` | 调整公共目录的五个分区顺序和双语名称。键保持不变，避免破坏已有锚点。 |
 
-Markdown 用相同目录名关联两种语言。翻译键默认来自路径，必要时在两个文件中设置相同的唯一 `translationKey`。只发布中文时，英文目录不会出现该条目。更改已发布路径时须考虑旧链接和独立站路由。Hugo 按构建时间过滤草稿、未来发布和过期页面。定时稿到期后仍需触发构建。资源和 Demo 使用稳定的英文 ID，可用 `draft: true` 暂不发布。
+Markdown 用相同目录名关联两种语言。翻译键默认来自路径，必要时在两个文件中设置相同的唯一 `translationKey`。更改已发布路径时须考虑旧链接和独立站路由。Hugo 按构建时间过滤草稿、未来发布和过期页面。定时稿到期后仍需触发构建。资源和 Demo 使用稳定的英文 ID，可用 `draft: true` 暂不发布。
+
+## 写一次，各主题怎样显示
+
+1. 在对应语言的目录新增文章或项目，提交到主线并等待 Pages 构建。文章使用发布日期排序。项目设置 `featured: true` 后会进入精选候选，未标记任何精选项目时展示近期项目。
+2. 大多数首页可从主题菜单查看最近 3 篇文章和最多 2 个精选项目。Emil 使用「更新」按钮，Matthew Trent 放在「博客与写作」内，Termfolio 直接展示在首页。中文 Termfolio 还保留第 4 张近期文章卡片。主题原有的专题和作品编排仍可单独维护。
+3. 仅发布中文文章或项目时，英文目录底部出现「Available in Chinese only」并链接到当前主题的中文原文，英文内容清单的数量保持不变。仅发布英文时同理。补齐译文并重新构建后，条目自动移入对应语言的正常列表。站点不会自动生成译文。
+4. 目录搜索后可点击分区，再通过主题菜单或主题中心切换。关键词和分区写在链接的 `#` 后面，例如 [在项目区查找 FastAPI 和 LangGraph](https://1byteone.github.io/library/#q=FastAPI+LangGraph&section=projects)。分享链接时对方也能看到关键词。
 
 ## 新增项目
 
@@ -78,7 +85,8 @@ summary: "固定一组多轮问题，观察历史信息的召回情况。"
 ## 发布与校验
 
 - 在主站执行 `hugo server -D` 可预览草稿和目录。合并到 main 后 Pages 构建中英文页面，独立预览需整套构建。
+- 在仓库根目录执行 `python scripts/validation/check-content-publication.py`，需要 Hugo Extended 和 Python 的 `beautifulsoup4`。脚本复制内容与配置到临时目录，添加单语、跨路径译文、草稿、定时和过期样本，验证主站、像素世界和独立目录的原文入口。样本不会写入正式内容目录。
 - Hugo 通过 `layouts/partials/hub/model.html` 生成静态目录和 [zh.json](https://1byteone.github.io/catalog/zh.json)、[en.json](https://1byteone.github.io/catalog/en.json)。清单版本为 1。项目和文章的 `path` 相对于当前主题的语言首页。实验与资源的 `url` 已指向对应的实际入口。旧 `/journal/` 清单继续供 Termfolio 使用。
 - 18 个 Hugo 预览直接渲染。AI Lab、Matthew Trent、Termfolio 从 `reader-exports` 安装目录和项目详情。Termfolio 静态构建用 `TERMFOLIO_CATALOG` 读取公开资料，独立开发保留本地默认值。独立首页、专属导航和历史镜像文案仍由各自模板维护。
-- 主题中心只接受当前语言已发布的文章、项目详情和目录路径。可用[同一项目换主题](https://1byteone.github.io/theme-center/?read=projects/agricultural-qa-agent/)测试。当前不保留目录关键词和正文滚动位置。
+- 主题中心只接受当前语言已发布的文章、项目详情和目录路径。可用[同一项目换主题](https://1byteone.github.io/theme-center/?read=projects/agricultural-qa-agent/)测试。阅读位置和筛选参数见[跨主题阅读](shared-journal.md#跨主题阅读)。
 - 完整构建后运行 `python scripts/verify-theme-pages.py` 和 `python scripts/validation/check-journal.py`。前者检查清单、主题路由与资源链接，后者使用 Chrome 测试搜索、键盘、触屏、项目切换与像素实验。外部资源站点的可用性不由构建保证。

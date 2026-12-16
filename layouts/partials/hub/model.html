@@ -28,6 +28,7 @@
   {{- $projects = $projects | append (dict "id" .TranslationKey "title" .Title
       "path" (strings.TrimPrefix .Site.Home.RelPermalink .RelPermalink)
       "summary" (or .Params.summary (.Summary | plainify | truncate 140))
+      "featured" (eq .Params.featured true) "date" (.Date.Format "2006-01-02")
       "stack" (or .Params.tech_stack .Params.tags slice) "links" $links
       "status" .Params.status "role" .Params.role "duration" .Params.duration) -}}
 {{- end -}}

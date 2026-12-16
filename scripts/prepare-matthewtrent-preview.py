@@ -369,6 +369,20 @@ def copy_preview(source: Path, destination: Path, prefix: str) -> int:
     english = english.replace('href="#', 'href="' + prefix + 'en/#')
     english = english.replace(f'href="{prefix}blog/', f'href="{prefix}en/blog/').replace('href="/projects/', 'href="/en/projects/')
     english_index.write_text(english, encoding="utf-8")
+    # The captured runtime can replace the entire body during hydration.
+    # Keep a static fallback, then mount the same feed below the blog heading.
+    for language, page in [("zh", root_index), ("en", english_index)]:
+        fragment = destination.parent.parent / "catalog" / f"mirror-{language}.html"
+        if fragment.is_file():
+            digest = fragment.read_text(encoding="utf-8")
+            assets = (
+                '<link rel="stylesheet" href="/css/theme-manager.css">'
+                '<noscript><style>html.mirror-pending body { visibility: visible !important }</style></noscript>'
+                '<script defer src="/js/mirror-highlights.js"></script>'
+            )
+            html = page.read_text(encoding="utf-8").replace("</head>", assets + "</head>", 1)
+            html = html.replace("</body>", digest + "</body>", 1)
+            page.write_text(html, encoding="utf-8")
     copied += 1
 
     # The capture includes an offline stream payload, not a live Spotify API.

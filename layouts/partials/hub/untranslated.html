@@ -1,0 +1,19 @@
+{{- $zh := eq .page.Lang "zh" -}}
+{{- $other := .other -}}
+{{- with index .page.Translations 0 -}}
+  {{- $unpaired := slice -}}
+  {{- range (where .Site.RegularPages "Section" "in" (slice "blog" "projects")).ByDate.Reverse -}}
+    {{- if not .IsTranslated }}{{ $unpaired = $unpaired | append . }}{{ end -}}
+  {{- end -}}
+  {{- with $unpaired -}}
+    <aside class="lib-originals" aria-labelledby="originals-title" data-originals>
+      <h2 id="originals-title">{{ cond $zh "仅有英文原文" "Available in Chinese only" }}</h2>
+      <p>{{ cond $zh "中文译文尚未发布，可直接阅读英文原文。" "Translations are pending. Read the original in Chinese." }}</p>
+      {{ range . }}
+        <a class="lib-row" data-original href="{{ $other }}{{ strings.TrimPrefix .Site.Home.RelPermalink .RelPermalink }}" hreflang="{{ .Lang }}">
+          <span lang="{{ .Lang }}">{{ .Title }}</span><span aria-hidden="true">↗</span>
+        </a>
+      {{ end }}
+    </aside>
+  {{- end -}}
+{{- end -}}

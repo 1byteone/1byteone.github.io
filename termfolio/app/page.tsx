@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import CatalogHighlights from "@/components/catalog-highlights"
 import MinimalNav from "@/components/minimal-nav"
 import TerminalFooter from "@/components/terminal-footer"
 import LiveClock from "@/components/live-clock"
@@ -140,12 +141,13 @@ export default async function Home() {
 
               {/* ── Recent Entries (Card Grid) ─────────────────── */}
               <AnimateOnScroll delay={160}>
-              <div className="space-y-4">
+              <div className="space-y-4" data-home-highlights="">
                 <div className="cli-topline">{copy.home.recentEntries}</div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {posts.map((post, index) => (
                     <Link
                       key={post.id}
+                      data-latest={index < 3 ? "" : undefined}
                       href={`/blog/${post.slug}`}
                       className="group block rounded-xl overflow-hidden border border-[var(--term-line)] hover:border-[var(--term-cyan)] bg-[var(--term-darker)] hover:shadow-lg hover:shadow-[var(--term-cyan)]/5 transition-all duration-300"
                     >
@@ -196,6 +198,7 @@ export default async function Home() {
                     </Link>
                   ))}
                 </div>
+                <CatalogHighlights lang="zh" />
               </div>
               </AnimateOnScroll>
 

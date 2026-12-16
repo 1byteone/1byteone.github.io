@@ -15,7 +15,7 @@
 {{ if not $pages }}<div class="mt-prose" data-reader-prose>{{ .Content }}</div>{{ end }}
 <ul class="mt-rows">
   {{ range $pages.ByDate.Reverse }}
-    <li class="mt-row" data-reader-row data-tags="{{ delimit (.Params.tags | default (slice)) " " }}">
+    <li class="mt-row" data-reader-row data-reader-tags="{{ .Params.tags | jsonify }}" data-tags="{{ delimit (.Params.tags | default (slice)) " " }}">
       {{ if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>{{ end }}
       <div>
         <a href="{{ .RelPermalink }}">{{ .Title }}</a>

@@ -21,6 +21,7 @@
           <a href="{{ "contact/" | relLangURL }}" data-ep-menu-link data-ep-target="contact" data-ep-copy-zh="通过邮件交流后端工程、AI 应用或项目合作。" data-ep-copy-en="Contact me about backend engineering, AI applications, or project collaboration." data-ep-label-zh="联系我" data-ep-label-en="CONTACT YOYO"><span aria-hidden="true">▶</span>{{ if $zh }}联系{{ else }}CONTACT{{ end }}</a>
         </nav>
         <div class="ep-home-tools">
+          <button type="button" popovertarget="ep-updates">{{ cond $zh "更新" "LATEST" }}</button>
           <a class="ep-home-themes" href="{{ "theme-center/" | relLangURL }}#terminal-family">{{ if $zh }}主题中心{{ else }}THEMES{{ end }}</a>
           <a class="ep-home-language" data-theme-language-switch data-theme-id="emil-pixel-terminal" href="{{ $translationURL }}" lang="{{ if $zh }}en{{ else }}zh-Hans{{ end }}">{{ if $zh }}EN{{ else }}中{{ end }}</a>
         </div>
@@ -39,6 +40,10 @@
       </footer>
     </section>
   </main>
+  <link rel="stylesheet" href="{{ "css/theme-manager.css" | relURL }}">
+  <div id="ep-updates" popover>
+    {{ partial "hub/highlights.html" (dict "page" . "home" .Site.Home.RelPermalink) }}
+  </div>
   {{ partial "themes/emil-pixel-terminal/footer.html" . }}
 </body>
 </html>

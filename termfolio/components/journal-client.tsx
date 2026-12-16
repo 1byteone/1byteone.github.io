@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import KnowledgeGraph from "@/components/knowledge-graph"
 import WritingHeatmap from "@/components/writing-heatmap"
 import Link from "next/link"
@@ -19,14 +19,52 @@ interface Post {
   coverImage?: string
 }
 
-export default function JournalClient({ posts, locale = "en" }: { posts: Post[]; locale?: Locale }) {
-  const [activeTag, setActiveTag] = useState<string | null>(null)
+export default function JournalClient({ posts, locale = "en", shared = false }: { posts: Post[]; locale?: Locale; shared?: boolean }) {
+  const [activeTag, selectTag] = useState<string | null>(null)
+  const [query, setQuery] = useState("")
+  const [page, setPage] = useState(1)
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const copy = localeCopy[locale]
 
-  const filteredPosts = activeTag
-    ? posts.filter((p) => p.tags.includes(activeTag))
-    : posts
+  useEffect(() => {
+    if (!shared) return
+    const restore = () => {
+      const params = new URLSearchParams(location.search)
+      const requestedTag = params.get("tag")?.normalize("NFKC").trim().toLowerCase()
+      const tag = requestedTag === "all" ? null : requestedTag
+      selectTag(posts.flatMap(p => p.tags).find(t => t.toLowerCase() === tag) || tag || null)
+      setQuery(new URLSearchParams(location.hash.slice(1)).get("q") || params.get("q") || "")
+      const requested = Number(params.get("page"))
+      setPage(Number.isSafeInteger(requested) && requested > 0 ? requested : 1)
+    }
+    restore()
+    window.addEventListener("popstate", restore)
+    return () => window.removeEventListener("popstate", restore)
+  }, [shared, posts])
+
+  function change(tag: string | null, text: string, next = 1, replace = false) {
+    selectTag(tag)
+    setQuery(text)
+    setPage(next)
+    if (!shared) return
+    const url = new URL(location.pathname, location.origin)
+    if (tag) url.searchParams.set("tag", tag)
+    if (next > 1) url.searchParams.set("page", String(next))
+    if (text) url.hash = new URLSearchParams({ q: text }).toString()
+    if (replace) history.replaceState(history.state, "", url)
+    else history.pushState(history.state, "", url)
+    document.dispatchEvent(new Event("reading:change"))
+  }
+  const setActiveTag = (tag: string | null) => change(tag, query)
+  const normalize = (s: string) => s.normalize("NFKC").toLowerCase()
+  const words = normalize(query.trim()).split(/\s+/)
+  const matches = posts.filter(p => {
+    const text = normalize([p.title, ...p.tags].join(" "))
+    return (!activeTag || p.tags.some(t => normalize(t) === normalize(activeTag))) && words.every(w => text.includes(w))
+  })
+  const count = Math.ceil(matches.length / 7)
+  const current = Math.min(page, count || 1)
+  const filteredPosts = shared ? matches.slice((current - 1) * 7, current * 7) : matches
 
   const featured = filteredPosts[0]
   const rest = filteredPosts.slice(1)
@@ -40,6 +78,10 @@ export default function JournalClient({ posts, locale = "en" }: { posts: Post[];
     <div className={`grid gap-6 ${sidebarOpen ? "lg:grid-cols-[minmax(0,1fr)_280px]" : ""}`}>
       {/* ── Main Content ────────────────────────────── */}
       <div className="space-y-6 min-w-0">
+        {shared && <noscript><a className="underline" href={`${process.env.TERMFOLIO_BASE_PATH}/library/#articles`}>浏览全部文章</a></noscript>}
+        {shared && <input type="search" id="search-posts" aria-label="搜索文章" placeholder="搜索标题或标签" value={query}
+          onChange={e => change(activeTag, e.target.value, 1, true)}
+          className="w-full border border-term-line bg-term-darker p-3 text-sm" />}
         {/* ── Tag Filter Chips ──────────────────────── */}
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -192,11 +234,16 @@ export default function JournalClient({ posts, locale = "en" }: { posts: Post[];
         {filteredPosts.length === 0 && (
           <div className="text-center py-16 rounded-xl border border-[var(--term-line)]">
             <p className="text-[var(--term-gray)] text-sm">{copy.blog.noPosts}</p>
-            <button onClick={() => setActiveTag(null)} className="mt-3 text-xs text-[var(--term-cyan)] hover:underline">
+            <button onClick={() => change(null, "")} className="mt-3 text-xs text-[var(--term-cyan)] hover:underline">
               {copy.blog.clearFilter}
             </button>
           </div>
         )}
+        {shared && count > 1 && <nav aria-label="文章分页" className="flex flex-wrap gap-2">
+          {Array.from({ length: count }, (_, i) =>
+            <button key={i} aria-current={current === i + 1 ? "page" : undefined}
+              className="p-3 aria-[current=page]:underline" onClick={() => change(activeTag, query, i + 1)}>{i + 1}</button>)}
+        </nav>}
       </div>
 
       {/* ── Collapsible Sidebar ─────────────────────── */}

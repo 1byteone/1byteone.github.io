@@ -40,6 +40,9 @@ class Page(HTMLParser):
         self.library = None
         self.resource_ids = set()
         self.library_link = None
+        self.latest = []
+        self.featured = []
+        self.originals = []
         self.classes = set()
         self.ids = set()
         self.links = set()
@@ -59,6 +62,10 @@ class Page(HTMLParser):
             self.resource_ids.add(attrs["data-resource-id"])
         if "data-library-link" in attrs:
             self.library_link = attrs["href"]
+        for key, collection in [("data-latest", self.latest), ("data-project-pick", self.featured),
+                                ("data-original", self.originals)]:
+            if key in attrs:
+                collection.append(attrs["href"])
         if tag == "body":
             self.library = attrs.get("data-library")
             self.reader = attrs.get("data-reader")
@@ -183,8 +190,24 @@ def check_catalog(home, language):
             errors.append(f"{lang}: invalid project path {item['path']}")
         if ORIGIN + home.path + item["path"] not in home.links:
             errors.append(f"{lang}: missing project on archive home {item['id']}")
+    other_lang = "zh" if language else "en"
+    other = json.loads((ROOT / "catalog" / f"{other_lang}.json").read_text(encoding="utf-8"))
+    other_home = Page("/" if language else "/en/")
+    missing = [row["path"] for key in ("articles", "projects") for row in other[key]
+               if row["id"] not in {item["id"] for item in catalog[key]}]
+    picks = [row for row in catalog["projects"] if row["featured"]] or catalog["projects"]
     for theme, prefix in [("lzw-archive", home.path), *home.options.items()]:
+        homepage = home if prefix == home.path else Page(prefix)
+        if homepage.latest != [prefix + row["path"] for row in journal[:3]]:
+            errors.append(f"{prefix}: incorrect latest writing on homepage")
+        by_path = {prefix + row["path"]: row["date"] for row in picks}
+        if (len(set(homepage.featured)) != len(homepage.featured) or
+                [by_path.get(url) for url in homepage.featured] != sorted(by_path.values(), reverse=True)[:2]):
+            errors.append(f"{prefix}: incorrect featured projects on homepage")
         page = Page(prefix + "library/")
+        other_prefix = other_home.path if prefix == home.path else other_home.options[theme]
+        if sorted(page.originals) != sorted(other_prefix + path for path in missing):
+            errors.append(f"{prefix}: incorrect untranslated content links")
         if page.current != {theme} or page.library != theme or page.library_link != page.path:
             errors.append(f"{page.path}: library lost its theme or language")
         expected = [(it["id"], prefix + it["path"] if "path" in it else it["url"]) for it in items]

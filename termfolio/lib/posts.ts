@@ -180,11 +180,12 @@ export async function getAllPosts(language: ContentLanguage = "zh"): Promise<Pos
     return []
   }
 
-  // Pages exports use Hugo's publication decisions, including scheduling and expiry.
+  // Keep Hugo's publication order as well as scheduling and expiry. Many
+  // posts share a date, so sorting by date alone changes page boundaries.
   const manifest = process.env.TERMFOLIO_JOURNAL
   const published = manifest
-    ? new Set<string>((JSON.parse(fs.readFileSync(path.join(manifest, language + ".json"), "utf8")) as
-        { path: string }[]).map(entry => entry.path))
+    ? new Map((JSON.parse(fs.readFileSync(path.join(manifest, language + ".json"), "utf8")) as
+        { path: string }[]).map((entry, index) => [entry.path, index]))
     : null
 
   // Ignore section indexes, loose Markdown and resource notes inside bundles.
@@ -209,6 +210,9 @@ export async function getAllPosts(language: ContentLanguage = "zh"): Promise<Pos
     coverImage: coverBySlug.get(post.slug) || post.coverImage,
   }))
 
+  if (published) {
+    return posts.sort((a, b) => published.get(`blog/${a.slug}/`)! - published.get(`blog/${b.slug}/`)!)
+  }
   return posts.sort(
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
   )

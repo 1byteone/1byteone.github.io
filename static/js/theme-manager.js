@@ -29,21 +29,28 @@
     if (!panel) return;
     const anchor = manager.getBoundingClientRect();
     const padding = 12;
-    const { width, height } = panel.getBoundingClientRect();
+    // A blurred or transformed header establishes its own fixed positioning
+    // origin. Convert the viewport target back into that coordinate system.
+    const { width, height, x, y } = panel.getBoundingClientRect();
+    const style = getComputedStyle(panel);
+    const originX = x - parseFloat(style.left);
+    const originY = y - parseFloat(style.top);
     const left = Math.max(padding, Math.min(anchor.right - width, window.innerWidth - width - padding));
     // A fragment jump can scroll the trigger offscreen while the menu is open.
     // Clamp the visible box, independent of the length of the scrollable list.
     const maxTop = window.innerHeight - height - padding;
     const preferredTop = anchor.bottom + 8 <= maxTop ? anchor.bottom + 8 : anchor.top - height - 8;
     const top = Math.max(padding, Math.min(preferredTop, maxTop));
-    panel.style.setProperty("--tm-panel-left", `${Math.round(left)}px`);
-    panel.style.setProperty("--tm-panel-top", `${Math.round(top)}px`);
+    panel.style.setProperty("--tm-panel-left", `${Math.round(left - originX)}px`);
+    panel.style.setProperty("--tm-panel-top", `${Math.round(top - originY)}px`);
   };
 
   const positionOpenPanels = () => managers.forEach(positionPanel);
   const schedulePosition = (manager) => window.requestAnimationFrame(() => positionPanel(manager));
 
   managers.forEach((manager) => {
+    const panel = manager.querySelector(".theme-manager-panel");
+    if (panel) new ResizeObserver(() => schedulePosition(manager)).observe(panel);
     manager.addEventListener("toggle", () => {
       if (manager.open) schedulePosition(manager);
     });
@@ -212,6 +219,7 @@
       renderList(manager, "favorites", favorites, isChinese ? "收藏的主题会显示在这里。" : "Your saved themes will appear here.");
     });
     updateFavoriteButtons();
+    document.dispatchEvent(new Event("reading:change"));
   };
 
   managers.forEach((manager) => {

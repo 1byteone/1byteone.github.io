@@ -1,0 +1,20 @@
+{{- $zh := eq .page.Lang "zh" -}}
+{{- $home := .home -}}
+{{- $posts := (where .page.Site.RegularPages "Section" "blog").ByDate.Reverse -}}
+{{- $projects := (where .page.Site.RegularPages "Section" "projects").ByDate.Reverse -}}
+{{- $featured := where $projects "Params.featured" true -}}
+{{- $cases := or $featured $projects -}}
+<section class="hub-highlights" lang="{{ .page.Lang }}" data-home-highlights aria-label="{{ cond $zh "内容速览" "Highlights" }}">
+  {{ range first 3 $posts }}
+    {{ if eq . (index $posts 0) }}<strong>{{ cond $zh "最新文章" "Latest writing" }}</strong>{{ end }}
+    <a data-latest href="{{ $home }}{{ strings.TrimPrefix .Site.Home.RelPermalink .RelPermalink }}">
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01.02" }}</time><span>{{ .Title }}</span>
+    </a>
+  {{ end }}
+  {{ with $cases }}
+    <strong>{{ if $featured }}{{ cond $zh "精选项目" "Featured projects" }}{{ else }}{{ cond $zh "近期项目" "Recent projects" }}{{ end }}</strong>
+    {{ range first 2 . }}
+      <a data-project-pick href="{{ $home }}{{ strings.TrimPrefix .Site.Home.RelPermalink .RelPermalink }}">{{ .Title }} ↗</a>
+    {{ end }}
+  {{ end }}
+</section>
