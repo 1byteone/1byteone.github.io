@@ -2,7 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 import argparse
 import re
 
@@ -18,6 +18,17 @@ class Quiet(SimpleHTTPRequestHandler):
 
     def log_message(self, *args):
         pass
+
+
+def open_theme_center(page, manager, center, content):
+    manager.locator(".theme-manager-center-link").click()
+    # A response can start rendering the header before the deferred manager
+    # has had a chance to apply the validated reading path to the catalog.
+    page.wait_for_url(center + "?**", wait_until="domcontentloaded")
+    assert parse_qs(urlsplit(page.url).query).get("read") == [content], page.url
+    cards = page.locator("[data-theme-catalog] a[data-theme-visit]")
+    expect(cards.first, page.url).to_have_attribute("href", re.compile(".+" + re.escape(content) + "$"))
+    return cards
 
 
 def check_library(page, origin, lang):
@@ -47,10 +58,13 @@ def check_library(page, origin, lang):
     expect(page.locator("main h1")).to_be_visible()
     page.locator(".jr-back").click()
     expect(page).to_have_url(term + "library/#projects")
+    expect(page.locator("#projects")).to_be_in_viewport()
     manager.locator("summary").tap()
-    manager.locator(".theme-manager-center-link").click()
-    targets = page.locator("[data-theme-catalog] a[data-theme-visit]")
-    expect(targets.first).to_have_attribute("href", re.compile(".+/library/$"))
+    # Reproduce a late anchor scroll while the fixed menu is already open.
+    page.locator("#projects").evaluate("el => el.scrollIntoView({ block: 'start' })")
+    expect(manager.locator("summary")).not_to_be_in_viewport()
+    expect(manager.locator(".theme-manager-center-link")).to_be_in_viewport(ratio=1)
+    open_theme_center(page, manager, origin + root + "theme-center/", "library/")
     for mode in ["search", "agent", "coding"]:
         page.goto(origin + root + "library/#labs")
         page.locator(f'[data-entry="demo:pixel-{mode}"]').tap()
@@ -88,10 +102,9 @@ def check(browser, origin):
         manager.locator('[data-theme-visit][data-theme-id="ai-pixel-world"]').click()
         expect(page).to_have_url(origin + "/themes/ai-pixel-world/" + lang + article)
         expect(page.locator("[data-rich-image-figure]")).to_have_count(9)
-        page.locator("[data-theme-manager] summary").first.click()
-        page.locator(".theme-manager-center-link").first.click()
-        cards = page.locator("[data-theme-catalog] a[data-theme-visit]")
-        expect(cards.first).to_have_attribute("href", re.compile(".+" + article + "$"))
+        manager.locator("summary").click()
+        center = origin + "/themes/ai-pixel-world/" + lang + "theme-center/"
+        cards = open_theme_center(page, manager, center, article)
         assert set(cards.evaluate_all("items => items.map(a => a.pathname)")) == {p + article for p in expected}
         visit(root + "theme-center/?read=../outside/")
         assert set(cards.evaluate_all("items => items.map(a => a.pathname)")) == set(expected)

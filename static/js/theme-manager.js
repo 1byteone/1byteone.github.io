@@ -29,13 +29,13 @@
     if (!panel) return;
     const anchor = manager.getBoundingClientRect();
     const padding = 12;
-    const width = panel.getBoundingClientRect().width || Math.min(360, window.innerWidth - padding * 2);
+    const { width, height } = panel.getBoundingClientRect();
     const left = Math.max(padding, Math.min(anchor.right - width, window.innerWidth - width - padding));
-    const panelHeight = Math.min(panel.scrollHeight || 0, Math.max(180, window.innerHeight - 72));
-    let top = anchor.bottom + 8;
-    if (panelHeight && top + panelHeight > window.innerHeight - padding) {
-      top = Math.max(padding, anchor.top - panelHeight - 8);
-    }
+    // A fragment jump can scroll the trigger offscreen while the menu is open.
+    // Clamp the visible box, independent of the length of the scrollable list.
+    const maxTop = window.innerHeight - height - padding;
+    const preferredTop = anchor.bottom + 8 <= maxTop ? anchor.bottom + 8 : anchor.top - height - 8;
+    const top = Math.max(padding, Math.min(preferredTop, maxTop));
     panel.style.setProperty("--tm-panel-left", `${Math.round(left)}px`);
     panel.style.setProperty("--tm-panel-top", `${Math.round(top)}px`);
   };
