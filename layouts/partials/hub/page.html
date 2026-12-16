@@ -1,0 +1,84 @@
+{{- $zh := eq .page.Lang "zh" -}}
+{{- $data := .model -}}
+{{- $home := .home -}}
+{{- $preview := or .reader .page.Site.Params.theme_preview -}}
+{{- $kinds := dict "demo" (cond $zh "交互实验" "Interactive") "experiments" (cond $zh "实验记录" "Experiment") "research" (cond $zh "研究" "Research") "benchmarks" (cond $zh "评测" "Benchmark") -}}
+<!doctype html>
+<html lang="{{ cond $zh "zh-Hans" "en" }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ .page.Title }} · {{ $data.profile.name }}</title>
+  <meta name="description" content="{{ .page.Description }}">
+  <link rel="canonical" href="{{ cond $zh "/library/" "/en/library/" | absURL }}">
+  {{ if $preview }}<meta name="robots" content="noindex,follow">{{ end }}
+  <link rel="stylesheet" href="{{ "css/library.css" | relURL }}">
+  <script defer src="{{ "js/library.js" | relURL }}"></script>
+</head>
+<body class="library" data-library="{{ .theme }}"{{ if $preview }} data-pagefind-ignore{{ end }}>
+  <a class="lib-skip" href="#contents">{{ cond $zh "跳到内容" "Skip to content" }}</a>
+  <header class="lib-top" id="top">
+    <a href="{{ $home }}" class="lib-brand">← {{ $data.profile.name }}</a>
+    <a href="{{ .other }}library/" hreflang="{{ cond $zh "en" "zh" }}">{{ cond $zh "EN" "中文" }}</a>
+    {{ if .reader }}{{ partial "theme-switcher.html" (dict "page" .page "reader" .reader) }}{{ else }}{{ partial "theme-switcher.html" .page }}{{ end }}
+  </header>
+  <main id="contents">
+    <div class="lib-heading">
+      <div><span class="lib-kicker">1BYTEONE &nbsp; / &nbsp; {{ cond $zh "LIBRARY" "INDEX" }}</span>
+        <h1>{{ .page.Title }}</h1>
+      </div>
+      <form role="search" hidden>
+        <label for="lookup">{{ cond $zh "搜索目录" "Search library" }}</label>
+        <div><input id="lookup" type="search" autocomplete="off" placeholder="{{ cond $zh "输入标题、技术栈或标签" "Title, technology or tag" }}">
+          <button type="reset">{{ cond $zh "清空" "Clear" }}</button></div>
+        <span role="status" aria-live="polite"></span>
+      </form>
+    </div>
+    <div class="lib-layout">
+      <nav class="lib-nav" aria-label="{{ cond $zh "内容分类" "Sections" }}">
+        {{ range $data.navigation }}
+          <a href="#{{ .id }}">{{ .title }}{{ if ne .id "profile" }}<small>{{ len (index $data .id) }}</small>{{ end }}</a>
+        {{ end }}
+      </nav>
+      <div class="lib-sections">
+        <p hidden data-no-results>{{ cond $zh "没有匹配的内容。试试更短的关键词，或清空搜索。" "No matches. Try a shorter term or clear the search." }}</p>
+        {{ range $index, $nav := $data.navigation }}
+          <section id="{{ .id }}" aria-labelledby="{{ .id }}-title">
+            <h2 id="{{ .id }}-title"><span>{{ printf "%02d" (add $index 1) }}</span>{{ .title }}
+              {{ if eq .id "articles" }}<a href="{{ $home }}blog/">{{ cond $zh "按标签浏览" "Browse by tag" }} →</a>{{ end }}
+            </h2>
+            {{ if eq .id "profile" }}
+              {{ with $data.profile }}
+                <div data-entry="{{ .id }}" class="lib-profile">
+                  <h3>{{ .name }}</h3><p>{{ .role }} · {{ .location }}</p>
+                  <p>{{ .bio }}</p><p class="lib-stack">{{ delimit .skills " · " }}</p>
+                  <a href="{{ .github }}">GitHub ↗</a> &nbsp; <a href="mailto:{{ .email }}">{{ .email }}</a>
+                </div>
+              {{ end }}
+            {{ else }}
+              {{ range index $data .id }}
+                {{- $href := .url -}}
+                {{- with .path }}{{ $href = printf "%s%s" $home . }}{{ end -}}
+                <a class="lib-row" data-entry="{{ .id }}" href="{{ $href }}"{{ with or .tags .stack }} data-tags="{{ delimit . " " }}"{{ end }}>
+                  <div>
+                    {{ if eq $nav.id "labs" }}<small>{{ index $kinds .kind }}{{ if eq .status "planned" }} · {{ cond $zh "计划中" "Planned" }}{{ end }}</small>
+                    {{ else if eq $nav.id "articles" }}<time datetime="{{ .date }}">{{ .date }}</time>
+                    {{ else if eq $nav.id "resources" }}<small>{{ .type }}</small>{{ end }}
+                    <h3>{{ .title }}</h3>
+                    {{ if ne $nav.id "labs" }}{{ with .summary }}<p>{{ . }}</p>{{ end }}{{ end }}
+                    {{ with .stack }}<p class="lib-stack">{{ delimit (first 5 .) " · " }}{{ if gt (len .) 5 }} +{{ sub (len .) 5 }}{{ end }}</p>{{ end }}
+                  </div>
+                  <span aria-hidden="true">{{ if .url }}↗{{ else }}→{{ end }}</span>
+                </a>
+              {{ else }}
+                <p>{{ cond $zh "暂无已发布的内容。" "No entries published yet." }}</p>
+              {{ end }}
+            {{ end }}
+          </section>
+        {{ end }}
+      </div>
+    </div>
+  </main>
+  <footer class="lib-bottom"><a href="{{ $home }}">← {{ cond $zh "返回首页" "Home" }}</a><a href="#top">{{ cond $zh "回到顶部" "Back to top" }} ↑</a></footer>
+</body>
+</html>

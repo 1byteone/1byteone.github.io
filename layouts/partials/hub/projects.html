@@ -1,0 +1,9 @@
+{{- /* Keep the archive's curated order, then include every new published case. */ -}}
+{{- $all := (where .Site.RegularPages "Section" "projects").ByDate.Reverse -}}
+{{- $ordered := slice -}}
+{{- range hugo.Data.lzw_archive.projects -}}
+  {{- with $.Site.GetPage (printf "/projects/%s" .slug) -}}
+    {{- if in $all . }}{{ $ordered = $ordered | append . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- return (union $ordered $all) -}}

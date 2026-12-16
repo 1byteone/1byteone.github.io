@@ -1,7 +1,7 @@
 {{- $zh := hasPrefix .page.Lang "zh" -}}
 {{- $home := .home -}}
 {{- $theme := .theme -}}
-{{- $name := index (dict "ai-lab" "YOYO / AI LAB" "matthewtrent" "Jinsong Yang" "termfolio" "~/termfolio") $theme.id -}}
+{{- $name := index (dict "ai-lab" "YOYO / AI LAB" "matthewtrent" hugo.Data.site.site.identity.name_en "termfolio" "~/termfolio") $theme.id -}}
 {{- $other := partial "theme-path.html" (dict "theme" $theme "zh" (not $zh)) -}}
 {{- $body := .body -}}
 {{- with .page -}}
@@ -23,7 +23,8 @@
     <a class="jr-mark" href="{{ $home }}">{{ $name }}</a>
     <nav aria-label="{{ cond $zh "主要导航" "Main navigation" }}">
       <a href="{{ $home }}">{{ cond $zh "首页" "Home" }}</a>
-      <a href="{{ $home }}blog/" aria-current="{{ cond .IsSection "page" "true" }}">{{ cond $zh "文章" "Articles" }}</a>
+      <a href="{{ $home }}library/">{{ cond $zh "内容目录" "Library" }}</a>
+      <a href="{{ $home }}blog/"{{ if eq .Section "blog" }} aria-current="{{ cond .IsSection "page" "true" }}"{{ end }}>{{ cond $zh "文章" "Articles" }}</a>
     </nav>
     {{ range first 1 .Translations }}
       <a class="jr-lang" href="{{ $other }}{{ strings.TrimPrefix .Site.Home.RelPermalink .RelPermalink }}" lang="{{ cond $zh "en" "zh-Hans" }}">{{ cond $zh "EN" "中文" }}</a>
@@ -31,9 +32,9 @@
     {{ partial "theme-switcher.html" (dict "page" . "reader" $theme.id) }}
   </header>
   <main class="jr-main" id="journal">
-    {{- /* Keep media at its canonical URL. Rewrite only blog navigation. */ -}}
-    {{- $pattern := printf "(href|data-root)=\"%sblog/((?:[^/\"?#]+/)*)([?\"#])" .Site.Home.RelPermalink -}}
-    {{- $nav := replaceRE $pattern (printf "${1}=\"%sblog/${2}${3}" $home) (string $body) -}}
+    {{- /* Only rewrite directory navigation. Keep images on the primary site. */ -}}
+    {{- $pattern := printf "(href|data-root)=\"%s(blog|projects|library)/((?:[^/\"?#]+/)*)([?\"#])" .Site.Home.RelPermalink -}}
+    {{- $nav := replaceRE $pattern (printf "${1}=\"%s${2}/${3}${4}" $home) (string $body) -}}
     {{- replace $nav "§03 &nbsp; / &nbsp; FIELD NOTES" $name | safeHTML -}}
   </main>
   <footer class="jr-foot"><a href="{{ $home }}">← {{ $name }}</a><span>© {{ now.Year }} 1BYTEONE</span></footer>

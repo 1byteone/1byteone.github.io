@@ -37,8 +37,8 @@
     </nav>
     <div class="tc-header-tools">
       {{ partial "theme-switcher.html" $page }}
-      {{- $paths := slice "blog/" -}}
-      {{- range where .Site.RegularPages "Section" "blog" -}}
+      {{- $paths := slice "blog/" "library/" -}}
+      {{- range where .Site.RegularPages "Section" "in" (slice "blog" "projects") -}}
         {{- $paths = $paths | append (strings.TrimPrefix $.Site.Home.RelPermalink .RelPermalink) -}}
       {{- end -}}
       <script type="application/json" id="theme-content-paths">{{ $paths | jsonify | safeJS }}</script>

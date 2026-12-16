@@ -8,8 +8,7 @@
 {{- if and $page.IsSection (eq $page.Paginator.PageNumber 1) -}}
   {{- $articles := slice -}}
   {{- range $page.RegularPages.ByDate.Reverse -}}
-    {{- $target := strings.TrimPrefix $page.Site.Home.RelPermalink .RelPermalink -}}
-    {{- $articles = $articles | append (dict "id" .TranslationKey "path" $target "title" .Title "date" (.Date.Format "2006-01-02") "tags" .Params.tags) -}}
+    {{- $articles = $articles | append (partial "hub/article.html" .) -}}
   {{- end -}}
   {{- $index := resources.FromString (printf "journal/%s.json" $page.Lang) ($articles | jsonify) -}}
   {{- $published := $index.RelPermalink -}}

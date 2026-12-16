@@ -1,9 +1,10 @@
 {{- $zh := hasPrefix .Lang "zh" -}}
 {{- $profile := .Site.Data.lzw_archive -}}
-{{- $identity := $profile.identity -}}
+{{- $identity := hugo.Data.site.site.identity -}}
 {{- $name := cond $zh $identity.name $identity.name_en -}}
 {{- $role := cond $zh $identity.role $identity.role_en -}}
 {{- $location := cond $zh $identity.location $identity.location_en -}}
+{{- $projects := partial "hub/projects.html" . -}}
 {{- $posts := where .Site.RegularPages "Section" "blog" -}}
 {{- $posts = $posts.ByDate.Reverse -}}
 <!DOCTYPE html>
@@ -12,7 +13,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $name }} — {{ $role }} / {{ if $zh }}作品档案{{ else }}Portfolio{{ end }}</title>
-    <meta name="description" content="{{ $role }} · {{ cond $zh $identity.hero_note $identity.hero_note_en }}">
+    <meta name="description" content="{{ $role }} · {{ (index hugo.Data.site.site.copy .Lang).hero_note }}">
     {{ if .Site.Params.theme_preview }}<meta name="robots" content="noindex,follow">{{ end }}
     <link rel="canonical" href="{{ .Permalink }}">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ff6b1a'/%3E%3Crect x='6' y='8' width='8' height='8' fill='%230a0908' transform='rotate(-5 10 12)'/%3E%3Ccircle cx='22' cy='12' r='3.5' fill='%231a3a52'/%3E%3Cpolygon points='8,18 24,16 26,28 10,26' fill='%230a0908'/%3E%3C/svg%3E">
@@ -41,9 +42,9 @@
             <h1 class="hero-name"><span class="name-line-1">{{ if $zh }}你好，{{ else }}Hello, I'm{{ end }}</span><span class="name-line-2">{{ if $zh }}我是{{ end }}<span class="ink-splash">{{ $name }}</span></span></h1>
             <div class="hero-subtitle"><span class="type-prefix">&gt;</span><span class="typewriter" id="typewriter"></span><span class="cursor-blink">▌</span></div>
             <p class="hero-manifesto">{{ if $zh }}这不是一份简历，是一份<span class="hl">工程档案</span>。{{ else }}My <span class="hl">engineering archive</span>{{ end }}<br>{{ cond $zh $identity.bio $identity.bio_en }}<br>{{ if $zh }}把每次实现、压测与故障排查，沉淀成<span class="hl-italic">可以回到现场验证的记录</span>。{{ else }}Here you will find <span class="hl-italic">implementation notes, load tests and debugging records</span>.{{ end }}</p>
-            <div class="hero-actions"><a href="#works" class="btn btn-primary"><span class="btn-arrow">↓</span><span>{{ if $zh }}进入档案{{ else }}Explore projects{{ end }}</span></a><a href="{{ "about.html" | relURL }}" class="btn btn-ghost"><span>{{ if $zh }}查看人物志{{ else }}About me (Chinese){{ end }}</span><span class="btn-arrow">→</span></a></div>
+            <div class="hero-actions"><a href="#works" class="btn btn-primary"><span class="btn-arrow">↓</span><span>{{ if $zh }}进入档案{{ else }}Explore projects{{ end }}</span></a><a href="{{ "about.html" | relURL }}" class="btn btn-ghost">{{ cond $zh "查看人物志" "About me (Chinese)" }}</a><a href="{{ "library/" | relLangURL }}" class="btn btn-ghost"><span>{{ if $zh }}内容目录{{ else }}Library{{ end }}</span><span class="btn-arrow">→</span></a></div>
             <div class="hero-stats">
-                <div class="stat"><span class="stat-num" data-count="{{ len $profile.projects }}">0</span><span class="stat-label">{{ if $zh }}个核心项目{{ else }}Projects{{ end }}</span></div>
+                <div class="stat"><span class="stat-num" data-count="{{ len $projects }}">0</span><span class="stat-label">{{ if $zh }}个核心项目{{ else }}Projects{{ end }}</span></div>
                 <div class="stat"><span class="stat-num" data-count="{{ len $posts }}">0</span><span class="stat-label">{{ if $zh }}篇技术文章{{ else }}Articles{{ end }}</span></div>
                 <div class="stat"><span class="stat-num" data-count="{{ len $profile.achievements }}">0</span><span class="stat-label">{{ if $zh }}项能力证据{{ else }}Highlights{{ end }}</span></div>
                 <div class="stat"><span class="stat-num" data-count="{{ len $profile.progress }}">0</span><span class="stat-label">{{ if $zh }}项进行中{{ else }}In progress{{ end }}</span></div></div></div>
@@ -54,29 +55,28 @@
         <div class="section-header" id="projects">
             <div class="section-line"></div>
             <h2 class="section-title"><span class="title-num">§01</span><span class="title-text">{{ if $zh }}作品索引{{ else }}Projects{{ end }}</span><span class="title-num">/ INDEX</span></h2>
-            <p class="section-subtitle">{{ if $zh }}四个项目，沿着一次请求读懂实现与取舍{{ else }}Explore the source code and technical notes for each project.{{ end }}</p>
+            <p class="section-subtitle">{{ if $zh }}沿着一次请求读懂实现与取舍{{ else }}Explore the source code and technical notes for each project.{{ end }}</p>
         </div>
         <div class="works-grid">
-            {{ range $project := $profile.projects }}
-            {{ with $.Site.GetPage (printf "/projects/%s" $project.slug) }}
-            <article class="work-card work-card--featured" data-cat="{{ $project.category }}">
-                <div class="card-corner card-corner-tl"><span class="card-id">#{{ $project.id }}</span></div>
-                <div class="card-corner card-corner-tr"><span class="card-status {{ $project.status_class }}">{{ $project.status }}</span></div>
+            {{ range $i, $page := $projects }}
+            {{ $project := index (where $profile.projects "slug" .File.ContentBaseName) 0 | default dict }}
+            <article class="work-card work-card--featured" data-cat="{{ $project.category | default .Params.status }}">
+                <div class="card-corner card-corner-tl"><span class="card-id">#{{ printf "%03d" (add $i 1) }}</span></div>
+                <div class="card-corner card-corner-tr"><span class="card-status {{ default "status-dev" $project.status_class }}">{{ or $project.status .Params.status "PROJECT" }}</span></div>
                 <div class="card-content">
-                    <div class="card-tags">{{ range $project.tags }}<span class="tag">{{ . }}</span>{{ end }}</div>
-                    <h3 class="card-title">{{ cond $zh $project.title $project.title_en }}</h3>
-                    <p class="card-tagline">{{ cond $zh $project.tagline $project.tagline_en }}</p>
-                    <p class="card-desc">{{ cond $zh $project.description $project.description_en }} <strong>{{ cond $zh $project.evidence $project.evidence_en }}</strong>{{ if $zh }}。{{ end }}</p>
-                    <div class="card-scenario"><span class="scenario-label">{{ if $zh }}使用情景{{ else }}Use case{{ end }} ▸</span><span class="scenario-text">{{ cond $zh $project.scenario $project.scenario_en }}</span></div>
+                    <div class="card-tags">{{ range first 4 (or .Params.tech_stack .Params.tags slice) }}<span class="tag">{{ . }}</span>{{ end }}</div>
+                    <h3 class="card-title">{{ .Title }}</h3>
+                    {{ with cond $zh $project.tagline $project.tagline_en }}<p class="card-tagline">{{ . }}</p>{{ end }}
+                    <p class="card-desc">{{ .Params.summary | default (.Summary | plainify | truncate 140) }}{{ with cond $zh $project.evidence $project.evidence_en }} <strong>{{ . }}</strong>{{ if $zh }}。{{ end }}{{ end }}</p>
+                    {{ with cond $zh $project.scenario $project.scenario_en }}<div class="card-scenario"><span class="scenario-label">{{ if $zh }}使用情景{{ else }}Use case{{ end }} ▸</span><span class="scenario-text">{{ . }}</span></div>{{ end }}
                     <div class="card-actions">
                         <a class="card-link" href="{{ .RelPermalink }}">{{ cond $zh "阅读案例" "Read case" }} <span aria-hidden="true">→</span></a>
-                        {{ range where .Params.links "type" "github" }}
+                        {{ range where (.Params.links | default slice) "type" "github" }}
                         <a class="card-link" href="{{ .url }}" target="_blank" rel="noopener">{{ .label }} <span aria-hidden="true">↗</span></a>
                         {{ end }}
                     </div>
                 </div>
             </article>
-            {{ end }}
             {{ end }}
         </div>
         <div class="in-progress" id="experience">
@@ -120,7 +120,7 @@
     </section>
     <footer class="archive-footer" id="contact">
         <div class="footer-divider"><span class="dash">— — —</span><span class="footer-stamp">END OF FILE</span><span class="dash">— — —</span></div>
-        <div class="contact-grid"><a href="mailto:{{ $profile.identity.email }}" class="contact-item"><span class="contact-label">EMAIL</span><span class="contact-value">{{ $profile.identity.email }}</span></a><a href="{{ $profile.identity.github }}" class="contact-item" target="_blank" rel="noopener"><span class="contact-label">GITHUB</span><span class="contact-value">{{ $profile.identity.github_label }}</span></a><a href="{{ "resume.html" | relURL }}" class="contact-item" target="_blank" rel="noopener"><span class="contact-label">RESUME{{ if not $zh }} (CHINESE){{ end }}</span><span class="contact-value">{{ $name }} · {{ $role }}</span></a><a href="{{ ($.Site.GetPage (printf "/projects/%s" (index $profile.projects 0).slug)).RelPermalink }}" class="contact-item" target="_blank" rel="noopener"><span class="contact-label">FEATURED</span><span class="contact-value">{{ with index $profile.projects 0 }}{{ cond $zh .title .title_en }}{{ end }} ↗</span></a></div>
+        <div class="contact-grid"><a href="mailto:{{ $identity.email }}" class="contact-item"><span class="contact-label">EMAIL</span><span class="contact-value">{{ $identity.email }}</span></a><a href="{{ $identity.github }}" class="contact-item" target="_blank" rel="noopener"><span class="contact-label">GITHUB</span><span class="contact-value">{{ $identity.github_label }}</span></a><a href="{{ "resume.html" | relURL }}" class="contact-item" target="_blank" rel="noopener"><span class="contact-label">RESUME{{ if not $zh }} (CHINESE){{ end }}</span><span class="contact-value">{{ $name }} · {{ $role }}</span></a>{{ range first 1 $projects }}<a href="{{ .RelPermalink }}" class="contact-item"><span class="contact-label">FEATURED</span><span class="contact-value">{{ .Title }} ↗</span></a>{{ end }}</div>
         <div class="footer-bottom">
             <p class="footer-credits">© {{ now.Format "2006" }} — {{ $name }}<br><span class="dim">{{ $role }} · {{ $location }}</span></p><a href="{{ "about.html" | relURL }}" class="footer-link">{{ if $zh }}关于此人{{ else }}About me (Chinese){{ end }} →</a>
         </div>

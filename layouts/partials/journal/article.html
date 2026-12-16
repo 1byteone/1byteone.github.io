@@ -1,14 +1,20 @@
 {{- $zh := hasPrefix .Lang "zh" -}}
+{{- $case := eq .Section "projects" -}}
 {{- $index := .CurrentSection.RelPermalink -}}
-<a class="jr-back" href="{{ $index }}">← {{ cond $zh "全部文章" "All articles" }}</a>
+{{- if $case }}{{ $index = printf "%slibrary/#projects" .Site.Home.RelPermalink }}{{ end -}}
+<a class="jr-back" href="{{ $index }}">← {{ if $case }}{{ cond $zh "项目目录" "Projects" }}{{ else }}{{ cond $zh "全部文章" "All articles" }}{{ end }}</a>
 <article class="jr-article">
   <header class="jr-article-head">
     <div class="jr-meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time> / {{ .ReadingTime }} {{ cond $zh "分钟阅读" "min read" }}</div>
     <h1>{{ .Title }}</h1>
     {{ with or .Description .Params.summary }}<p>{{ . | plainify }}</p>{{ end }}
+    {{ if $case }}
+      {{ with .Params.links }}<div class="jr-tags">{{ range . }}<a href="{{ .url }}">{{ .label }} ↗</a>{{ end }}</div>{{ end }}
+    {{ else }}
     {{ with .Params.tags }}<div class="jr-tags">
       {{ range . }}<a href="{{ $index }}?tag={{ . }}">#{{ . }}</a>{{ end }}
     </div>{{ end }}
+    {{ end }}
   </header>
   {{ if strings.Contains .TableOfContents "<a " }}
     <aside class="jr-toc">

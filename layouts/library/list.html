@@ -1,0 +1,11 @@
+{{- $model := partial "hub/model.html" . -}}
+{{- $theme := .Site.Params.site_theme -}}
+{{- $variant := .Site.Params.minimal_variant | default "minimal" -}}
+{{- if and (eq $theme "minimal") (ne $variant "minimal") }}{{ $theme = printf "minimal-%s" $variant }}{{ end -}}
+{{- $other := (index .Translations 0).Site.Home.RelPermalink -}}
+{{- partial "hub/page.html" (dict "page" . "model" $model "theme" $theme "home" .Site.Home.RelPermalink "other" $other) -}}
+{{- if not .Site.Params.theme_preview -}}
+  {{- $data := resources.FromString (printf "catalog/%s.json" .Lang) ($model | jsonify) -}}
+  {{- $published := $data.RelPermalink -}}
+  {{- if not hugo.IsServer }}{{ partial "hub/export.html" (dict "page" . "model" $model) }}{{ end -}}
+{{- end -}}

@@ -1,0 +1,22 @@
+# The registry supplies the correct home for each language.
+items:
+  - id: pixel-search
+    theme: ai-pixel-world
+    target: "?mode=search#lab"
+    zh: 文档检索与 Top-K
+    en: Document search and Top-K
+  - id: pixel-agent
+    theme: ai-pixel-world
+    target: "?mode=agent#lab"
+    zh: Agent 问题路由
+    en: Agent query routing
+  - id: pixel-coding
+    theme: ai-pixel-world
+    target: "?mode=coding#lab"
+    zh: AI Coding 提示词组装
+    en: AI Coding prompt builder
+  - id: lab-playground
+    theme: ai-lab
+    target: playground/
+    zh: AI Lab 本地实验台
+    en: AI Lab local playground

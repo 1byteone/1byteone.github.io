@@ -1,0 +1,60 @@
+{{- /* The HTML catalog and JSON export use the same public fields. Never
+       serialize complete site data, author records or page parameters. */ -}}
+{{- $lang := .Lang -}}
+{{- $zh := eq $lang "zh" -}}
+{{- $site := hugo.Data.site.site -}}
+{{- $me := $site.identity -}}
+{{- $profile := dict "id" "author:me" "name" (cond $zh $me.name $me.name_en)
+      "role" (cond $zh $me.role $me.role_en) "bio" (cond $zh $me.bio $me.bio_en)
+      "location" (cond $zh $me.location $me.location_en) "skills" $me.skills
+      "github" $me.github "email" $me.email -}}
+{{- $navigation := slice -}}
+{{- range $site.navigation -}}
+  {{- $navigation = $navigation | append (dict "id" .key "title" (index . $lang)) -}}
+{{- end -}}
+
+{{- $articles := slice -}}
+{{- range (where .Site.RegularPages "Section" "blog").ByDate.Reverse -}}
+  {{- $articles = $articles | append (partial "hub/article.html" .) -}}
+{{- end -}}
+{{- $projects := slice -}}
+{{- range partial "hub/projects.html" . -}}
+  {{- $links := slice -}}
+  {{- range .Params.links -}}
+    {{- if in (slice "github" "demo") .type -}}
+      {{- $links = $links | append (dict "type" .type "url" .url "label" .label) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $projects = $projects | append (dict "id" .TranslationKey "title" .Title
+      "path" (strings.TrimPrefix .Site.Home.RelPermalink .RelPermalink)
+      "summary" (or .Params.summary (.Summary | plainify | truncate 140))
+      "stack" (or .Params.tech_stack .Params.tags slice) "links" $links
+      "status" .Params.status "role" .Params.role "duration" .Params.duration) -}}
+{{- end -}}
+
+{{- $labs := slice -}}
+{{- range hugo.Data.demos.items -}}
+  {{- if .draft }}{{ continue }}{{ end -}}
+  {{- $demo := . -}}
+  {{- $target := where hugo.Data.theme_registry.themes "id" .theme -}}
+  {{- if ne (len $target) 1 }}{{ errorf "Invalid demo theme: %s" .theme }}{{ end -}}
+  {{- $home := partial "theme-path.html" (dict "theme" (index $target 0) "zh" $zh) -}}
+  {{- $labs = $labs | append (dict "kind" "demo" "id" (printf "demo:%s" $demo.id)
+      "title" (index $demo $lang) "url" (printf "%s%s" $home $demo.target)) -}}
+{{- end -}}
+{{- range (where .Site.RegularPages "Section" "ai-lab").ByDate.Reverse -}}
+  {{- $kind := .Params.lab_category -}}
+  {{- if not (in (slice "experiments" "research" "benchmarks") $kind) }}{{ continue }}{{ end -}}
+  {{- $relative := strings.TrimPrefix .Site.Home.RelPermalink .RelPermalink -}}
+  {{- $labs = $labs | append (dict "id" .TranslationKey "kind" $kind
+      "title" .Title "summary" .Params.summary "status" .Params.status
+      "url" (printf "%s%s" (cond $zh "/" "/en/") $relative) "date" (.Date.Format "2006-01-02")) -}}
+{{- end -}}
+{{- $resources := slice -}}
+{{- range partial "hub/resources.html" . -}}
+  {{- $resources = $resources | append (dict "id" (printf "resource:%s" .id)
+      "title" (cond $zh .title .title_en) "url" .url "category" .category
+      "summary" (cond $zh .description .description_en) "type" (cond $zh .type .type_en)) -}}
+{{- end -}}
+{{- return (dict "version" 1 "language" $lang "profile" $profile "navigation" $navigation
+      "projects" $projects "articles" $articles "resources" $resources "labs" $labs) -}}

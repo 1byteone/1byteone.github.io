@@ -1,0 +1,20 @@
+{{- /* Independent builds replace their directories. Stage the library and
+       project details together with the existing journal exports. */ -}}
+{{- $page := .page -}}
+{{- $zh := eq $page.Lang "zh" -}}
+{{- $projects := partial "hub/projects.html" $page -}}
+{{- range $theme := hugo.Data.theme_registry.themes -}}
+  {{- if not (in (slice "ai-lab" "matthewtrent" "termfolio") $theme.id) }}{{ continue }}{{ end -}}
+  {{- $home := partial "theme-path.html" (dict "theme" $theme "zh" $zh) -}}
+  {{- $other := partial "theme-path.html" (dict "theme" $theme "zh" (not $zh)) -}}
+  {{- $html := partial "hub/page.html" (dict "page" $page "model" $.model "reader" $theme.id "theme" $theme.id "home" $home "other" $other) -}}
+  {{- $library := resources.FromString (printf "reader-exports%slibrary/index.html" $home) (string $html) -}}
+  {{- $published := $library.RelPermalink -}}
+  {{- range $projects -}}
+    {{- $route := strings.TrimPrefix .Site.Home.RelPermalink .RelPermalink -}}
+    {{- $body := partial "journal/article.html" . -}}
+    {{- $html := partial "journal/standalone.html" (dict "page" . "theme" $theme "home" $home "body" $body) -}}
+    {{- $project := resources.FromString (printf "reader-exports%s%sindex.html" $home $route) (string $html) -}}
+    {{- $published := $project.RelPermalink -}}
+  {{- end -}}
+{{- end -}}

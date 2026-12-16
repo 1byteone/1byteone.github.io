@@ -36,6 +36,10 @@ class Page(HTMLParser):
         self.nodes = {}
         self.current = set()
         self.reader = None
+        self.entries = []
+        self.library = None
+        self.resource_ids = set()
+        self.library_link = None
         self.classes = set()
         self.ids = set()
         self.links = set()
@@ -49,7 +53,14 @@ class Page(HTMLParser):
             self.base = urljoin(self.base, attrs["href"])
         if "data-theme-current" in attrs:
             self.current.add(attrs["data-theme-current"])
+        if "data-entry" in attrs:
+            self.entries.append((attrs["data-entry"], attrs.get("href")))
+        if "data-resource-id" in attrs:
+            self.resource_ids.add(attrs["data-resource-id"])
+        if "data-library-link" in attrs:
+            self.library_link = attrs["href"]
         if tag == "body":
+            self.library = attrs.get("data-library")
             self.reader = attrs.get("data-reader")
         self.classes.update(attrs.get("class", "").split())
         if "id" in attrs:
@@ -137,10 +148,71 @@ def check_journal(home, language):
     print(f"{lang}: checked {len(routes)} published posts in {len(home.options)} themes plus root")
 
 
+def check_catalog(home, language):
+    lang = "en" if language else "zh"
+    catalog = json.loads((ROOT / "catalog" / f"{lang}.json").read_text(encoding="utf-8"))
+    journal = json.loads((ROOT / "journal" / f"{lang}.json").read_text(encoding="utf-8"))
+    if catalog["version"] != 1 or catalog["language"] != lang or catalog["articles"] != journal:
+        errors.append(f"{lang}: catalog and journal disagree")
+    sections = [nav["id"] for nav in catalog["navigation"]]
+    if sorted(sections) != ["articles", "labs", "profile", "projects", "resources"]:
+        errors.append(f"{lang}: invalid catalog navigation")
+        return
+    items = [item for key in sections if key != "profile" for item in catalog[key]]
+    ids = [item["id"] for item in items] + [catalog["profile"]["id"]]
+    if not all(ids) or len(set(ids)) != len(ids) or not all(it.get("title") for it in items):
+        errors.append(f"{lang}: missing or duplicate catalog IDs or empty titles")
+    if not all(item.get("title") for item in catalog["navigation"]):
+        errors.append(f"{lang}: missing navigation label")
+    if not all(catalog["profile"].get(key) for key in ("name", "bio", "role", "email", "github")):
+        errors.append(f"{lang}: incomplete public profile")
+    for item in catalog["resources"]:
+        url = urlsplit(item["url"])
+        if url.scheme != "https" or not url.hostname or item["id"] == "resource:":
+            errors.append(f"{lang}: invalid resource {item['id']}")
+    for item in catalog["labs"]:
+        url = urlsplit(item["url"])
+        if url.netloc or url.scheme or not url.path.startswith("/") or item["id"] == "demo:":
+            errors.append(f"{lang}: invalid lab {item['id']}")
+            continue
+        require(url.path, item["id"])
+        if url.fragment and url.fragment not in Page(url.path).ids:
+            errors.append(f"{lang}: missing demo anchor {item['url']}")
+    for item in catalog["projects"]:
+        if not re.fullmatch(r"projects/[^/?#]+/", item["path"]):
+            errors.append(f"{lang}: invalid project path {item['path']}")
+        if ORIGIN + home.path + item["path"] not in home.links:
+            errors.append(f"{lang}: missing project on archive home {item['id']}")
+    for theme, prefix in [("lzw-archive", home.path), *home.options.items()]:
+        page = Page(prefix + "library/")
+        if page.current != {theme} or page.library != theme or page.library_link != page.path:
+            errors.append(f"{page.path}: library lost its theme or language")
+        expected = [(it["id"], prefix + it["path"] if "path" in it else it["url"]) for it in items]
+        expected.append((catalog["profile"]["id"], None))
+        if sorted(page.entries, key=lambda pair: pair[0]) != sorted(expected, key=lambda pair: pair[0]):
+            errors.append(f"{page.path}: library differs from published catalog")
+        if theme in ("alxian", "bloggpt"):
+            resources = Page(prefix + "resource/")
+            if resources.resource_ids != {it["id"].split(":", 1)[1] for it in catalog["resources"]}:
+                errors.append(f"{prefix}: resource list differs from catalog")
+        for item in catalog["projects"]:
+            path = item["path"]
+            file = require(prefix + path, theme)
+            if not file.is_file():
+                continue
+            markup = file.read_text(encoding="utf-8")
+            for attr, value in [("current", theme), ("content", path)]:
+                if not re.search(rf'data-theme-{attr}="?{re.escape(value)}"?(?:\s|>)', markup):
+                    errors.append(f"{file}: missing {attr}={value}")
+    print(f"{lang}: verified {len(ids)} catalog entries and {len(catalog['projects'])} projects "
+          f"in {len(home.options)} themes plus root")
+
+
 pixel_nodes = None
 for language in ("", "en/"):
     home = Page("/" + language)
     check_journal(home, language)
+    check_catalog(home, language)
     if home.current != {"lzw-archive"}:
         errors.append(f"{home.path}: expected lzw-archive, got {home.current}")
     for slug, (repo, image) in PROJECTS.items():
@@ -277,6 +349,9 @@ for file in ("index.original.html", "index.test-hydrate.html"):
 # A path boundary distinguishes the inaccessible repository from its public
 # -demo and -ui-comparison siblings, including minified, unquoted hrefs.
 private_repo = re.compile(rb'github\.com/1byteone/ai-passage-creator(?:\.git)?(?=[/?#\s"\x27<>]|$)', re.I)
+for manifest in (ROOT / "catalog").glob("*.json"):
+    if private_repo.search(manifest.read_bytes()):
+        errors.append(f"{manifest}: private project URL")
 for page in ROOT.rglob("*.html"):
     markup = page.read_bytes()
     if re.search(rb"/projects/(?:ai-passage-creator|zznursing)/featured\.", markup):

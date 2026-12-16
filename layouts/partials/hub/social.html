@@ -1,0 +1,10 @@
+{{- $identity := hugo.Data.site.site.identity -}}
+{{- $links := slice -}}
+{{- range hugo.Data.alxian.links -}}
+  {{- $value := index $identity .key -}}
+  {{- $url := index $identity (printf "%s_url" .key) | default $value -}}
+  {{- if eq .key "email" }}{{ $url = printf "mailto:%s" $value }}{{ end -}}
+  {{- $label := index $identity (printf "%s_label" .key) | default $value -}}
+  {{- if $value }}{{ $links = $links | append (merge . (dict "url" $url "label" $label)) }}{{ end -}}
+{{- end -}}
+{{- return $links -}}

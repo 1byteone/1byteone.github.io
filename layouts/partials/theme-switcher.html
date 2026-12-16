@@ -5,7 +5,7 @@
 {{- with $page -}}
 {{- $zh := hasPrefix .Lang "zh" -}}
 {{- $contentPath := "" -}}
-{{- if eq .Section "blog" -}}
+{{- if or (in (slice "blog" "library") .Section) (and .IsPage (eq .Section "projects")) -}}
   {{- $contentPath = strings.TrimPrefix .Site.Home.RelPermalink .RelPermalink -}}
 {{- end -}}
 {{- $themes := .Site.Data.theme_registry.themes -}}
@@ -27,6 +27,8 @@
     {{- $activePath = partial "theme-path.html" (dict "theme" . "zh" $zh) -}}
   {{- end -}}
 {{- end -}}
+{{- $libraryHome := .Site.Home.RelPermalink -}}
+{{- if or $reader (eq $activeID "ai-lab") }}{{ $libraryHome = $activePath }}{{ end -}}
 <link rel="stylesheet" href="{{ "css/theme-manager.css" | relURL }}">
 <details class="theme-manager" data-theme-manager{{ with $contentPath }} data-theme-content="{{ . }}"{{ end }} data-theme-current="{{ $activeID }}" data-theme-fallback="{{ $activeID }}" data-theme-ui-lang="{{ if $zh }}zh{{ else }}en{{ end }}"{{ if and .IsHome (not .Site.Params.theme_preview) (not hugo.IsServer) }} data-theme-root-home data-theme-lang="{{ if $zh }}zh{{ else }}en{{ end }}"{{ end }}>
   <summary class="theme-manager-trigger" aria-label="{{ if $zh }}主题切换，当前为{{ $activeLabel }}{{ else }}Theme switcher, current theme: {{ $activeLabel }}{{ end }}">
@@ -37,7 +39,10 @@
   <div class="theme-manager-panel">
     <header class="theme-manager-heading">
       <div><span class="theme-manager-eyebrow">{{ if $zh }}快捷切换{{ else }}QUICK SWITCH{{ end }}</span><strong>{{ if $zh }}浏览外观主题{{ else }}Browse visual themes{{ end }}</strong></div>
+      <div>
+      <a class="theme-manager-library-link" data-library-link href="{{ $libraryHome }}library/">{{ cond $zh "内容目录" "Library" }} <span aria-hidden="true">↗</span></a>
       <a class="theme-manager-center-link" href="{{ "theme-center/" | relLangURL }}{{ with $contentPath }}?read={{ . }}{{ end }}">{{ if $zh }}主题中心{{ else }}Theme center{{ end }} <span aria-hidden="true">↗</span></a>
+      </div>
     </header>
     <label class="theme-manager-search"><span aria-hidden="true">⌕</span><input type="search" data-theme-quick-search placeholder="{{ if $zh }}搜索可预览主题{{ else }}Search previewable themes{{ end }}" aria-label="{{ if $zh }}搜索主题{{ else }}Search themes{{ end }}"></label>
     <section class="theme-manager-shortlist" aria-labelledby="theme-manager-recent-title">

@@ -59,6 +59,7 @@ export default async function Home() {
                   我的工作方式
                 </Link>
                 <Link href="/en" hrefLang="en">English</Link>
+                <a href={`${process.env.TERMFOLIO_BASE_PATH || ""}/library/`}>内容目录</a>
                 <a href="/theme-center/">主题中心</a>
               </div>
             </div>
@@ -94,7 +95,7 @@ export default async function Home() {
                       {[
                         ["方向", "RAG · Agent"],
                         ["方法", "证据优先"],
-                        ["位置", "南昌，中国"],
+                        ["位置", siteConfig.location],
                         ["档案", "文章 + 项目"],
                       ].map(([label, value]) => (
                         <div key={label} className="rounded-md border border-term-line bg-term-black px-3 py-2">

@@ -3,6 +3,11 @@ site:
   identity:
     name: 杨劲松
     name_en: Jinsong Yang
+    role_en: Java Backend & AI Application Developer
+    role: Java 后端工程师 / AI 应用开发
+    bio_en: I work on Java microservices, high concurrency, retrieval-augmented generation and tool use in AI agents.
+    bio: Java 后端与 AI 应用融合开发，关注微服务、高并发、RAG 检索与 Agent 工具调用。
+    skills: [Java, Spring Boot, Python, FastAPI, LangGraph, RAG, Redis, MySQL]
     mark: YJ
     signature: "Jinsong;"
     birth_year: 2004
@@ -28,23 +33,8 @@ site:
       hero_note: Making complex systems clear, reliable, and useful.
       footer_note: Built with intent · Always learning
   navigation:
-    - key: projects
-      zh: 项目
-      en: Projects
-      anchor: work
-    - key: skills
-      zh: 技能
-      en: Skills
-      anchor: work
-    - key: articles
-      zh: 文章
-      en: Writing
-      anchor: work
-    - key: about
-      zh: 关于
-      en: About
-      anchor: work
-    - key: contact
-      zh: 联系
-      en: Contact
-      anchor: work
+    - {key: projects, zh: 项目, en: Projects}
+    - {key: labs, zh: 实验与研究, en: Labs}
+    - {key: resources, zh: 工具与资源, en: Resources}
+    - {key: articles, zh: 文章, en: Articles}
+    - {key: profile, zh: 个人资料, en: Profile}

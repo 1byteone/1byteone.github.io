@@ -20,6 +20,45 @@ class Quiet(SimpleHTTPRequestHandler):
         pass
 
 
+def check_library(page, origin, lang):
+    root = "/" + lang
+    manager = page.locator("[data-theme-manager]").first
+    page.goto(origin + root + "blog/")
+    manager.locator("summary").tap()
+    manager.locator("[data-library-link]").tap()
+    expect(page).to_have_url(origin + root + "library/")
+    field = page.locator("#lookup")
+    field.fill("no-match__catalog-test")
+    expect(page.locator("[data-no-results]")).to_be_visible()
+    expect(page.locator("[data-entry]:visible")).to_have_count(0)
+    page.locator("button[type=reset]").click()
+    expect(field).to_be_focused()
+    expect(page.locator("#projects")).to_be_visible()
+    field.fill("FastAPI LangGraph")
+    case = "projects/agricultural-qa-agent/"
+    link = page.locator(f'[data-entry="/{case[:-1]}"]')
+    expect(link).to_be_visible()
+    link.press("Enter")
+    expect(page).to_have_url(origin + root + case)
+    manager.locator("summary").tap()
+    manager.locator('[data-theme-visit][data-theme-id="termfolio"]').first.tap()
+    term = origin + "/themes/engineer-terminal/termfolio/" + lang
+    expect(page).to_have_url(term + case)
+    expect(page.locator("main h1")).to_be_visible()
+    page.locator(".jr-back").click()
+    expect(page).to_have_url(term + "library/#projects")
+    manager.locator("summary").tap()
+    manager.locator(".theme-manager-center-link").click()
+    targets = page.locator("[data-theme-catalog] a[data-theme-visit]")
+    expect(targets.first).to_have_attribute("href", re.compile(".+/library/$"))
+    for mode in ["search", "agent", "coding"]:
+        page.goto(origin + root + "library/#labs")
+        page.locator(f'[data-entry="demo:pixel-{mode}"]').tap()
+        expect(page).to_have_url(origin + "/themes/ai-pixel-world/" + lang + f"?mode={mode}#lab")
+        expect(page.locator(f'[data-mode="{mode}"]')).to_have_attribute("aria-pressed", "true")
+    assert page.evaluate("localStorage.getItem('ai-engineering-theme-default-v2')") is None
+
+
 def check(browser, origin):
     errors = []
     context = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce",
@@ -34,6 +73,7 @@ def check(browser, origin):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), path
 
     for lang in ("", "en/"):
+        check_library(page, origin, lang)
         article = "blog/ai-engineering-blog-content-system/"
         root = "/" + lang
         visit(root + article)
@@ -110,8 +150,12 @@ def check(browser, origin):
         page.locator(".jr-pages a").nth(1).click()
         expect(page).to_have_url(origin + blog + "page/2/")
         expect(page.locator(".jr-row h2 a").first).to_be_visible()
+    visit("/library/")
+    expect(page.locator("form[role=search]")).to_be_hidden()
+    page.locator(".lib-nav a[href='#resources']").click()
+    expect(page.locator("#resources a").first).to_be_in_viewport()
     offline.close()
-    print("Journal routes, cross-theme navigation, filters, copy, keyboard, touch and static pagination passed")
+    print("Library search, experiments, projects, journal routes, cross-theme navigation, filters, copy, keyboard, touch and static pagination passed")
 
 
 if __name__ == "__main__":

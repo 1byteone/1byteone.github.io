@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
 let userConfig = undefined
 try {
   userConfig = await import('./v0-user-next.config')
@@ -9,7 +12,22 @@ try {
 const isStaticExport = process.env.TERMFOLIO_STATIC_EXPORT === '1'
 const basePath = process.env.TERMFOLIO_BASE_PATH || ''
 
+// Only expose explicitly public profile fields. Standalone development can
+// still use the Termfolio defaults without building Hugo first.
+const catalog = process.env.TERMFOLIO_CATALOG
+const profile = lang => JSON.parse(readFileSync(join(catalog, lang + '.json'), 'utf8')).profile
+const zh = catalog && profile('zh')
+const en = catalog && profile('en')
+
 const nextConfig = {
+  env: catalog ? {
+    AUTHOR_EN: en.name,
+    AUTHOR_ZH: zh.name,
+    AUTHOR_EMAIL: zh.email,
+    AUTHOR_GITHUB: zh.github,
+    AUTHOR_LOCATION: zh.location,
+    AUTHOR_BIO_EN: en.bio,
+  } : {},
   output: isStaticExport ? 'export' : undefined,
   trailingSlash: isStaticExport,
   basePath,

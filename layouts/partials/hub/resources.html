@@ -1,0 +1,11 @@
+{{- $items := slice -}}
+{{- range hugo.Data.resources.items -}}
+  {{- if .draft }}{{ continue }}{{ end -}}
+  {{- $url := .url -}}
+  {{- if eq .identity "github" }}{{ $url = hugo.Data.site.site.identity.github }}{{ end -}}
+  {{- if not (and .id .title .title_en .description .description_en (hasPrefix $url "https://")) -}}
+    {{- errorf "Invalid bilingual resource %q in data/resources.yaml" .id -}}
+  {{- end -}}
+  {{- $items = $items | append (merge . (dict "url" $url)) -}}
+{{- end -}}
+{{- return $items -}}

@@ -119,6 +119,7 @@ jobs:
         working-directory: termfolio
         env:
           TERMFOLIO_BASE_PATH: /themes/engineer-terminal/termfolio
+          TERMFOLIO_CATALOG: ${{ github.workspace }}/public/catalog
           TERMFOLIO_JOURNAL: ${{ github.workspace }}/public/journal
         run: |
           set -euo pipefail
@@ -128,7 +129,7 @@ jobs:
           mkdir -p ../public/themes/engineer-terminal/termfolio
           cp -R out/. ../public/themes/engineer-terminal/termfolio/
 
-      - name: Install shared journal pages for independent previews
+      - name: Install shared libraries, projects and journals for independent previews
         run: |
           set -euo pipefail
           cp -R public/reader-exports/. public/

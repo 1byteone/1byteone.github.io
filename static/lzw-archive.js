@@ -168,7 +168,7 @@
             '.work-card, .shard, .timeline-item, .skill, .prose, .stat, .section-header'
         );
 
-        if (!targets.length || !('IntersectionObserver' in window)) {
+        if (!targets.length || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             // 不支持则直接显示
             targets.forEach((el) => el.classList.add('is-visible'));
             return;

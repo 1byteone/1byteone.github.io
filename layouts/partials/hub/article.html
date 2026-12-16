@@ -1,0 +1,2 @@
+{{- return (dict "id" .TranslationKey "path" (strings.TrimPrefix .Site.Home.RelPermalink .RelPermalink)
+      "title" .Title "date" (.Date.Format "2006-01-02") "tags" .Params.tags) -}}

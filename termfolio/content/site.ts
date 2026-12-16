@@ -1,6 +1,8 @@
+const email = process.env.AUTHOR_EMAIL || "yjs_0831@qq.com"
+
 export const siteConfig = {
-  name: "Jinsong Yang",
-  professionalName: "Yang Jinsong / 杨劲松",
+  name: process.env.AUTHOR_EN || "Jinsong Yang",
+  professionalName: process.env.AUTHOR_ZH ? `${process.env.AUTHOR_EN} / ${process.env.AUTHOR_ZH}` : "Yang Jinsong / 杨劲松",
   handle: "1byteone",
   title: "AI 应用开发工程师 · RAG 与后端系统",
   headline: "我构建可理解、可验证、可持续维护的 AI 应用与后端系统。",
@@ -15,16 +17,16 @@ export const siteConfig = {
 
   avatar: "/engineer-terminal-avatar.png",
 
-  location: "中国 · 南昌",
-  email: "yjs_0831@qq.com",
+  location: process.env.AUTHOR_LOCATION || "中国 · 南昌",
+  email,
   phone: "",
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://1byteone.github.io/themes/engineer-terminal/termfolio/",
   twitterHandle: "",
-  calUrl: "mailto:yjs_0831@qq.com",
+  calUrl: `mailto:${email}`,
   calEmbedUrl: "",
 
   socials: {
-    github: { url: "https://github.com/1byteone", label: "GitHub", icon: "</>" },
+    github: { url: process.env.AUTHOR_GITHUB || "https://github.com/1byteone", label: "GitHub", icon: "</>" },
   },
 
   coordinates: { lat: 28.6829, lon: 115.8582, label: "Nanchang" },
@@ -62,7 +64,7 @@ export const siteConfig = {
     url: "https://github.com/wa1939/termfolio",
   },
   customizedBy: {
-    name: "Jinsong Yang",
+    name: process.env.AUTHOR_EN || "Jinsong Yang",
     url: "https://github.com/1byteone",
   },
 

@@ -4,12 +4,13 @@ import HalftoneImage from "@/components/halftone-image"
 import { siteConfig } from "@/content/site"
 
 export const metadata = {
-  title: "Jinsong Yang | Engineering terminal",
+  title: `${siteConfig.name} | Engineering terminal`,
   description: "A portfolio of AI applications, retrieval systems and Java backend projects.",
 }
 
 const sections = [
-  ["ls projects/", "Project case studies", "/en/projects/"],
+  ["ls library/", "Content library", `${process.env.TERMFOLIO_BASE_PATH || ""}/en/library/`],
+  ["ls projects/", "Project case studies", `${process.env.TERMFOLIO_BASE_PATH || ""}/en/library/#projects`],
   ["ls posts/", "Engineering notes", `${process.env.TERMFOLIO_BASE_PATH || ""}/en/blog/`],
   ["cd lab/", "AI experiments", "/en/ai-lab/"],
   ["cat skills.md", "Technical stack", "/en/tech-stack/"],
@@ -30,7 +31,7 @@ export default function EnglishHome() {
           <div>
             <p className="cli-topline">~/portfolio $ whoami</p>
             <h1 className="my-4 text-3xl font-bold">{siteConfig.name}</h1>
-            <p className="leading-7">I build AI applications and Java backend services in Nanchang, China. My work focuses on retrieval, agents and observable production systems.</p>
+            <p className="leading-7">{process.env.AUTHOR_BIO_EN || "I build AI applications and Java backend services in Nanchang, China. My work focuses on retrieval, agents and observable production systems."}</p>
             <ul className="my-6 divide-y divide-term-line">
               {sections.map(([command, label, url]) => (
                 <li key={url}><a href={url} className="flex flex-wrap justify-between gap-2 py-4 hover:underline">

@@ -1,9 +1,11 @@
 """Exercise the static portfolio and audio controls without external services."""
 import io
+import json
 import re
 import wave
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from threading import Thread
 from urllib.parse import urlsplit
 
@@ -106,13 +108,15 @@ def check_content(browser, origin):
     for lang in ("", "en/"):
         page.goto(origin + "/" + lang)
         links = page.locator(".card-actions a:first-child")
-        expect(links).to_have_count(4)
+        catalog = json.loads(Path("public/catalog", "en.json" if lang else "zh.json").read_text(encoding="utf8"))
+        expect(links).to_have_count(len(catalog["projects"]))
         paths = links.evaluate_all("items => items.map(a => a.pathname)")
-        assert len(set(paths)) == 4
+        assert paths == ["/" + lang + item["path"] for item in catalog["projects"]]
         for path in paths:
             assert path.startswith("/" + lang + "projects/")
             assert page.goto(origin + path).status == 200
-            expect(page.locator("main a[href*='/blob/']").first).to_be_visible()
+            if path.rstrip("/").split("/")[-1] in {"ai-passage-creator", "agricultural-qa-agent", "ecommerce-rag-search", "zznursing"}:
+                expect(page.locator("main a[href*='/blob/']").first).to_be_visible()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), path
         page.goto(origin + "/themes/ai-product-studio/" + lang + article)
         toggle = page.locator("[data-aps-menu-toggle]")
