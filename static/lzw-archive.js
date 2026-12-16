@@ -6,6 +6,8 @@
 (() => {
     'use strict';
 
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
     // ==================== 工具函数 ====================
 
     /** 节流（用于 scroll/resize） */
@@ -59,6 +61,11 @@
             ? configuredPhrases
             : ['构建可靠的 AI 应用。'];
 
+        if (reducedMotion.matches) {
+            el.textContent = phrases[0];
+            return;
+        }
+
         let phraseIdx = 0;
         let charIdx = 0;
         let isDeleting = false;
@@ -109,6 +116,10 @@
     const initCounters = () => {
         const counters = document.querySelectorAll('[data-count]');
         if (!counters.length) return;
+        if (reducedMotion.matches || !('IntersectionObserver' in window)) {
+            counters.forEach(el => { el.textContent = el.dataset.count; });
+            return;
+        }
 
         // 立即处理无穷大标记 —— 避免从 0 闪烁到 ∞
         counters.forEach((el) => {
@@ -168,7 +179,7 @@
             '.work-card, .shard, .timeline-item, .skill, .prose, .stat, .section-header'
         );
 
-        if (!targets.length || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (!targets.length || !('IntersectionObserver' in window) || reducedMotion.matches) {
             // 不支持则直接显示
             targets.forEach((el) => el.classList.add('is-visible'));
             return;
@@ -279,7 +290,7 @@
     const initCardTilt = () => {
         const cards = document.querySelectorAll('.work-card');
         if (!cards.length) return;
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (reducedMotion.matches) return;
 
         cards.forEach((card) => {
             card.addEventListener('mousemove', (e) => {
@@ -309,7 +320,7 @@
 
     const initSectionLines = () => {
         const lines = document.querySelectorAll('.section-line');
-        if (!lines.length) return;
+        if (!lines.length || reducedMotion.matches || !('IntersectionObserver' in window)) return;
 
         const observer = new IntersectionObserver(
             (entries) => {
@@ -344,7 +355,7 @@
                 e.preventDefault();
                 const offset = 60; // 顶部 tag 高度
                 const y = target.getBoundingClientRect().top + window.scrollY - offset;
-                window.scrollTo({ top: y, behavior: 'smooth' });
+                window.scrollTo({ top: y, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
             });
         });
     };

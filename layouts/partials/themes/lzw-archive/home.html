@@ -44,10 +44,10 @@
             <p class="hero-manifesto">{{ if $zh }}这不是一份简历，是一份<span class="hl">工程档案</span>。{{ else }}My <span class="hl">engineering archive</span>{{ end }}<br>{{ cond $zh $identity.bio $identity.bio_en }}<br>{{ if $zh }}把每次实现、压测与故障排查，沉淀成<span class="hl-italic">可以回到现场验证的记录</span>。{{ else }}Here you will find <span class="hl-italic">implementation notes, load tests and debugging records</span>.{{ end }}</p>
             <div class="hero-actions"><a href="#works" class="btn btn-primary"><span class="btn-arrow">↓</span><span>{{ if $zh }}进入档案{{ else }}Explore projects{{ end }}</span></a><a href="{{ "about.html" | relURL }}" class="btn btn-ghost">{{ cond $zh "查看人物志" "About me (Chinese)" }}</a><a href="{{ "library/" | relLangURL }}" class="btn btn-ghost"><span>{{ if $zh }}内容目录{{ else }}Library{{ end }}</span><span class="btn-arrow">→</span></a></div>
             <div class="hero-stats">
-                <div class="stat"><span class="stat-num" data-count="{{ len $projects }}">0</span><span class="stat-label">{{ if $zh }}个核心项目{{ else }}Projects{{ end }}</span></div>
-                <div class="stat"><span class="stat-num" data-count="{{ len $posts }}">0</span><span class="stat-label">{{ if $zh }}篇技术文章{{ else }}Articles{{ end }}</span></div>
-                <div class="stat"><span class="stat-num" data-count="{{ len $profile.achievements }}">0</span><span class="stat-label">{{ if $zh }}项能力证据{{ else }}Highlights{{ end }}</span></div>
-                <div class="stat"><span class="stat-num" data-count="{{ len $profile.progress }}">0</span><span class="stat-label">{{ if $zh }}项进行中{{ else }}In progress{{ end }}</span></div></div></div>
+                <div class="stat"><span class="stat-num" data-count="{{ len $projects }}">{{ len $projects }}</span><span class="stat-label">{{ if $zh }}个核心项目{{ else }}Projects{{ end }}</span></div>
+                <div class="stat"><span class="stat-num" data-count="{{ len $posts }}">{{ len $posts }}</span><span class="stat-label">{{ if $zh }}篇技术文章{{ else }}Articles{{ end }}</span></div>
+                <div class="stat"><span class="stat-num" data-count="{{ len $profile.achievements }}">{{ len $profile.achievements }}</span><span class="stat-label">{{ if $zh }}项能力证据{{ else }}Highlights{{ end }}</span></div>
+                <div class="stat"><span class="stat-num" data-count="{{ len $profile.progress }}">{{ len $profile.progress }}</span><span class="stat-label">{{ if $zh }}项进行中{{ else }}In progress{{ end }}</span></div></div></div>
         <div class="corner corner-bl" aria-hidden="true"><span>{{ $location }}</span><span>FOCUS: AI + BACKEND</span></div>
         <div class="corner corner-br" aria-hidden="true"><span>SIG:OK</span><span>★ REC</span></div>
     </section>

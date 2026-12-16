@@ -102,11 +102,17 @@ def check_player(browser, origin, language):
 
 
 def check_content(browser, origin):
-    page = browser.new_page(viewport={"width": 320, "height": 740})
+    page = browser.new_page(viewport={"width": 320, "height": 740}, reduced_motion="reduce")
     page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(origin + "/") else r.abort())
     article = "blog/ai-engineering-blog-content-system/"
     for lang in ("", "en/"):
         page.goto(origin + "/" + lang)
+        page.set_viewport_size({"width": 1440, "height": 900})
+        page.evaluate("document.fonts.ready")
+        page.set_viewport_size({"width": 320, "height": 740})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), lang
+        assert page.locator("[data-count]").evaluate_all(
+            "nodes => nodes.length > 0 && nodes.every(n => n.textContent === n.dataset.count)")
         links = page.locator(".card-actions a:first-child")
         catalog = json.loads(Path("public/catalog", "en.json" if lang else "zh.json").read_text(encoding="utf8"))
         expect(links).to_have_count(len(catalog["projects"]))
