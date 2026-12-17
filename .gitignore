@@ -6,6 +6,9 @@
 # Hugo Build Artifacts
 # ============================================================================
 
+/.content-studio/
+scripts/studio/__pycache__/
+
 # Generated site output
 public/
 

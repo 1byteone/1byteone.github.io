@@ -101,8 +101,8 @@
     <section class="et-about" id="about"><span>04 / ABOUT</span><h2>{{ if $zh }}{{ $site.identity.name }} <i>·</i> AI 应用开发工程师{{ else }}{{ $site.identity.name_en }} <i>·</i> AI application engineer{{ end }}</h2><p>{{ if $zh }}专注构建可理解、可验证、可持续维护的 AI 与后端系统。{{ else }}Building AI and backend systems that remain understandable, verifiable, and maintainable.{{ end }}</p><a href="{{ "about/" | relLangURL }}">{{ if $zh }}个人经历与联系方式{{ else }}Profile and contact{{ end }} <span aria-hidden="true">↗</span></a></section>
   </main>
   <div class="et-command-source" hidden>
-    <div data-terminal-source="projects">{{ range $projects }}<a href="{{ .RelPermalink }}" data-summary="{{ .Summary | plainify | htmlEscape }}" data-tags="{{ delimit .Params.tags "," }}">{{ .Title }}</a>{{ end }}</div>
-    <div data-terminal-source="logs">{{ range $posts }}<a href="{{ .RelPermalink }}" data-summary="{{ .Summary | plainify | htmlEscape }}" data-tags="{{ delimit .Params.tags "," }}">{{ .Title }}</a>{{ end }}</div>
+    <div data-terminal-source="projects">{{ range $projects }}<a href="{{ .RelPermalink }}" data-summary="{{ .Summary | plainify | htmlEscape }}" data-tags="{{ delimit (.Params.tags | default (slice)) "," }}">{{ .Title }}</a>{{ end }}</div>
+    <div data-terminal-source="logs">{{ range $posts }}<a href="{{ .RelPermalink }}" data-summary="{{ .Summary | plainify | htmlEscape }}" data-tags="{{ delimit (.Params.tags | default (slice)) "," }}">{{ .Title }}</a>{{ end }}</div>
     <div data-terminal-source="about"><a href="{{ "about/" | relLangURL }}">{{ if $zh }}{{ $site.identity.name }} · AI 应用开发工程师{{ else }}{{ $site.identity.name_en }} · AI application engineer{{ end }}</a></div>
     <div data-terminal-source="incidents"><a href="{{ "incidents/" | relLangURL }}" data-archive-only="true">{{ if $zh }}故障复盘目录{{ else }}Incident report archive{{ end }}</a></div>
     <div data-terminal-source="decisions"><a href="{{ "decisions/" | relLangURL }}" data-archive-only="true">{{ if $zh }}架构决策目录{{ else }}Architecture decision archive{{ end }}</a></div>

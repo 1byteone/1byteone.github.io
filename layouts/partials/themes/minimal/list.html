@@ -31,7 +31,7 @@
       <div class="paper-note-list paper-note-list-wide" data-note-results>
         {{- $pager := .Paginate $items 10 -}}
         {{- range $index, $post := $pager.Pages -}}
-          <a class="paper-note" href="{{ $post.RelPermalink }}" data-note-item data-search="{{ lower (printf "%s %s %s" $post.Title $post.Summary (delimit $post.Params.tags " ")) }}">
+          <a class="paper-note" href="{{ $post.RelPermalink }}" data-note-item data-search="{{ lower (printf "%s %s %s" $post.Title $post.Summary (delimit ($post.Params.tags | default (slice)) " ")) }}">
             <span class="paper-note-index">{{ printf "%02d" (add (mul (sub $pager.PageNumber 1) 10) (add $index 1)) }}</span>
             <span class="paper-note-copy"><span class="paper-note-meta"><time datetime="{{ $post.Date.Format "2006-01-02" }}">{{ $post.Date.Format "2006.01.02" }}</time><span aria-hidden="true">/</span><span>{{ with $post.Params.tags }}{{ index . 0 }}{{ else }}AI ENGINEERING{{ end }}</span></span><strong>{{ $post.Title }}</strong><span class="paper-note-summary">{{ $post.Summary | plainify | truncate 180 }}</span>{{ with $post.Params.tags }}<span class="paper-tags">{{ range first 4 . }}<span>{{ . }}</span>{{ end }}</span>{{ end }}</span>
             <span class="paper-note-arrow" aria-hidden="true">↗</span>

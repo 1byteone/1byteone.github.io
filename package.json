@@ -5,6 +5,8 @@
   "packageManager": "npm@10.9.3",
   "description": "AI Application Developer Portfolio - 1byteone",
   "scripts": {
+    "studio": "python scripts/studio/server.py --open",
+    "test:studio": "python scripts/studio/test_studio.py -v",
     "dev": "hugo server --disableFastRender",
     "build": "hugo --minify && npm run pagefind",
     "pagefind": "pagefind --site public"

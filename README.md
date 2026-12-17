@@ -10,6 +10,8 @@ GitHub Pages 只允许 `main` 部署。中英文首页默认展示个人档案�
 
 ## 公共内容管理
 
+**[打开本机内容工作室](docs/delivery/content-studio.md)**。安装依赖后在仓库根目录运行 `npm run studio`，在浏览器里编辑中英文文章和项目、管理图片、保存草稿、预览主题。确认后仅推送当前文稿及所引用的新图。
+
 [维护指南](docs/delivery/content-hub.md)包含项目、实验、资源、个人资料和导航的编辑入口。查看[内容目录](https://1byteone.github.io/library/)或[英文目录](https://1byteone.github.io/en/library/)。项目和文章详情可保留语言切换主题。
 
 ## 文章发布

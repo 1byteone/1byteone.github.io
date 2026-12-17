@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="studio" content="STUDIO_TOKEN">
+  <title>YOYO · 内容工作室</title>
+  <link rel="icon" href="/owl.png">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+  <button class="brand plain" id="home"><img src="/owl.png" alt="">YOYO <span>STUDIO</span></button>
+  <div class="spacer"></div>
+  <span class="local"><i></i>本机工作区</span><span id="branch" class="mono"></span>
+  <a class="site" href="https://1byteone.github.io/" rel="noreferrer" target="_blank">访问站点 ↗</a>
+</div></header>
+<main class="wrap">
+<section id="library">
+  <div class="banner">
+    <p class="eyebrow">PIXEL LAB　/　EDITORIAL</p>
+    <h1>内容工作室</h1>
+    <div class="hero-actions">
+      <button id="create" class="primary">＋ 新建内容</button>
+      <div class="choices" id="language" aria-label="内容语言">
+        <button data-language="zh" aria-pressed="true">中文</button><button data-language="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+  <div class="box">
+    <div class="tools">
+      <nav id="tabs" aria-label="内容类型"></nav>
+      <div class="search"><input id="search" type="search" placeholder="搜索标题、标签或网址" aria-label="搜索内容" autocomplete="off"><kbd>/</kbd></div>
+      <select id="order" aria-label="排序"><option value="new">日期从新到旧</option><option value="old">日期从旧到新</option><option value="title">按标题排序</option></select>
+    </div>
+    <div class="row headings"><span>标题</span><span class="labels">标签</span><span>状态</span><span class="date">内容日期</span><span></span></div>
+    <div id="rows" aria-live="polite"><p class="empty">正在读取内容…</p></div>
+    <footer><span id="pages"></span><div class="spacer"></div><button id="prev">上一页</button><button id="next">下一页</button></footer>
+  </div>
+</section>
+
+<section id="editor" hidden>
+  <div class="bar">
+    <button class="plain" id="back">← 内容库</button>
+    <span class="mono" id="path"></span><div class="spacer"></div>
+    <button id="settings">文稿设置</button><button id="save" title="Ctrl / ⌘ + S">保存草稿</button>
+    <button id="showTheme">主题预览</button><button id="publish" class="primary">发布 ↗</button>
+  </div>
+  <div id="warning" role="alert" hidden></div>
+  <div class="box writing">
+    <div class="tools">
+      <div id="format" aria-label="Markdown 排版">
+        <button data-format="h" title="二级标题">H2</button><button data-format="b" title="加粗"><b>B</b></button>
+        <button data-format="quote" title="引用">引用</button><button data-format="list" title="列表">列表</button>
+        <button data-format="code" title="代码块">&lt;/&gt;</button><button data-format="link">链接</button><button id="images">图片库</button>
+      </div>
+      <div class="spacer"></div>
+      <div class="choices" id="mode" aria-label="编辑布局">
+        <button data-mode="write">写作</button><button data-mode="split">双栏</button><button data-mode="read">排版</button>
+      </div>
+    </div>
+    <div id="panes">
+      <div class="source">
+        <textarea id="title" aria-label="标题" rows="1" maxlength="200" placeholder="给文稿起个标题"></textarea>
+        <textarea id="summary" aria-label="摘要" maxlength="1000" rows="2" placeholder="写一段摘要，显示在文章或项目列表中"></textarea>
+        <textarea id="body" aria-label="Markdown 正文" maxlength="600000" spellcheck="false" placeholder="用 Markdown 写作，或粘贴图片…"></textarea>
+      </div>
+      <article id="paper">
+        <p class="eyebrow" id="paperMeta"></p>
+        <h1 id="paperTitle"></h1><p id="paperSummary"></p>
+        <div id="markdown"></div>
+      </article>
+    </div>
+    <footer><span id="saved" role="status"></span><span class="mono" id="count"></span>
+      <div class="spacer"></div><button id="discard" class="plain danger">放弃草稿</button></footer>
+  </div>
+</section>
+</main>
+
+<dialog id="newDoc">
+  <form id="newForm">
+    <div class="dialog-title"><h2>新建内容</h2><button type="button" data-close aria-label="关闭">×</button></div>
+    <div class="pair"><label>类型<select id="kind"><option value="blog">文章</option><option value="projects">项目</option></select></label>
+    <label>语言<select id="lang"><option value="zh">中文</option><option value="en">English</option></select></label></div>
+    <label>网址标识<input id="slug" placeholder="例如 rag-evaluation" required maxlength="96" pattern="[a-z0-9]+(-[a-z0-9]+)*" autocomplete="off"></label>
+    <p class="hint">使用小写英文、数字和连字符。译文可沿用原文的网址标识。</p>
+    <div class="bottom"><button class="primary">开始写作 →</button></div>
+  </form>
+</dialog>
+<dialog id="options">
+  <div class="dialog-title"><h2>文稿设置</h2><button data-close aria-label="关闭">×</button></div>
+  <p class="mono" id="filePath"></p>
+  <label>内容日期<input type="date" required id="date"></label>
+  <label>标签<input id="tags" placeholder="用逗号分隔，例如 RAG, Agent"></label>
+  <label>译文关联键<input id="translationKey" placeholder="同名路径留空，不同路径填写相同的键"></label>
+  <div id="projectSettings">
+    <label>技术栈<input id="tech_stack" placeholder="Java, Spring Boot"></label>
+    <div class="pair"><label>担任角色<input id="role"></label><label>项目状态<input id="status"></label></div>
+  </div>
+  <label class="check"><input id="featured" type="checkbox">首页推荐</label>
+  <label class="check" id="pickedSetting"><input id="picked" type="checkbox">在文章目录中标为精选</label>
+  <div class="bottom"><button id="translate">打开另一语言版本</button><button data-close class="primary">完成</button></div>
+</dialog>
+<dialog id="media">
+  <div class="dialog-title"><h2>图片库</h2><button data-close aria-label="关闭">×</button></div>
+  <label id="drop">选择或拖入图片<input id="file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+  <p class="hint">JPG、PNG、WebP，最大 8 MB。上传保留原文件及元数据。仅随稿件发布引用的新图。</p>
+  <div id="thumbs"></div>
+  <label>替代文字<input id="alt" placeholder="简要描述图片内容"></label>
+  <div class="bottom"><button id="insert" class="primary" disabled>插入正文</button></div>
+</dialog>
+<dialog id="preview">
+  <div class="dialog-title"><h2>主题预览</h2><button data-close aria-label="关闭">×</button></div>
+  <div class="bar">
+    <select id="theme" aria-label="预览主题"></select>
+    <div class="choices" id="device"><button data-width="full" aria-pressed="true">桌面</button><button data-width="mobile" aria-pressed="false">手机</button></div>
+    <span class="hint">静态预览 · 脚本关闭</span>
+  </div>
+  <p id="previewState" class="empty" role="status"></p><iframe id="frame" sandbox="allow-same-origin" title="文稿主题预览" hidden></iframe>
+</dialog>
+<dialog id="release">
+  <div class="dialog-title"><h2>确认发布</h2><button data-close aria-label="关闭">×</button></div>
+  <h3 id="confirmTitle"></h3><p class="mono" id="target"></p>
+  <ul id="files"></ul>
+  <p class="hint" id="releaseInfo">将检查 Hugo 构建并推送此文稿到 origin/main。GitHub Pages 构建成功后公开可见。</p>
+  <div class="bottom"><button data-close>取消</button><button class="primary" id="confirm">确认并推送</button></div>
+</dialog>
+<dialog id="result">
+  <div class="dialog-title"><h2>已推送 GitHub</h2><button data-close aria-label="关闭">×</button></div>
+  <p id="published"></p>
+  <a href="https://github.com/1byteone/1byteone.github.io/actions/workflows/deploy.yml" target="_blank" rel="noreferrer">查看 Pages 部署进度 ↗</a>
+</dialog>
+<div id="notice" hidden role="alert"></div>
+</body>
+</html>

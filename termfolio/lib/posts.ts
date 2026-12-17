@@ -122,6 +122,8 @@ function calculateReadingTime(content: string): number {
 function renderBundleBlocks(markdown: string, slug: string): string {
   const media = (name: string) => `/blog/${slug}/${name}`
   return markdown
+    .replace(/(!\[(?:\\.|[^\]\\])*\]\()(images\/studio-[a-f0-9]{32}\.(?:jpg|png|webp))\)/g,
+      (_, start, name) => `${start}${media(name)})`)
     .replace(/{{< (rich-image|diagram) src="(images\/[\w.-]+)" alt="([^"]+)" caption="([^"]+)" >}}/g,
       (_, kind, src, alt, caption) =>
         `![${alt}](${media(src)})\n\n*${caption}*` + (kind === "diagram" ? "\n\n```mermaid" : ""))
