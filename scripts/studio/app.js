@@ -71,10 +71,18 @@ for (const dialog of document.querySelectorAll('dialog')) {
   dialog.oncancel = e => { if (dialog.inert) e.preventDefault(); };
 }
 
+const shared = key => key.startsWith('shared/');
+const lab = key => key.includes('/ai-lab/');
+const labLabels = {experiments: '实验', research: '研究', benchmarks: '评测'};
 const filters = {
   all: ['全部', () => true],
   blog: ['文章', row => row.key.includes('/blog/')],
   projects: ['项目', row => row.key.includes('/projects/')],
+  labs: ['实验', row => lab(row.key)],
+  resources: ['资源', row => row.kind === 'resources'],
+  demos: ['Demo', row => row.kind === 'demos'],
+  profile: ['个人资料', row => row.kind === 'profile'],
+  navigation: ['导航', row => row.kind === 'navigation'],
   drafts: ['草稿', row => row.rev || row.sourceDraft],
 };
 for (const [id, [name]] of Object.entries(filters)) {
@@ -87,7 +95,8 @@ for (const [id, [name]] of Object.entries(filters)) {
 
 function showRows() {
   if (!library) return;
-  const rows = library.rows.filter(row => row.key.startsWith(language + '/'));
+  const rows = library.rows.filter(row => shared(row.key) || row.key.startsWith(language + '/'));
+  const titleOf = row => language === 'en' && row.title_en || row.title || row.key.split('/').at(-1);
   press('language', 'language', language);
   press('tabs', 'tab', tab);
   for (const button of $('tabs').children) {
@@ -95,31 +104,32 @@ function showRows() {
   }
   const terms = $('search').value.trim().toLowerCase().split(/\s+/);
   const items = rows.filter(filters[tab][1]).filter(row => {
-    const text = [row.title, row.key, ...row.tags].join(' ').toLowerCase();
+    const text = [row.title, row.title_en, row.key, ...row.tags].join(' ').toLowerCase();
     return terms.every(term => text.includes(term));
   });
   if ($('order').value === 'old') items.reverse();
-  if ($('order').value === 'title') items.sort((a, b) => a.title.localeCompare(b.title, 'zh-CN'));
+  if ($('order').value === 'title') items.sort((a, b) => titleOf(a).localeCompare(titleOf(b), language));
   const total = Math.max(1, Math.ceil(items.length / perPage));
   page = Math.min(total, Math.max(1, page));
   $('prev').disabled = page === 1;
   $('next').disabled = page === total;
-  $('pages').textContent = '共 ' + items.length + ' 篇　' + page + ' / ' + total;
+  $('pages').textContent = '共 ' + items.length + ' 项　' + page + ' / ' + total;
   $('rows').replaceChildren();
   if (!items.length) $('rows').append(element('p', tab === 'drafts' && !$('search').value ? '还没有草稿。新建内容后，点击「保存草稿」留在本机。' : '没有匹配的内容，请更换搜索词或筛选条件。', 'empty'));
   for (const row of items.slice((page - 1) * perPage, page * perPage)) {
-    const project = filters.projects[1](row);
+    const kind = row.kind || row.key.split('/')[1];
+    const label = lab(row.key) ? labLabels[row.key.split('/')[2]] : filters[kind][0];
     const button = element('button', '', 'row');
-    button.title = row.title + ' · ' + row.key;
+    button.title = titleOf(row) + ' · ' + row.key;
     const name = element('span', '', 'name');
-    name.append(element('span', project ? '项目' : '文章', project ? 'kind project' : 'kind'),
-      element('strong', row.title || row.key.split('/')[2]));
+    name.append(element('span', label, 'kind ' + (kind === 'projects' ? 'project' : kind)),
+      element('strong', titleOf(row)));
     const labels = element('span', '', 'labels');
-    for (const tag of row.tags.slice(0, 3)) labels.append(element('span', tag, 'tag'));
+    for (const tag of row.tags.filter(Boolean).slice(0, 3)) labels.append(element('span', tag, 'tag'));
     const draft = filters.drafts[1](row);
-    const state = row.conflict ? '有冲突' : row.rev ? '本地草稿' : draft ? '源稿' : '已收录';
+    const state = row.conflict ? '有冲突' : row.rev ? '本地草稿' : row.hidden ? '已隐藏' : draft ? '源稿' : '已收录';
     button.append(name, labels, element('span', state, 'state' + (row.conflict ? ' bad' : draft ? ' draft' : '')),
-      element('span', row.date, 'date'), element('span', '→', 'arrow'));
+      element('span', row.date || '中英共用', 'date'), element('span', '→', 'arrow'));
     button.onclick = () => run(() => openDoc(row.key));
     $('rows').append(button);
   }
@@ -139,9 +149,180 @@ for (const [id, delta] of [['prev', -1], ['next', 1]]) {
   $(id).onclick = () => { page += delta; showRows(); $('tabs').scrollIntoView({block: 'nearest'}); };
 }
 
+const fieldLabels = {
+  title: '中文标题', title_en: '英文标题', type: '中文类型', type_en: '英文类型',
+  description: '中文说明', description_en: '英文说明', category: '资源分类', icon: '图标',
+  url: '资源网址 · HTTPS', zh: '中文名称', en: '英文名称', theme: '所属主题', target: '站内目标',
+  name: '中文姓名', name_en: '英文姓名', role: '职业', role_en: '职业 · EN',
+  bio: '个人简介', bio_en: '个人简介 · EN', location: '所在地', location_en: '所在地 · EN',
+  skills: '技能 · 逗号分隔', email: '公开邮箱', github: 'GitHub 主页', github_label: 'GitHub 显示名称',
+  draft: '从公开目录隐藏', rows: '分区顺序与名称',
+};
+
+function field(name, value, options, label = fieldLabels[name]) {
+  const wrap = element('label', label);
+  let input;
+  if (options) {
+    input = element('select');
+    for (const [id, title] of Object.entries(options)) input.add(new Option(title, id));
+  } else if (name.startsWith('description') || name.startsWith('bio')) {
+    input = element('textarea');
+    input.rows = 3;
+    input.maxLength = 2000;
+  } else {
+    input = element('input');
+    input.type = name === 'email' ? 'email' : ['url', 'github'].includes(name) ? 'url' : 'text';
+  }
+  input.name = name;
+  input.value = Array.isArray(value) ? value.join(', ') : value ?? '';
+  wrap.append(input);
+  return wrap;
+}
+
+function readGroup(node) {
+  return Object.fromEntries(Array.from(node.querySelectorAll('[name]'), input =>
+    [input.name, input.type === 'checkbox' ? input.checked : input.value]));
+}
+
+function recordValues() {
+  if (doc.kind === 'navigation') {
+    return {rows: Array.from($('navRows').children, row => ({key: row.dataset.key, ...readGroup(row)}))};
+  }
+  const values = readGroup($('recordFields'));
+  if (doc.kind === 'profile') values.skills = values.skills.split(/[,，]/).map(x => x.trim()).filter(Boolean);
+  return values;
+}
+
+function navRows(items) {
+  const group = element('ol');
+  group.id = 'navRows';
+  const announce = element('p', '', 'hint');
+  announce.setAttribute('role', 'status');
+  function sync() {
+    Array.from(group.children).forEach((row, i) => {
+      row.querySelector('.position').textContent = String(i + 1).padStart(2, '0') + ' / ' + row.dataset.key;
+      row.querySelector('.up').disabled = i === 0;
+      row.querySelector('.down').disabled = i === items.length - 1;
+    });
+  }
+  for (const item of items) {
+    const row = element('li');
+    row.dataset.key = item.key;
+    const moves = element('div', '', 'moves');
+    for (const [direction, label] of [['up', '↑ 上移'], ['down', '↓ 下移']]) {
+      const button = element('button', label, direction);
+      button.setAttribute('aria-label', label + ' ' + item.key);
+      button.onclick = () => {
+        if (direction === 'up') group.insertBefore(row, row.previousElementSibling);
+        else group.insertBefore(row.nextElementSibling, row);
+        sync();
+        (button.disabled ? moves.querySelector(':enabled') : button).focus();
+        announce.textContent = row.querySelector('[name=zh]').value + ' 已移至第 ' +
+          (Array.from(group.children).indexOf(row) + 1) + ' 位';
+        changed();
+      };
+      moves.append(button);
+    }
+    row.append(element('span', '', 'position mono'), field('zh', item.zh), field('en', item.en), moves);
+    group.append(row);
+  }
+  sync();
+  $('recordFields').append(group, announce);
+}
+
+function showRecord() {
+  const {kind, values} = doc;
+  const hints = {
+    resources: '中英文目录、Alxian 和 BlogGPT 资源页共用此条目。',
+    demos: '填写主题首页下的相对路径，例如 playground/ 或 ?mode=agent#lab。预览时会核对双语页面和锚点。',
+    profile: '这里的资料会公开展示。修改 GitHub 主页后，关联资源会同步更新。',
+    navigation: '调整中英文公共目录的分区名称和顺序。分区链接保持不变，各主题的专属菜单独立维护。',
+  };
+  $('recordTitle').textContent = (doc.exists ? '编辑' : '新建') + filters[kind][0];
+  $('recordKey').textContent = doc.path + '　/　' + doc.key.split('/').at(-1);
+  $('recordHint').textContent = hints[kind];
+  const fields = $('recordFields');
+  fields.replaceChildren();
+  const pair = (...items) => {
+    const group = element('div', '', 'pair');
+    group.append(...items);
+    fields.append(group);
+  };
+  const input = (name, opts) => field(name, values[name], opts);
+  if (kind === 'navigation') navRows(values.rows);
+  if (kind === 'profile') {
+    for (const key of ['name', 'role', 'location', 'bio']) pair(input(key), input(key + '_en'));
+    fields.append(input('skills'));
+    pair(input('github'), input('email'));
+  }
+  if (kind === 'resources') {
+    pair(input('title'), input('title_en'));
+    pair(input('type'), input('type_en'));
+    pair(input('description'), input('description_en'));
+    const labels = {tool: '工具', ai: 'AI', frontend: '前端', 'site.svg': '网站', 'github.svg': 'GitHub',
+      'vue.svg': 'Vue', 'docs.svg': '文档'};
+    const choices = list => Object.fromEntries(list.map(id => [id, labels[id] || id]));
+    pair(input('category', choices(library.categories)), input('icon', choices(library.icons)));
+    fields.append(doc.linked ? element('p', '链接跟随个人资料中的 GitHub 主页。', 'hint') : input('url'));
+  }
+  if (kind === 'demos') {
+    pair(input('zh'), input('en'));
+    pair(input('theme', {'': '选择已注册主题', ...library.themes}), input('target'));
+  }
+  if ('draft' in values) {
+    const wrap = element('label', '', 'check visibility');
+    const hide = element('input');
+    hide.type = 'checkbox';
+    hide.name = 'draft';
+    hide.checked = values.draft;
+    wrap.append(hide, '从公开目录隐藏');
+    fields.append(wrap, element('p', '隐藏后仍会提交到公开仓库。未准备公开的内容请只保存草稿。', 'hint'));
+  }
+  if (!doc.exists) requestAnimationFrame(() => fields.querySelector('input')?.focus());
+}
+
+const labId = () => doc.key.includes('/research/') ? 'research_id' : 'experiment_id';
+function addMetric(metric) {
+  const row = element('div', '', 'metric');
+  const remove = element('button', '移除', 'plain danger');
+  remove.onclick = () => { row.remove(); changed(); };
+  row.append(field('name', metric.name, null, '指标名称'), field('value', metric.value, null, '数值'),
+    field('unit', metric.unit, null, '单位'), remove);
+  $('metrics').append(row);
+  return row;
+}
+$('addMetric').onclick = () => {
+  addMetric({}).querySelector('input').focus();
+  changed();
+};
+
+function showDiff(changes) {
+  const box = $('changes');
+  box.replaceChildren();
+  function pretty(key, value) {
+    if (value == null) return '新增';
+    if (key === 'rows') return value.map(r => r.key + ' · ' + r.zh + ' / ' + r.en).join('\n');
+    if (typeof value === 'boolean') return value ? '隐藏' : '显示';
+    return Array.isArray(value) ? value.join('、') : value;
+  }
+  for (const {field, old, new: next} of changes) {
+    const row = element('div');
+    row.append(element('strong', fieldLabels[field] || field), element('del', pretty(field, old)),
+      element('ins', pretty(field, next)));
+    box.append(row);
+  }
+}
+
 function current() {
   const data = { key: doc.key, rev: doc.rev, base: doc.base };
+  if (shared(doc.key)) return {...data, values: recordValues()};
+  if (lab(doc.key)) {
+    data[labId()] = $('recordId').value;
+    for (const id of ['model', 'dataset', 'method']) data[id] = $(id).value;
+    data.metrics = Array.from($('metrics').children, row => readGroup(row));
+  }
   for (const id of inputs) data[id] = $(id).value;
+  if (lab(doc.key)) data.status = $('labStatus').value;
   for (const id of lists) data[id] = $(id).value.split(/[,，]/).map(x => x.trim()).filter(Boolean);
   for (const id of flags) data[id] = $(id).checked;
   return data;
@@ -162,8 +343,35 @@ async function openDoc(key, creating = false, translationKey = '') {
   }
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
   doc = next;
-  language = key.split('/')[0];
+  if (!shared(key)) language = key.split('/')[0];
   dirty = false;
+  generation++;
+  clearTimeout(renderTimer);
+  $('path').textContent = key;
+  $('filePath').textContent = doc.path;
+  $('library').hidden = $('record').hidden = true;
+  $('editor').hidden = false;
+  $('notice').hidden = true;
+  $('panes').hidden = $('settings').hidden = $('writeTools').hidden = $('count').hidden = shared(key);
+  $('showTheme').textContent = shared(key) ? '目录预览' : lab(key) ? '实验预览' : '主题预览';
+  window.scrollTo(0, 0);
+  status();
+  if (shared(key)) {
+    $('record').hidden = false;
+    showRecord();
+    return;
+  }
+  $('labSettings').hidden = !lab(key);
+  $('stackSetting').hidden = key.includes('/blog/');
+  $('projectSettings').hidden = !key.includes('/projects/');
+  $('pickedSetting').hidden = !key.includes('/blog/');
+  if (lab(key)) {
+    $('recordId').value = doc[labId()];
+    $('labStatus').value = doc.status;
+    for (const id of ['model', 'dataset', 'method']) $(id).value = doc[id];
+    $('metrics').replaceChildren();
+    for (const metric of doc.metrics) addMetric(metric);
+  }
   for (const id of inputs) $(id).value = doc[id];
   for (const id of lists) $(id).value = doc[id].join(', ');
   for (const id of flags) $(id).checked = doc[id];
@@ -171,12 +379,6 @@ async function openDoc(key, creating = false, translationKey = '') {
     $('translationKey').value = translationKey;
     dirty = true;
   }
-  $('path').textContent = key;
-  $('filePath').textContent = 'content/' + key + '/index.md';
-  $('projectSettings').hidden = key.includes('/blog/');
-  $('pickedSetting').hidden = !$('projectSettings').hidden;
-  $('library').hidden = true;
-  $('editor').hidden = false;
   $('markdown').replaceChildren();
   $('body').scrollTop = $('paper').scrollTop = 0;
   $('notice').hidden = true;
@@ -199,11 +401,20 @@ async function goHome() {
 }
 $('back').onclick = $('home').onclick = () => run(goHome);
 $('create').onclick = () => {
-  $('kind').value = tab === 'projects' ? 'projects' : 'blog';
+  $('kind').value = tab === 'labs' ? 'ai-lab/experiments' :
+    ['projects', 'resources', 'demos'].includes(tab) ? tab : 'blog';
   $('lang').value = language;
+  $('kind').onchange();
   $('slug').value = '';
   $('newDoc').showModal();
   $('slug').focus();
+};
+$('kind').onchange = () => {
+  const both = ['resources', 'demos'].includes($('kind').value);
+  $('lang').disabled = both;
+  if (both || $('lang').value === 'shared') $('lang').value = both ? 'shared' : language;
+  $('slugLabel').textContent = both ? '唯一 ID' : '网址标识';
+  $('newHint').textContent = '使用小写英文、数字和连字符。' + (both ? '两种语言共用一个 ID，创建后固定。' : '译文可沿用原文的网址标识。');
 };
 $('newForm').onsubmit = e => {
   e.preventDefault();
@@ -219,7 +430,7 @@ $('translate').onclick = () => run(async () => {
   const lang = language === 'zh' ? 'en' : 'zh';
   const key = lang + doc.key.slice(2);
   const other = doc.translationKey && library.rows.find(row =>
-    row.key.startsWith(lang + '/' + doc.key.split('/')[1] + '/') && row.translationKey === doc.translationKey);
+    row.key.startsWith(lang + doc.key.slice(2, doc.key.lastIndexOf('/') + 1)) && row.translationKey === doc.translationKey);
   await openDoc(other?.key || key, false, doc.translationKey);
 });
 async function save() {
@@ -237,6 +448,7 @@ $('discard').onclick = () => run(async () => {
 });
 
 function updatePaper() {
+  if (!doc || shared(doc.key)) return;
   const version = ++generation;
   clearTimeout(renderTimer);
   $('count').textContent = $('body').value.replace(/\s/g, '').length.toLocaleString() + ' 字符';
@@ -261,14 +473,14 @@ function setLayout(mode) {
   updatePaper();
 }
 for (const button of $('mode').children) button.onclick = () => setLayout(button.dataset.mode);
-mobile.onchange = () => { if (doc) setLayout(layout); };
+mobile.onchange = () => { if (doc && !shared(doc.key)) setLayout(layout); };
 function changed() {
   $('title').value = $('title').value.replace(/[\r\n]+/g, ' ');
   dirty = true;
   status();
   updatePaper();
 }
-for (const id of [...inputs, ...lists, ...flags]) $(id).oninput = changed;
+for (const id of [...inputs, ...lists, ...flags, 'labSettings', 'record']) $(id).oninput = changed;
 
 function insert(text, offset = text.length, length = 0) {
   if (layout === 'read') setLayout('write');
@@ -387,7 +599,7 @@ async function buildPreview() {
   $('frame').removeAttribute('src');
   $('theme').disabled = true;
   $('previewState').hidden = false;
-  $('previewState').textContent = '正在用 Hugo 生成当前文稿的主题预览…';
+  $('previewState').textContent = '正在构建隔离预览，请稍候…';
   try {
     const result = await api('preview', {...current(), theme: $('theme').value});
     if (version !== previewVersion) return;
@@ -403,12 +615,15 @@ async function buildPreview() {
 $('showTheme').onclick = () => {
   const previous = $('theme').value;
   $('theme').replaceChildren();
-  for (const [id, label] of Object.entries(library.themes)) {
+  const both = shared(doc.key);
+  const choices = both ? {zh: '中文目录', en: '英文目录'} : lab(doc.key) ? {'ai-lab': 'AI Lab'} : library.themes;
+  $('preview').querySelector('h2').textContent = $('showTheme').textContent;
+  for (const [id, label] of Object.entries(choices)) {
     const disabled = id === 'termfolio' && doc.key.startsWith('zh/blog/');
     const option = new Option(label + (disabled ? '（中文文章需 Next.js 构建）' : ''), id);
     option.disabled = disabled;
     $('theme').add(option);
-    if (!disabled && previous === id) option.selected = true;
+    if (!disabled && (both ? language : previous) === id) option.selected = true;
   }
   $('preview').showModal();
   buildPreview();
@@ -432,7 +647,8 @@ $('publish').onclick = () => run(async () => {
   const result = await api('review', {key, rev, base});
   review = {key, rev, base, head: result.head, confirm: key, ticket: result.ticket};
   $('confirmTitle').textContent = title;
-  $('target').textContent = 'origin/main · ' + result.head.slice(0, 8) + ' → content/' + key + '/';
+  $('target').textContent = 'origin/main · ' + result.head.slice(0, 8) + ' → ' + key;
+  showDiff(result.changes);
   $('files').replaceChildren(...result.files.map(file => element('li', file)));
   $('releaseInfo').textContent = result.branch === 'main' ? releaseHint : '当前分支为 ' + result.branch + '。请在同步后的 main 分支发布。';
   $('confirm').disabled = result.branch !== 'main';

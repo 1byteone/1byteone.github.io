@@ -14,8 +14,10 @@ from urllib.parse import unquote, urlsplit
 
 from bs4 import BeautifulSoup
 
-from content import Store, Problem, checked, render, require, safe
-from publishing import Preview, git, publish
+from common import Problem, checked, require, safe
+from content import Store, render
+from publishing import Preview, fingerprint, git, publish
+from records import ICONS, CATEGORIES
 
 HERE = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
@@ -37,7 +39,8 @@ class Studio:
 
     def call(self, action, d):
         if action == "library":
-            return dict(rows=self.store.library(), branch=git(self.store.repo, "branch", "--show-current"),
+            return dict(rows=self.store.library(), icons=ICONS, categories=CATEGORIES,
+                        branch=git(self.store.repo, "branch", "--show-current"),
                         head=git(self.store.repo, "rev-parse", "HEAD"),
                         themes={k: t["label_zh"] for k, t in self.preview.themes.items()})
         if action == "load":
@@ -47,8 +50,8 @@ class Studio:
         if action == "media":
             return self.store.media(d["key"])
         if action == "preview":
-            self.store.compare(d)
-            files = self.store.bundle(d, preview=True)
+            current = self.store.compare(d)
+            files, _ = self.store.plan({**current, **d}, preview=True)
             return {"url": self.preview.build(d["key"], files, d["theme"])}
         with self.lock:
             if action == "save":
@@ -61,18 +64,18 @@ class Studio:
             if action == "review":
                 saved = self.store.compare(d)
                 require(saved["rev"], "请先保存草稿。")
-                files = self.store.bundle(saved)
+                files, changes = self.store.plan(saved)
                 head = git(self.store.repo, "rev-parse", "HEAD")
                 branch = git(self.store.repo, "branch", "--show-current")
                 ticket = secrets.token_urlsafe(24)
                 if len(self.tickets) >= 32:
                     self.tickets.pop(next(iter(self.tickets)))
-                self.tickets[ticket] = (saved["key"], saved["rev"], head)
-                return dict(files=sorted(files), head=head, branch=branch, ticket=ticket)
+                self.tickets[ticket] = ((saved["key"], saved["rev"], head), fingerprint(files))
+                return dict(files=sorted(files), changes=changes, head=head, branch=branch, ticket=ticket)
             if action == "publish":
                 expected = self.tickets.pop(d.get("ticket"), None)
-                require(expected == (d["key"], d["rev"], d["head"]), "请重新核对发布清单。", 409)
-                return publish(self.store, self.preview, d)
+                require(expected and expected[0] == (d["key"], d["rev"], d["head"]), "请重新核对发布清单。", 409)
+                return publish(self.store, self.preview, d, expected[1])
         raise Problem("未知操作。", 404)
 
 
@@ -81,10 +84,20 @@ def snapshot(view):
     page = BeautifulSoup(view.page.read_bytes(), "html.parser", from_encoding="utf8")
     for node in page.select("script, iframe, embed, object, base, meta[http-equiv], link:not([rel~=stylesheet])"):
         node.decompose()
+    # Keep draft previews offline, including optional AI Lab math styles.
+    for stylesheet in page.select("link[href]"):
+        url = urlsplit(stylesheet["href"])
+        if (url.scheme or url.netloc) and (url.scheme + "://" + url.netloc) != view.origin:
+            stylesheet.decompose()
     for node in page.select("a, area, form, button, input, select, textarea"):
         node.attrs.pop("href", None)
         if node.name not in ("a", "area", "form"):
             node["disabled"] = ""
+    if view.focus:
+        entry = page.find(attrs={"data-entry": view.focus})
+        require(entry, "预览找不到对应条目。")
+        entry["id"] = "studio-focus"
+        entry["style"] = "outline: 2px solid currentColor; outline-offset: 5px; scroll-margin-top: 12vh"
     directory = view.page.parent.relative_to(view.output).as_posix().removeprefix("reader-exports/")
     page.head.insert(0, page.new_tag("base", href=f"/{directory}/"))
     return page.encode("utf8")
@@ -155,8 +168,8 @@ class Handler(BaseHTTPRequestHandler):
         if path in ASSETS:
             return self.file(ASSETS[path])
         if path.startswith("/media/"):
-            lang, kind, slug, name = path[7:].split("/", 3)
-            return self.file(app.store.image(checked("/".join([lang, kind, slug])), name))
+            key, _, name = path[7:].rpartition("/images/")
+            return self.file(app.store.image(checked(key), "images/" + name))
         raise Problem("找不到页面。", 404)
 
     def dispatch(self, post):

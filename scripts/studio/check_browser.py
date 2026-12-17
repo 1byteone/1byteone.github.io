@@ -13,7 +13,7 @@ from server import servers
 from test_studio import ROOT, KEY, init_fixture
 
 
-def check(browser, origin, repo, remote, report, full):
+def check(browser, origin, repo, remote, report, full, shared=False):
     errors = []
 
     def visit(w, h):
@@ -30,6 +30,11 @@ def check(browser, origin, repo, remote, report, full):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), name
         if report:
             page.screenshot(path=report / (name + ".png"))
+
+    if shared:
+        check_shared(visit, capture, repo, remote, full)
+        assert not errors, errors
+        return
 
     for w, h in [(1440, 900), (768, 1024), (664, 524), (390, 844)]:
         page = visit(w, h)
@@ -163,10 +168,189 @@ def check(browser, origin, repo, remote, report, full):
     assert not errors, errors
 
 
+def check_shared(visit, capture, repo, remote, full):
+    """Exercise public record forms without ever contacting a real Git remote."""
+    assert Path(git(repo, "remote", "get-url", "--push", "--all", "origin")).resolve() == remote.resolve()
+    for w, h in [(1440, 900), (768, 1024), (664, 524), (390, 844)]:
+        page = visit(w, h)
+        page.click("[data-tab=navigation]")
+        page.click("#rows button")
+        rows = page.locator("#navRows li")
+        expect(rows).to_have_count(5)
+        move = rows.nth(1).locator(".up")
+        if w < 900:
+            move.tap()
+        else:
+            move.press("Enter")
+        expect(rows.first).to_have_attribute("data-key", "labs")
+        expect(rows.first.locator(".up")).to_be_disabled()
+        expect(rows.first.locator(".down")).to_be_focused()
+        capture(page, f"navigation-{w}")
+        page.once("dialog", lambda dialog: dialog.accept())
+        page.click("#back")
+        page.click("[data-tab=profile]")
+        page.click("#rows button")
+        expect(page.locator("#recordFields [name]")).to_have_count(11)
+        capture(page, f"profile-{w}")
+        page.click("#back")
+        page.click("[data-tab=resources]")
+        page.click("#rows button[title*='resources/github']")
+        expect(page.locator("#recordFields [name=url]")).to_have_count(0)
+        capture(page, f"linked-{w}")
+        page.close()
+        print(f"Shared layout, keyboard/touch {w} × {h} OK", flush=True)
+
+    page = visit(1440, 900)
+    site = repo / "data/site.yaml"
+    initial = site.read_bytes()
+
+    def select(tab, term=""):
+        page.click(f"[data-tab={tab}]")
+        page.fill("#search", term)
+        page.click("#rows button")
+
+    def save():
+        page.keyboard.press("Control+s")
+        expect(page.locator("#saved")).to_contain_text("已保存", timeout=15000)
+
+    def preview(selector, mark, name, language=None):
+        if not page.is_visible("#preview"):
+            page.click("#showTheme")
+        theme = page.locator("#theme")
+        expect(theme).to_be_enabled(timeout=390000)
+        if language and theme.input_value() != language:
+            theme.select_option(language)
+            expect(theme).to_be_enabled(timeout=390000)
+        assert not page.is_visible("#previewState"), page.inner_text("#previewState")
+        frame = page.frame_locator("#frame")
+        expect(frame.locator("a[href],script")).to_have_count(0)
+        target = frame.locator(selector)
+        expect(target).to_contain_text(mark)
+        target.scroll_into_view_if_needed()
+        capture(page, name)
+        print(name, "OK", flush=True)
+
+    select("navigation")
+    page.click("#navRows li:nth-child(2) .up")
+    page.fill("#navRows li:first-child [name=zh]", "实验工作台")
+    page.fill("#navRows li:first-child [name=en]", "Experiments QA")
+    save()
+    if full:
+        preview(".lib-nav a:first-child", "实验工作台", "navigation-preview")
+        page.keyboard.press("Escape")
+    page.click("#back")
+    select("profile")
+    page.fill("#recordFields [name=bio]", "隔离资料测试")
+    page.fill("#recordFields [name=bio_en]", "Isolated profile QA")
+    save()
+    if full:
+        preview("#studio-focus", "隔离资料测试", "profile-zh")
+        preview("#studio-focus", "Isolated profile QA", "profile-en", "en")
+        page.click("#preview [data-close]")
+    page.click("#publish")
+    expect(page.locator("#files")).to_have_text("data/site.yaml")
+    expect(page.locator("#changes ins")).to_have_count(2)
+    expect(page.locator("#changes")).not_to_contain_text("实验工作台")
+    capture(page, "review")
+    assert site.read_bytes() == initial
+    if full:
+        page.click("#confirm")
+        expect(page.locator("#result")).to_be_visible(timeout=210000)
+        expect(page.locator("#published")).to_contain_text("本地已同步")
+        assert git(remote, "diff", "--name-only", "main^", "main") == "data/site.yaml"
+        assert "隔离资料测试" in site.read_text("utf8") and "实验工作台" not in site.read_text("utf8")
+        page.click("#result [data-close]")
+        print("Isolated profile published without navigation OK", flush=True)
+    else:
+        page.click("#release [data-close]")
+        page.click("#back")
+    select("navigation")
+    expect(page.locator("#navRows li:first-child [name=zh]")).to_have_value("实验工作台")
+    expect(page.locator("#warning")).to_be_hidden()
+    page.click("#back")
+
+    page.click("[data-tab=resources]")
+    page.click("#create")
+    expect(page.locator("#lang")).to_be_disabled()
+    page.fill("#slug", "qa-source")
+    page.click("#newForm .primary")
+    for name, value in dict(title="参考资料测试", title_en="QA resource", type="手册", type_en="Manual",
+                            description="隔离资源", description_en="Fixture", url="https://example.org/").items():
+        page.fill(f"#recordFields [name={name}]", value)
+    capture(page, "resource")
+    save()
+    if full:
+        preview("#studio-focus", "参考资料测试", "resource-preview")
+        page.click("#preview [data-close]")
+    page.check("#recordFields [name=draft]")
+    save()
+    page.click("#back")
+    page.click("[data-language=en]")
+    select("resources", "QA resource")
+    expect(page.locator("#recordFields [name=draft]")).to_be_checked()
+    page.uncheck("#recordFields [name=draft]")
+    save()
+    page.click("#back")
+    select("demos", "pixel-agent")
+    page.fill("#recordFields [name=en]", "Agent QA")
+    save()
+    capture(page, "demo")
+    if full:
+        preview("#studio-focus", "Agent QA", "demo-preview")
+        page.click("#preview [data-close]")
+    page.click("#back")
+    page.click("[data-language=zh]")
+    if full:
+        select("labs", "RES-2026-001")
+        preview(".al-metadata", "RES-2026-001", "research-preview")
+        page.click("#preview [data-close]")
+        page.click("#back")
+    select("labs", "retrieval-evaluation-plan")
+    page.click("#settings")
+    expect(page.locator("#filePath")).to_contain_text("retrieval-evaluation-plan.md")
+    page.select_option("#labStatus", "running")
+    page.click("#addMetric")
+    page.fill("#metrics [name=name]", "MRR")
+    page.fill("#metrics [name=value]", "0.83")
+    capture(page, "lab-settings")
+    page.click("#options .primary")
+    if full:
+        page.click("#body")
+        page.keyboard.press("Control+End")
+        page.click("#images")
+        expect(page.locator("#file")).to_be_enabled()
+        page.set_input_files("#file", ROOT / "assets/ai-pixel-world/owl.png")
+        page.fill("#alt", "实验记录插图")
+        page.click("#insert")
+        page.locator("#markdown img").last.evaluate("img => img.decode()")
+    save()
+    if full:
+        preview(".al-metadata", "0.83", "lab-preview")
+        frame = page.frame_locator("#frame")
+        illustration = frame.get_by_alt_text("实验记录插图")
+        illustration.scroll_into_view_if_needed()
+        illustration.evaluate("img => img.decode()")
+        assert illustration.evaluate("img => img.naturalWidth > 0")
+        capture(page, "lab-image")
+        page.click("#preview [data-close]")
+    page.click("#publish")
+    expect(page.locator("#files li")).to_have_count(2 if full else 1)
+    if full:
+        expect(page.locator("#files")).to_contain_text("/retrieval-evaluation-plan/images/studio-")
+    expect(page.locator("#files")).to_contain_text("retrieval-evaluation-plan.md")
+    page.click("#release [data-close]")
+    page.click("#settings")
+    page.click("#translate")
+    expect(page.locator("#path")).to_contain_text("en/ai-lab/experiments/retrieval-evaluation-plan")
+    page.close()
+    print("Shared drafts, editing, review and translation OK", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--report", type=Path)
     parser.add_argument("--full", action="store_true")
+    parser.add_argument("--shared", action="store_true", help="Run the shared data and AI Lab workflow")
     args = parser.parse_args()
     if args.report:
         args.report.mkdir(parents=True, exist_ok=True)
@@ -183,7 +367,7 @@ def main():
             threading.Thread(target=admin.serve_forever, daemon=True).start()
             browser = pw.chromium.launch(channel="chrome")
             try:
-                check(browser, admin.origin, repo, remote, args.report, args.full)
+                check(browser, admin.origin, repo, remote, args.report, args.full, args.shared)
             finally:
                 browser.close()
                 admin.shutdown()

@@ -49,7 +49,14 @@
   </div>
   <div id="warning" role="alert" hidden></div>
   <div class="box writing">
-    <div class="tools">
+    <section id="record" hidden aria-labelledby="recordTitle">
+      <div class="record-intro">
+        <p class="eyebrow" id="recordKey"></p>
+        <h1 id="recordTitle"></h1><p id="recordHint"></p>
+      </div>
+      <div id="recordFields"></div>
+    </section>
+    <div class="tools" id="writeTools">
       <div id="format" aria-label="Markdown 排版">
         <button data-format="h" title="二级标题">H2</button><button data-format="b" title="加粗"><b>B</b></button>
         <button data-format="quote" title="引用">引用</button><button data-format="list" title="列表">列表</button>
@@ -63,7 +70,7 @@
     <div id="panes">
       <div class="source">
         <textarea id="title" aria-label="标题" rows="1" maxlength="200" placeholder="给文稿起个标题"></textarea>
-        <textarea id="summary" aria-label="摘要" maxlength="1000" rows="2" placeholder="写一段摘要，显示在文章或项目列表中"></textarea>
+        <textarea id="summary" aria-label="摘要" maxlength="1000" rows="2" placeholder="写一段摘要，显示在内容列表中"></textarea>
         <textarea id="body" aria-label="Markdown 正文" maxlength="600000" spellcheck="false" placeholder="用 Markdown 写作，或粘贴图片…"></textarea>
       </div>
       <article id="paper">
@@ -81,10 +88,13 @@
 <dialog id="newDoc">
   <form id="newForm">
     <div class="dialog-title"><h2>新建内容</h2><button type="button" data-close aria-label="关闭">×</button></div>
-    <div class="pair"><label>类型<select id="kind"><option value="blog">文章</option><option value="projects">项目</option></select></label>
-    <label>语言<select id="lang"><option value="zh">中文</option><option value="en">English</option></select></label></div>
-    <label>网址标识<input id="slug" placeholder="例如 rag-evaluation" required maxlength="96" pattern="[a-z0-9]+(-[a-z0-9]+)*" autocomplete="off"></label>
-    <p class="hint">使用小写英文、数字和连字符。译文可沿用原文的网址标识。</p>
+    <div class="pair"><label>类型<select id="kind"><option value="blog">文章</option><option value="projects">项目</option>
+      <option value="ai-lab/experiments">实验</option><option value="ai-lab/research">研究</option>
+      <option value="ai-lab/benchmarks">评测</option><option value="resources">资源</option>
+      <option value="demos">Demo</option></select></label>
+    <label>语言<select id="lang"><option value="zh">中文</option><option value="en">English</option><option value="shared" hidden>中英双语</option></select></label></div>
+    <label><span id="slugLabel">网址标识</span><input id="slug" placeholder="例如 rag-evaluation" required maxlength="96" pattern="[a-z0-9]+(-[a-z0-9]+)*" autocomplete="off"></label>
+    <p class="hint" id="newHint"></p>
     <div class="bottom"><button class="primary">开始写作 →</button></div>
   </form>
 </dialog>
@@ -94,9 +104,23 @@
   <label>内容日期<input type="date" required id="date"></label>
   <label>标签<input id="tags" placeholder="用逗号分隔，例如 RAG, Agent"></label>
   <label>译文关联键<input id="translationKey" placeholder="同名路径留空，不同路径填写相同的键"></label>
+  <label id="stackSetting">技术栈<input id="tech_stack" placeholder="Java, Spring Boot"></label>
   <div id="projectSettings">
-    <label>技术栈<input id="tech_stack" placeholder="Java, Spring Boot"></label>
     <div class="pair"><label>担任角色<input id="role"></label><label>项目状态<input id="status"></label></div>
+  </div>
+  <div id="labSettings">
+    <div class="pair">
+      <label>记录编号<input id="recordId" placeholder="选填"></label>
+      <label>工作状态<select id="labStatus">
+        <option value="">默认</option><option value="planned">待执行</option><option value="running">进行中</option>
+        <option value="completed">已完成</option><option value="failed">失败复盘</option>
+        <option value="archived">已归档</option><option value="published">已发布</option>
+      </select></label>
+    </div>
+    <p class="hint">状态用于展示进度。保存草稿只会写入本机。</p>
+    <label>模型<input id="model"></label><label>数据集<input id="dataset"></label><label>方法<input id="method"></label>
+    <div class="bar metrics-heading"><strong>评测指标</strong><div class="spacer"></div><button id="addMetric">＋ 添加指标</button></div>
+    <div id="metrics"></div>
   </div>
   <label class="check"><input id="featured" type="checkbox">首页推荐</label>
   <label class="check" id="pickedSetting"><input id="picked" type="checkbox">在文章目录中标为精选</label>
@@ -122,8 +146,8 @@
 <dialog id="release">
   <div class="dialog-title"><h2>确认发布</h2><button data-close aria-label="关闭">×</button></div>
   <h3 id="confirmTitle"></h3><p class="mono" id="target"></p>
-  <ul id="files"></ul>
-  <p class="hint" id="releaseInfo">将检查 Hugo 构建并推送此文稿到 origin/main。GitHub Pages 构建成功后公开可见。</p>
+  <ul id="files"></ul><div id="changes"></div>
+  <p class="hint" id="releaseInfo">确认后将校验 Hugo 构建，并将以上改动推送至公开仓库 origin/main。隐藏的条目仍可在仓库中查看。</p>
   <div class="bottom"><button data-close>取消</button><button class="primary" id="confirm">确认并推送</button></div>
 </dialog>
 <dialog id="result">

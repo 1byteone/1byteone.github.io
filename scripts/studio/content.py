@@ -1,6 +1,5 @@
 """Page bundles, private working copies and content-addressed images."""
 import base64
-import hashlib
 import html
 import io
 import json
@@ -14,44 +13,12 @@ import mistune
 import yaml
 from PIL import Image
 
-KEY = re.compile(r"(zh|en)/(blog|projects)/([a-z0-9]+(?:-[a-z0-9]+)*)")
+from common import KEY, LABS, Problem, checked, digest, require, safe
+from records import Record, shared_keys
+
 IMAGE = re.compile(r"images/[a-zA-Z0-9_-][a-zA-Z0-9._-]*\.(?:png|jpe?g|webp|gif)", re.I)
 UPLOAD = re.compile(r"images/studio-[a-f0-9]{32}\.(?:png|jpg|webp)")
-RESERVED = re.compile(r"(?:con|prn|nul|aux|com[0-9]|lpt[0-9]|page|index|tags)$")
 MAX_IMAGE = 8 * 1024 * 1024
-
-
-class Problem(Exception):
-    def __init__(self, message, status=400):
-        super().__init__(message)
-        self.status = status
-
-
-def require(test, message, status=400):
-    if not test:
-        raise Problem(message, status)
-
-
-def checked(key):
-    match = KEY.fullmatch(key) if isinstance(key, str) else None
-    require(match and len(match[3]) <= 96 and not RESERVED.match(match[3]),
-            "网址标识请使用小写英文、数字及单个连字符，最多 96 个字符。")
-    return key
-
-
-def safe(root, relative):
-    path = root / relative
-    require(path.is_relative_to(root) and ".." not in path.parts and ":" not in relative,
-            "不能访问内容目录外的文件。")
-    for item in (path, *path.parents):
-        require(not item.is_symlink() and not item.is_junction(), "不能通过链接访问内容。")
-        if item == root:
-            break
-    return path
-
-
-def digest(data):
-    return hashlib.sha256(data).hexdigest() if data is not None else ""
 
 
 def read(path):
@@ -101,7 +68,13 @@ def frontmatter(meta, original, changes):
     return "\n".join(lines)
 
 
-def fields(d):
+def parts(key):
+    lang, path = checked(key).split("/", 1)
+    kind, slug = path.rsplit("/", 1)
+    return lang, kind, slug
+
+
+def fields(d, lab=False):
     result = {}
     for key, size in (("title", 200), ("summary", 1000), ("body", 600000),
                       ("date", 10), ("translationKey", 150), ("role", 160), ("status", 120)):
@@ -116,6 +89,20 @@ def fields(d):
     for flag in ("featured", "picked"):
         result[flag] = d.get(flag) is True
     require(not result["translationKey"] or re.fullmatch(r"[\w./-]+", result["translationKey"]), "译文关联键格式无效。")
+    if lab:
+        require(result["status"] in ("", "planned", "running", "failed", "archived", "published", "completed"),
+                "实验状态无效。")
+        for name in ("model", "dataset", "method", "experiment_id", "research_id"):
+            value = d.get(name, "")
+            require(isinstance(value, str) and len(value) <= 500 and "\x00" not in value, f"{name} 格式无效。")
+            result[name] = value.strip()
+        metrics = d.get("metrics", [])
+        require(isinstance(metrics, list) and len(metrics) <= 40, "最多填写 40 个指标。")
+        for row in metrics:
+            require(isinstance(row, dict) and set(row) <= {"name", "value", "unit"}
+                    and all(isinstance(v, str) and len(v) <= 120 and "\x00" not in v for v in row.values()),
+                    "指标格式无效。")
+        result["metrics"] = metrics
     return result
 
 
@@ -126,34 +113,60 @@ class Store:
         self.private.mkdir(exist_ok=True)
 
     def source(self, key):
-        return safe(self.repo, f"content/{checked(key)}/index.md")
+        checked(key)
+        if key.startswith("shared/"):
+            return safe(self.repo, Record.path(key))
+        page = safe(self.repo, f"content/{key}/index.md")
+        if "/ai-lab/" in key:
+            single = safe(self.repo, f"content/{key}.md")
+            if single.is_file():
+                require(not page.exists(), f"{key} 同时存在单文件和目录包，请先解决地址冲突。", 409)
+                return single
+        return page
 
     def draft(self, key):
         return safe(self.private, "drafts/" + checked(key).replace("/", "_") + ".json")
 
     def load(self, key):
-        raw = read(self.source(key))
+        path = self.source(key)
         draft = read(self.draft(key))
-        meta, _, body = parse(raw)
-        data = fields(dict(meta, body=body, date=str(meta.get("date", date.today()))[:10]))
-        data.update(key=key, base=digest(raw), rev="", exists=raw is not None, conflict=False,
-                    sourceDraft=bool(meta.get("draft")))
+        if key.startswith("shared/"):
+            record = Record(self.repo, key)
+            data = record.form()
+        else:
+            raw = read(path)
+            meta, _, body = parse(raw)
+            data = fields(dict(meta, body=body, date=str(meta.get("date", date.today()))[:10]), "/ai-lab/" in key)
+            data.update(base=digest(raw), exists=raw is not None, sourceDraft=bool(meta.get("draft")))
+        data.update(key=key, path=path.relative_to(self.repo).as_posix(), rev="", conflict=False)
         if draft:
             saved = json.loads(draft)
-            data.update(saved, rev=digest(draft), conflict=saved["base"] != digest(raw))
+            data.update(saved, rev=digest(draft), conflict=saved["base"] != data["base"])
+        if key.startswith("shared/"):
+            record.describe(data)
         return data
 
     def library(self):
         keys = {p.parent.relative_to(self.repo / "content").as_posix()
                 for lang in ("zh", "en") for kind in ("blog", "projects")
                 for p in (self.repo / "content" / lang / kind).glob("*/index.md")}
+        for lang in ("zh", "en"):
+            for category in LABS:
+                directory = f"{lang}/ai-lab/{category}"
+                folder = safe(self.repo, "content/" + directory)
+                keys.update(directory + "/" + p.stem for p in folder.glob("*.md") if p.name != "_index.md")
+                keys.update(directory + "/" + p.parent.name for p in folder.glob("*/index.md"))
+        keys.update(shared_keys(self.repo))
         keys.update(p.stem.replace("_", "/") for p in safe(self.private, "drafts").glob("*.json"))
         result = []
         for key in sorted(keys):
             if not KEY.fullmatch(key):
                 continue
             data = self.load(key)
-            result.append({k: data[k] for k in ("key", "title", "date", "tags", "translationKey",
+            if "/ai-lab/" in key:
+                labels = [data["experiment_id"], data["research_id"], data["status"]]
+                data["tags"] = [v for v in labels if v] + data["tags"]
+            result.append({k: data.get(k) for k in ("key", "title", "title_en", "kind", "hidden", "date", "tags", "translationKey",
                                                 "exists", "sourceDraft", "featured", "rev", "conflict")})
         return sorted(result, key=lambda d: d["date"], reverse=True)
 
@@ -166,7 +179,12 @@ class Store:
 
     def save(self, d):
         current = self.compare(d)
-        saved = dict(fields({**current, **d}), base=current["base"])
+        key = current["key"]
+        if key.startswith("shared/"):
+            saved = {"values": Record(self.repo, key).validate(d.get("values"), complete=False)}
+        else:
+            saved = fields({**current, **d}, "/ai-lab/" in key)
+        saved["base"] = current["base"]
         binary = json.dumps(saved, ensure_ascii=False, sort_keys=True).encode()
         write(self.draft(d["key"]), binary)
         return self.load(d["key"])
@@ -192,8 +210,9 @@ class Store:
         return {"name": name, "size": size}
 
     def image(self, key, name):
+        require(not checked(key).startswith("shared/"), "公共条目不支持图片。")
         require(IMAGE.fullmatch(name), "图片路径无效。")
-        bundle = self.source(key).parent
+        bundle = safe(self.repo, "content/" + key)
         path = safe(bundle, name)
         if not path.is_file() and UPLOAD.fullmatch(name):
             path = safe(self.private, name)
@@ -201,8 +220,9 @@ class Store:
         return path
 
     def media(self, key):
+        require(not checked(key).startswith("shared/"), "公共条目不支持图片。")
         result = {}
-        for folder in (self.private, self.source(key).parent):
+        for folder in (self.private, safe(self.repo, "content/" + key)):
             for path in safe(folder, "images").glob("*"):
                 name = "images/" + path.name
                 if not IMAGE.fullmatch(name) or not path.is_file():
@@ -214,25 +234,44 @@ class Store:
                     continue
         return list(result.values())
 
+    def plan(self, d, preview=False):
+        """Resolve a reviewed set of repository-relative paths on the server."""
+        key = checked(d.get("key"))
+        if key.startswith("shared/"):
+            return Record(self.repo, key).plan(d["values"])
+        path = self.source(key).relative_to(self.repo)
+        files = self.bundle(d, preview)
+        # A single-file lab also has a /<slug>/ permalink. Keep its images
+        # under that URL without making the sibling lab directory the bundle.
+        return {(path.as_posix() if n == "index.md" else f"content/{key}/{n}"): v
+                for n, v in files.items()}, []
+
     def bundle(self, d, preview=False):
         key = checked(d.get("key"))
-        form = fields(d)
+        require(not key.startswith("shared/"), "需要 Markdown 文稿。")
+        lab = "/ai-lab/" in key
+        form = fields(d, lab)
         raw = read(self.source(key))
         meta, original, _ = parse(raw)
         require(form["title"] and form["body"].strip(), "请填写标题和正文。")
         if raw is None:
             require(not self.source(key).parent.exists() and not safe(self.repo, f"content/{key}.md").exists(),
                     "网址已被现有内容占用，请更换标识。", 409)
+        lang, kind, _ = parts(key)
+        if lab:
+            category = kind.split("/")[-1]
+            require(raw is None or meta.get("lab_category") == category, "实验目录与 lab_category 不一致。")
+            require(all(str(m.get("name", "")).strip() and str(m.get("value", "")).strip()
+                        for m in form["metrics"]), "指标需要填写名称和数值。")
         if form["translationKey"]:
-            lang, kind, _ = key.split("/")
             for row in self.library():
-                if row["key"] == key:
+                if row["key"] == key or row["key"].startswith("shared/"):
                     continue
                 values = {row["translationKey"]}
                 if row["rev"] and row["exists"]:
                     values.add(parse(read(self.source(row["key"])))[0].get("translationKey"))
                 if form["translationKey"] in values:
-                    other_lang, other_kind, _ = row["key"].split("/")
+                    other_lang, other_kind, _ = parts(row["key"])
                     require(other_lang != lang and other_kind == kind, "译文关联键与 " + row["key"] + " 冲突。")
         try:
             day = date.fromisoformat(form["date"])
@@ -241,6 +280,16 @@ class Store:
         require(preview or day <= date.today(), "未来日期不会立即上线，请调整日期或继续保存草稿。")
         changes = {k: form[k] for k in ("title", "summary", "tags", "featured", "date")
                    if k == "tags" or k in meta or form[k] not in ("", [], False)}
+        if lab:
+            if not form["tags"] and "tags" not in meta:
+                changes.pop("tags")
+            changes["lab_category"] = category
+            record_id = "research_id" if category == "research" else "experiment_id"
+            for name in (record_id, "status", "model", "dataset", "method", "tech_stack", "metrics"):
+                if name in meta or form[name]:
+                    changes[name] = form[name]
+            if raw is None:
+                changes["authors"] = ["me"]
         if "/blog/" in key and (form["picked"] or "picked" in meta):
             changes["picked"] = form["picked"]
         if raw is None and "/blog/" in key:
@@ -296,5 +345,6 @@ class Renderer(mistune.HTMLRenderer):
 def render(d):
     renderer = Renderer(escape=True)
     renderer.key = checked(d["key"])
+    require(not renderer.key.startswith("shared/"), "仅支持 Markdown 文稿。")
     markdown = mistune.create_markdown(renderer=renderer, plugins=["table", "task_lists", "strikethrough"])
     return markdown(fields(d)["body"])

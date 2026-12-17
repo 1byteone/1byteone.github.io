@@ -32,6 +32,10 @@
       {{- range hugo.Data.ai_lab.categories -}}{{- if eq .id $record.Params.lab_category -}}{{- $categoryFound = true -}}{{- end -}}{{- end -}}
       {{- if not $categoryFound -}}{{- errorf "AI Lab record %q has an unknown lab_category: %q" $record.File.Path $record.Params.lab_category -}}{{- end -}}
       {{- with $record.Params.status -}}{{- if not (in $allowedStatuses .) -}}{{- errorf "AI Lab record %q has an invalid status: %q" $record.File.Path . -}}{{- end -}}{{- end -}}
+      {{- with $record.Params.research_id -}}
+        {{- $sameID := where (where site.RegularPages "Lang" $record.Lang) "Params.research_id" . -}}
+        {{- if gt (len $sameID) 1 -}}{{- errorf "AI Lab research ID %q is duplicated in language %q" . $record.Lang -}}{{- end -}}
+      {{- end -}}
       {{- with $record.Params.experiment_id -}}
         {{- $id := . -}}
         {{- $sameID := where (where site.RegularPages "Lang" $record.Lang) "Params.experiment_id" $id -}}
