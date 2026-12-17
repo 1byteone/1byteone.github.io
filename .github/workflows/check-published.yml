@@ -1,0 +1,38 @@
+name: Check published reading experience
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  published:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prepare Chrome
+        run: |
+          python -m pip install 'playwright>=1.51,<2'
+          google-chrome --version || python -m playwright install --with-deps chrome
+          mkdir -p checks
+      - name: Check bilingual reading and library navigation
+        run: python scripts/validation/check-journal.py --origin https://1byteone.github.io
+      - name: Check every registered theme
+        if: ${{ !cancelled() }}
+        run: python scripts/validation/check-reading-matrix.py --origin https://1byteone.github.io --report checks/matrix.json
+      - name: Check touch targets, preview images and reading layouts
+        if: ${{ !cancelled() }}
+        run: python scripts/validation/check-theme-navigation.py --origin https://1byteone.github.io --out checks
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: published-reading
+          path: checks/
+          retention-days: 14

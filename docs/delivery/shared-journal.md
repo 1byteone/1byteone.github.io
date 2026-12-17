@@ -45,6 +45,10 @@ draft: true
 
 主题中心链接示例为 [切换主题阅读 RAG 基础管道](https://1byteone.github.io/theme-center/?read=blog/rag-basic-pipeline/)。读者端只跳转到已生成的页面。独立阅读页的完整联调需使用 Pages 构建产物，单独运行 Hugo 开发服务器仅提供 Hugo 原生页面。
 
+## 正式站验收
+
+确认 Pages 已发布目标版本后，在 [GitHub Actions 正式站验收页](https://github.com/1byteone/1byteone.github.io/actions/workflows/check-published.yml)选择 main，点击 Run workflow。这个手动流程只读取公开页面，检查双语文章与目录、主题预览图、跨主题续读、移动端菜单和镜像入口。可从运行结果页下载 `published-reading` 中的截图与 JSON 报告，保留 14 天。验收不会重新发布站点。
+
 ## 范围
 
 文章发布清单继续服务既有阅读页。[公共内容中心](content-hub.md)复用同一份文章元数据，并提供项目、实验、资源和个人资料的统一目录。新文章不会自动成为专题精选或离线评测样本。
