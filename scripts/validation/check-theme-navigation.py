@@ -81,6 +81,25 @@ def previews(page, origin, out):
         print(f"Loaded {images.count()} previews", flush=True)
 
 
+def termfolio_remount(page):
+    # A streamed Next.js response can leave a hidden copy ahead of the active
+    # article until just after the client-side reading link mounts.
+    page.evaluate("""() => {
+        document.dispatchEvent(new Event("reading:unmount"))
+        window.scrollTo({top: 0, behavior: "instant"})
+        const stale = document.querySelector("main:not([hidden] *)").cloneNode(true)
+        stale.hidden = true
+        document.body.prepend(stale)
+        document.dispatchEvent(new Event("reading:mount"))
+        stale.remove()
+    }""")
+    button = page.locator("[data-continue-reading]")
+    expect(button).to_have_count(1)
+    expect(button).to_be_in_viewport()
+    expect(button).to_have_attribute("href", re.compile(ARTICLE + r"#resume=3\."))
+    print("Termfolio resumed the active article with a hidden duplicate present", flush=True)
+
+
 def reading(page, origin, out):
     page.goto(origin + "/" + ARTICLE + "#resume=3.150.300")
     for theme in ("termfolio", "ai-pixel-world"):
@@ -102,6 +121,9 @@ def reading(page, origin, out):
     expect(page.locator("#search-posts")).to_have_value("RAG")
     expect(page.locator("[data-continue-reading]")).to_have_count(0)
     print("Reading across themes with images and Next.js history passed", flush=True)
+    page.goto(origin + TERMFOLIO + ARTICLE + "#resume=3.150.300")
+    expect(page.locator("[data-continue-reading]")).to_be_in_viewport()
+    termfolio_remount(page)
 
 
 def layouts(page, origin, out):

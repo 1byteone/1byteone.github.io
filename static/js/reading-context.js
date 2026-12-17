@@ -18,7 +18,10 @@ function bindReadingContext() {
   const { signal } = lifetime;
   const manager = document.querySelector("[data-theme-manager]");
   const center = document.getElementById("theme-content-paths");
-  const nextLink = document.querySelector("[data-reading-center]");
+  // During Next hydration a hidden server copy may precede the active route.
+  // Keep the link and the measured article in the same main element.
+  const nextLink = document.querySelector("[data-reading-center]:not([hidden] *)")
+    || document.querySelector("[data-reading-center]");
   const requested = new URLSearchParams(location.search).get("read");
   const path = center ? (JSON.parse(center.textContent).includes(requested) ? requested : "")
     : manager?.dataset.themeContent || nextLink?.dataset.readingCenter;
@@ -98,7 +101,8 @@ function bindReadingContext() {
 
   // Read the chapter and the fraction inside it, since fonts and line breaks
   // vary by theme. The whole-text fraction covers missing or unmatched headings.
-  const prose = !center && !index && !library && document.querySelector(
+  const reader = nextLink?.closest("main") || document;
+  const prose = !center && !index && !library && reader.querySelector(
     "[data-reader-prose], .jr-prose, .et-prose, .cp77-prose, .at-prose, .ep-prose, .aps-prose, " +
     ".minimal-core-body, [class$='-article-body'], .post-body, .post-content"
   );
