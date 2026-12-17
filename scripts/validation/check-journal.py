@@ -22,13 +22,37 @@ class Quiet(SimpleHTTPRequestHandler):
 
 def open_theme_center(page, manager, center, content, suffix=""):
     manager.locator(".theme-manager-center-link").click()
-    # A response can start rendering the header before the deferred manager
-    # has had a chance to apply the validated reading path to the catalog.
+    # Wait for the destination document, not a matching link on the old page.
     page.wait_for_url(center + "?**", wait_until="domcontentloaded")
     assert parse_qs(urlsplit(page.url).query).get("read") == [content], page.url
     cards = page.locator("[data-theme-catalog] a[data-theme-visit]")
     expect(cards.first, page.url).to_have_attribute("href", re.compile(".+" + re.escape(content + suffix) + "$"))
+    images = page.locator(".tc-preview-image").evaluate_all("imgs => imgs.map(img => img.loading)")
+    assert images[:3] == ["eager"] * 3 and images[3:] == ["lazy"] * (len(images) - 3), images
     return cards
+
+
+def check_early_links(browser, origin):
+    """The native links must work even if every external script is still pending."""
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.set_default_timeout(15000)
+    page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(origin + "/")
+               and r.request.resource_type in ("document", "stylesheet") else r.abort())
+    for lang in ("", "en/"):
+        root = origin + "/" + lang
+        page.goto(origin + "/themes/engineer-terminal/termfolio/" + lang + "library/#projects")
+        manager = page.locator("[data-theme-manager]").first
+        manager.locator("summary").click()
+        cards = open_theme_center(page, manager, root + "theme-center/", "library/", "#projects")
+        options = manager.locator("[data-theme-option]").evaluate_all("els => els.map(e => e.dataset.themePath)")
+        for path, suffix in (("library/", "#projects"), ("blog/", "?tag=RAG&page=2#q=RAG"),
+                             ("blog/ai-engineering-blog-content-system/", "#resume=3.150.300")):
+            if path != "library/":
+                page.goto(root + "theme-center/?read=" + path + suffix.replace("?", "&"))
+            links = cards.evaluate_all("els => els.map(e => e.href)")
+            assert sorted(links) == sorted([origin + prefix + path + suffix for prefix in options] * 2), links
+    page.close()
+    print("Bilingual catalog links preserve sections, filters and chapters without external scripts")
 
 
 def check_library(page, origin, lang):
@@ -129,6 +153,7 @@ def check_reading_state(page, origin, lang):
 
 
 def check(browser, origin):
+    check_early_links(browser, origin)
     errors = []
     context = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce",
                                   has_touch=True, permissions=["clipboard-read", "clipboard-write"])

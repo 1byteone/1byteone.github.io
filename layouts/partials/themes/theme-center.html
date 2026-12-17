@@ -22,6 +22,7 @@
   {{ if .Site.Params.theme_preview }}<meta name="robots" content="noindex,follow">{{ end }}
   <link rel="canonical" href="{{ .Permalink }}">
   <link rel="stylesheet" href="{{ "css/theme-center.css" | relURL }}">
+  <script defer fetchpriority="high" src="{{ "js/theme-center.js" | relURL }}"></script>
   <title>{{ if $zh }}主题中心{{ else }}Theme Center{{ end }} · YOYO / DEV SPACE</title>
 </head>
 <body class="theme-center-page"{{ if .Site.Params.theme_preview }} data-pagefind-ignore{{ end }}>
@@ -36,12 +37,12 @@
       <a href="{{ "about/" | relLangURL }}">{{ if $zh }}关于{{ else }}About{{ end }}</a>
     </nav>
     <div class="tc-header-tools">
-      {{ partial "theme-switcher.html" $page }}
       {{- $paths := slice "blog/" "library/" -}}
       {{- range where .Site.RegularPages "Section" "in" (slice "blog" "projects") -}}
         {{- $paths = $paths | append (strings.TrimPrefix $.Site.Home.RelPermalink .RelPermalink) -}}
       {{- end -}}
       <script type="application/json" id="theme-content-paths">{{ $paths | jsonify | safeJS }}</script>
+      {{ partial "theme-switcher.html" $page }}
       {{- $translationURL := "/en/theme-center/" -}}
       {{- if not $zh -}}{{- $translationURL = "/theme-center/" -}}{{- end -}}
       {{- with .Translations -}}{{- $translationURL = (index . 0).RelPermalink -}}{{- end -}}
@@ -113,7 +114,7 @@
               {{- $showcase := $theme.showcase_image -}}
               {{- if not $showcase }}{{- $showcase = printf "/images/theme-center/%s.webp" $theme.id -}}{{- end -}}
               <a class="tc-preview tc-preview-real" href="{{ $href }}" data-theme-visit data-theme-id="{{ $selectionID }}" aria-label="{{ if $zh }}预览 {{ $label }} 主题{{ else }}Preview {{ $label }} theme{{ end }}">
-                <img class="tc-preview-image" src="{{ $showcase }}" alt="{{ if $zh }}{{ default (printf "%s 主题真实首页截图" $label) $theme.showcase_alt_zh }}{{ else }}{{ default (printf "Real %s theme homepage screenshot" $label) $theme.showcase_alt_en }}{{ end }}" width="1199" height="633" loading="eager" decoding="async">
+                <img class="tc-preview-image" src="{{ $showcase }}" alt="{{ if $zh }}{{ default (printf "%s 主题真实首页截图" $label) $theme.showcase_alt_zh }}{{ else }}{{ default (printf "Real %s theme homepage screenshot" $label) $theme.showcase_alt_en }}{{ end }}" width="1199" height="633" loading="{{ cond (lt $index 3) "eager" "lazy" }}" fetchpriority="low" decoding="async">
                 <span class="tc-preview-loading" aria-hidden="true">{{ if $zh }}加载真实预览…{{ else }}Loading live preview…{{ end }}</span>
               </a>
             {{- else -}}
@@ -143,6 +144,5 @@
   </main>
 
   <footer class="tc-footer"><span>YOYO / DEV SPACE</span><span>{{ if $zh }}共用内容 · 独立表达{{ else }}Shared content · distinct presentation{{ end }}</span></footer>
-  <script defer src="{{ "js/theme-center.js" | relURL }}"></script>
 </body>
 </html>

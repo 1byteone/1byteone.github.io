@@ -17,7 +17,10 @@
   catalog.querySelectorAll(".tc-preview-real").forEach((preview) => {
     const image = preview.querySelector(".tc-preview-image");
     if (!image) return;
-    const markLoaded = () => preview.dataset.previewLoaded = "true";
+    const markLoaded = () => {
+      delete preview.dataset.previewError;
+      preview.dataset.previewLoaded = "true";
+    };
     const markError = () => {
       preview.dataset.previewError = "true";
       const loading = preview.querySelector(".tc-preview-loading");
@@ -25,11 +28,8 @@
     };
     image.complete ? (image.naturalWidth ? markLoaded() : markError()) : image.addEventListener("load", markLoaded, { once: true });
     image.addEventListener("error", markError, { once: true });
-    // A local preview should never leave the catalog in a permanent loading
-    // state when a stale service worker or an incomplete asset is present.
-    window.setTimeout(() => {
-      if (!preview.dataset.previewLoaded && !preview.dataset.previewError) markError();
-    }, 3000);
+    // Offscreen images may not be requested until the reader scrolls.
+    // Only a failed request should replace a screenshot with an error.
   });
 
   const update = () => {

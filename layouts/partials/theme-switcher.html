@@ -98,6 +98,11 @@
   {{ if and (eq $contentPath "blog/") (in (slice "ai-minimal-tech" "ai-editorial" "ai-pixel-world") $activeID) }}
     <script defer src="{{ "js/journal.js" | relURL }}"></script>
   {{ end }}
-  <script defer src="{{ "js/reading-context.js" | relURL }}"></script>
+  {{ if or (in (slice "blog/" "library/") $contentPath) (eq .Section "theme-center") }}
+    {{/* These links work before deferred scripts load. Use the same URL rules as the reader. */}}
+    <script data-reading-links>{{ readFile "static/js/reading-context.js" | safeJS }}</script>
+  {{ else }}
+    <script defer src="{{ "js/reading-context.js" | relURL }}"></script>
+  {{ end }}
 {{ end }}
 {{- end -}}

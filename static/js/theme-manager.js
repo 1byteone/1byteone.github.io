@@ -86,21 +86,8 @@
   const themeOptions = (manager) => Array.from(manager.querySelectorAll("[data-theme-option]"));
   const getTheme = (manager, id) => themeOptions(manager).find((option) => option.dataset.themeId === id);
 
-  // Only published paths in the current language are valid catalog targets.
-  // Keep home URLs untouched for default preferences and future visits.
-  const paths = document.getElementById("theme-content-paths");
-  const requested = new URLSearchParams(location.search).get("read");
-  const reading = paths && JSON.parse(paths.textContent).includes(requested)
-    ? requested : managers[0].dataset.themeContent;
-  if (reading && paths) {
-    const zh = document.documentElement.lang.startsWith("zh");
-    document.querySelectorAll("[data-theme-catalog] a[data-theme-visit]").forEach(link => {
-      link.href = new URL(reading, link.href);
-      if (link.classList.contains("tc-preview-link")) {
-        link.textContent = zh ? "用此主题阅读 ↗" : "Read in this theme ↗";
-      }
-    });
-  }
+  // On the theme center the inline reader has already validated the path.
+  const reading = managers[0].dataset.themeContent;
 
   const recordRecent = (id) => {
     if (!id) return;

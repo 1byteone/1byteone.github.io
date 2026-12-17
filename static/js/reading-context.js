@@ -23,6 +23,15 @@ function bindReadingContext() {
   const path = center ? (JSON.parse(center.textContent).includes(requested) ? requested : "")
     : manager?.dataset.themeContent || nextLink?.dataset.readingCenter;
   if (!path) return;
+  // Catalog links are usable as soon as they are parsed, even when the
+  // deferred menu hasn't loaded. Always resolve from the original theme root.
+  const roots = new Map();
+  if (center) {
+    manager.dataset.themeContent = path;
+    manager.querySelectorAll("[data-theme-option]").forEach(({ dataset }) => {
+      roots.set(dataset.themeId, dataset.themePath);
+    });
+  }
 
   const index = path === "blog/";
   const library = path === "library/";
@@ -42,6 +51,16 @@ function bindReadingContext() {
   function transfer(link) {
     const url = new URL(link.href);
     if (url.origin !== location.origin) return;
+    if (center && link.hasAttribute("data-theme-visit")) {
+      const root = roots.get(link.dataset.themeId);
+      if (!root) return;
+      url.pathname = root + path;
+      if (link.classList.contains("tc-preview-link") && link.querySelector("span")) {
+        link.textContent = zh ? "用此主题阅读 ↗" : "Read in this theme ↗";
+      }
+    } else if (center && link.classList.contains("theme-manager-center-link")) {
+      url.searchParams.set("read", path);
+    }
     if (index || library) {
       const { query, tag, page, section } = state();
       if (index) {
@@ -64,6 +83,9 @@ function bindReadingContext() {
   }
   const targets = "[data-theme-visit], .theme-manager-center-link, [data-reading-center], [data-continue-reading]";
   const update = () => document.querySelectorAll(targets).forEach(transfer);
+  if (center && document.readyState === "loading") {
+    document.addEventListener("readystatechange", update, { once: true, signal });
+  }
   document.addEventListener("reading:change", update, { signal });
   window.addEventListener("popstate", update, { signal });
   window.addEventListener("hashchange", update, { signal });
