@@ -21,6 +21,9 @@ jobs:
         run: |
           python -m pip install 'playwright>=1.51,<2'
           google-chrome --version || python -m playwright install --with-deps chrome
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          fc-list :lang=zh family | grep -F 'Noto Sans CJK SC'
           mkdir -p checks
       - name: Check bilingual reading and library navigation
         run: python scripts/validation/check-journal.py --origin https://1byteone.github.io

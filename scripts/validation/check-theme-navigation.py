@@ -146,7 +146,23 @@ def mirror(browser, origin, out, errors):
             page.wait_for_function("window.mirrorReady", timeout=16000)
             feed = page.locator('[aria-labelledby="blog"] [data-home-highlights]')
             expect(feed).to_have_attribute("lang", "en" if lang else "zh")
-            feed.scroll_into_view_if_needed()
+            page.evaluate("document.fonts.ready")
+            feed.evaluate("el => el.scrollIntoView({block:'center', behavior:'instant'})")
+            # Cover thumbnails are in the original post list, a sibling of the text-only feed.
+            covers = page.locator('[aria-labelledby="blog"] img[src*="article-covers/"]')
+            expect(covers.first).to_be_in_viewport()
+            decoded = covers.evaluate_all("""async images => {
+                const visible = images.filter(img => {
+                    const r = img.getBoundingClientRect()
+                    return img.checkVisibility({opacityProperty: true, visibilityProperty: true})
+                        && r.width && r.height && r.top < innerHeight && r.bottom > 0
+                        && r.left < innerWidth && r.right > 0
+                })
+                await Promise.all(visible.map(img => img.decode()))
+                return visible.length
+            }""")
+            assert decoded > 0, page.url
+            print(f"{lang or 'zh'} {decoded} visible covers decoded", flush=True)
             page.screenshot(path=out / f"mirror-{lang[:2] or 'zh'}.png")
             for expected in (("zh", "en") if lang else ("en", "zh")):
                 page.locator(".mirror-language-toggle").first.evaluate("el => el.click()")
