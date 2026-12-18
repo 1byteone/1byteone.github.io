@@ -16,7 +16,7 @@
         </header>
 
         {{ if $featured }}
-        <figure class="cp77-article-cover cp77-article-cover--custom"><img src="{{ $featured.RelPermalink }}" alt="{{ .Title }}" fetchpriority="high"><figcaption>{{ if $zh }}文章配图{{ else }}ARTICLE IMAGE{{ end }} / {{ .Date.Format "2006.01.02" }}</figcaption></figure>
+        <figure class="cp77-article-cover cp77-article-cover--custom"><img src="{{ $featured.RelPermalink }}" alt="{{ .Params.cover_alt | default .Title }}" fetchpriority="high"><figcaption>{{ if $zh }}文章配图{{ else }}ARTICLE IMAGE{{ end }} / {{ .Date.Format "2006.01.02" }}</figcaption></figure>{{ partial "cover-credit.html" $ }}
         {{ else if ne .Params.article_form "case-study" }}{{ partial "themes/cyberpunk2077/cover.html" . }}{{ end }}
 
         {{ if $isProject }}

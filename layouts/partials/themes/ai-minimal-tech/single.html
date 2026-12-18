@@ -13,7 +13,15 @@
   {{ if strings.Contains .TableOfContents "<li>" }}
     <aside><strong>{{ if $zh }}本页目录{{ else }}On this page{{ end }}</strong>{{ .TableOfContents }}</aside>
   {{ end }}
-  <div class="mt-prose" data-reader-prose>{{ .Content }}</div>
+  <div class="mt-prose" data-reader-prose>
+    {{ if .Params.listing_image }}
+      {{ with partial "article-cover.html" . }}
+        <img src="{{ .RelPermalink }}" alt="{{ $.Params.cover_alt | default $.Title }}" width="{{ .Width }}" height="{{ .Height }}" fetchpriority="high">
+        {{ partial "cover-credit.html" $ }}
+      {{ end }}
+    {{ end }}
+    {{ .Content }}
+  </div>
   <nav aria-label="{{ if $zh }}相邻文章{{ else }}Adjacent posts{{ end }}">
     {{ with .PrevInSection }}<a href="{{ .RelPermalink }}">← {{ if $zh }}上一篇{{ else }}Previous{{ end }} · {{ .Title }}</a>{{ end }}
     {{ with .NextInSection }}<a href="{{ .RelPermalink }}">{{ if $zh }}下一篇{{ else }}Next{{ end }} · {{ .Title }} →</a>{{ end }}

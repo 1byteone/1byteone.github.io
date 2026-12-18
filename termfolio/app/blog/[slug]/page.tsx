@@ -119,13 +119,15 @@ export default async function BlogPostPage({
                     <div className="rounded-xl overflow-hidden border border-[var(--term-line)]">
                       <Image
                         src={post.coverImage || "/placeholder.svg"}
-                        alt={post.title}
+                        alt={post.coverAlt || post.title}
                         width={1200}
                         height={680}
                         className="h-auto max-h-[32rem] w-full object-contain bg-[var(--term-black)] p-6"
                       />
                     </div>
                   )}
+
+                  {post.coverCredit && <small className="block text-[var(--term-gray)]">{post.coverCredit}</small>}
 
                   {/* Tags */}
                   <div className="flex flex-wrap gap-2">

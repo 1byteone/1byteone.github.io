@@ -21,10 +21,10 @@
   {{ end }}
   <div class="ed-prose" data-reader-prose>
     {{ with partial "article-cover.html" . }}
-      {{ $alt := printf "%s · %s" $.Title (cond $zh "配图" "illustration") }}
+      {{ $alt := $.Params.cover_alt | default (printf "%s · %s" $.Title (cond $zh "配图" "illustration")) }}
       <a class="ed-figure" href="{{ .RelPermalink }}" data-rich-image-link data-rich-caption="{{ $alt }}">
         <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $alt }}" decoding="async">
-      </a>
+      </a>{{ partial "cover-credit.html" $ }}
     {{ end }}
     {{ .Content }}
   </div>

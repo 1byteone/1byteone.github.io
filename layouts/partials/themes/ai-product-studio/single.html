@@ -16,7 +16,7 @@
           {{ with .Description }}<p class="aps-article-deck">{{ . }}</p>{{ else }}{{ with .Summary }}<p class="aps-article-deck">{{ . | plainify }}</p>{{ end }}{{ end }}
           {{ with .Params.tags }}<div class="aps-tag-list">{{ range . }}<span>{{ . }}</span>{{ end }}</div>{{ end }}
         </header>
-        {{ with $cover }}<figure class="aps-article-cover"><img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $.Title }}" fetchpriority="high" decoding="async"></figure>{{ end }}
+        {{ with $cover }}<figure class="aps-article-cover"><img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $.Params.cover_alt | default $.Title }}" fetchpriority="high" decoding="async"></figure>{{ partial "cover-credit.html" $ }}{{ end }}
         {{ if $project }}
           <section class="aps-case-record" aria-label="{{ if $zh }}项目档案信息{{ else }}Project record{{ end }}">
             <div><span>{{ if $zh }}状态{{ else }}STATUS{{ end }}</span><strong>{{ with .Params.status }}{{ . }}{{ else }}{{ if $zh }}以正文记录为准{{ else }}See source record{{ end }}{{ end }}</strong></div>

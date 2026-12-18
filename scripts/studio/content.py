@@ -1,7 +1,6 @@
 """Page bundles, private working copies and content-addressed images."""
 import base64
 import html
-import io
 import json
 import os
 import re
@@ -11,14 +10,10 @@ from pathlib import Path
 
 import mistune
 import yaml
-from PIL import Image
 
-from common import KEY, LABS, Problem, checked, digest, require, safe
+from common import KEY, LABS, RESERVED, SLUG, Problem, checked, digest, require, safe
+from media import FEATURED, IMAGE, LAB_COVER, UPLOAD, allowed, annotations, case_cover, validate_upload
 from records import Record, shared_keys
-
-IMAGE = re.compile(r"images/[a-zA-Z0-9_-][a-zA-Z0-9._-]*\.(?:png|jpe?g|webp|gif)", re.I)
-UPLOAD = re.compile(r"images/studio-[a-f0-9]{32}\.(?:png|jpg|webp)")
-MAX_IMAGE = 8 * 1024 * 1024
 
 
 def read(path):
@@ -74,13 +69,19 @@ def parts(key):
     return lang, kind, slug
 
 
-def fields(d, lab=False):
+def fields(d, lab=False, *, page_key=""):
+    fallback = case_cover(page_key) if page_key else ""
     result = {}
     for key, size in (("title", 200), ("summary", 1000), ("body", 600000),
                       ("date", 10), ("translationKey", 150), ("role", 160), ("status", 120)):
         val = d.get(key, "")
         require(isinstance(val, str) and len(val) <= size and "\x00" not in val, f"{key} 格式或长度无效。")
         result[key] = val if key == "body" else val.strip()
+    cover = d.get("cover" if lab else "listing_image", "")
+    require(isinstance(cover, str) and (not cover or IMAGE.fullmatch(cover)
+            or lab and LAB_COVER.fullmatch(cover)), "封面路径无效。")
+    result["cover" if lab else "listing_image"] = cover or fallback
+    result["cover_alt"], result["cover_credit"] = annotations(d.get("cover_alt", ""), d.get("cover_credit", ""))
     for key in ("tags", "tech_stack"):
         tags = d.get(key, [])
         require(isinstance(tags, list) and len(tags) <= 40
@@ -107,10 +108,14 @@ def fields(d, lab=False):
 
 
 class Store:
-    def __init__(self, repo):
+    def __init__(self, repo, workspace=""):
         self.repo = Path(repo).resolve()
-        self.private = safe(self.repo, ".content-studio")
-        self.private.mkdir(exist_ok=True)
+        require(not workspace or (len(workspace) <= 32 and re.fullmatch(SLUG, workspace)
+                                  and not RESERVED.match(workspace)), "工作区名称无效。")
+        self.workspace = workspace
+        self.private = safe(self.repo, ".content-studio" + ("/workspaces/" + workspace if workspace else ""))
+        self.private.mkdir(parents=True, exist_ok=True)
+        self.kit = safe(self.repo, ".content-studio/kit")
 
     def source(self, key):
         checked(key)
@@ -127,26 +132,31 @@ class Store:
     def draft(self, key):
         return safe(self.private, "drafts/" + checked(key).replace("/", "_") + ".json")
 
-    def load(self, key):
+    def source_form(self, key):
         path = self.source(key)
-        draft = read(self.draft(key))
         if key.startswith("shared/"):
             record = Record(self.repo, key)
             data = record.form()
         else:
             raw = read(path)
             meta, _, body = parse(raw)
-            data = fields(dict(meta, body=body, date=str(meta.get("date", date.today()))[:10]), "/ai-lab/" in key)
+            data = fields(dict(meta, body=body, date=str(meta.get("date", date.today()))[:10]), "/ai-lab/" in key, page_key=key)
+            data["defaultListing"] = case_cover(key)
             data.update(base=digest(raw), exists=raw is not None, sourceDraft=bool(meta.get("draft")))
         data.update(key=key, path=path.relative_to(self.repo).as_posix(), rev="", conflict=False)
+        return data
+
+    def load(self, key):
+        data = self.source_form(key)
+        draft = read(self.draft(key))
         if draft:
             saved = json.loads(draft)
             data.update(saved, rev=digest(draft), conflict=saved["base"] != data["base"])
         if key.startswith("shared/"):
-            record.describe(data)
+            Record(self.repo, key).describe(data)
         return data
 
-    def library(self):
+    def page_keys(self):
         keys = {p.parent.relative_to(self.repo / "content").as_posix()
                 for lang in ("zh", "en") for kind in ("blog", "projects")
                 for p in (self.repo / "content" / lang / kind).glob("*/index.md")}
@@ -156,8 +166,12 @@ class Store:
                 folder = safe(self.repo, "content/" + directory)
                 keys.update(directory + "/" + p.stem for p in folder.glob("*.md") if p.name != "_index.md")
                 keys.update(directory + "/" + p.parent.name for p in folder.glob("*/index.md"))
-        keys.update(shared_keys(self.repo))
         keys.update(p.stem.replace("_", "/") for p in safe(self.private, "drafts").glob("*.json"))
+        return {k for k in keys if KEY.fullmatch(k) and not k.startswith("shared/")}
+
+    def library(self):
+        keys = self.page_keys() | set(shared_keys(self.repo))
+        keys.update(p.stem.replace("_", "/") for p in safe(self.private, "drafts").glob("shared_*.json"))
         result = []
         for key in sorted(keys):
             if not KEY.fullmatch(key):
@@ -177,14 +191,16 @@ class Store:
                 "源文件已变更。请先复制草稿，再放弃本地版本并重新打开。", 409)
         return current
 
-    def save(self, d):
+    def save(self, d, *, undo=None):
         current = self.compare(d)
         key = current["key"]
         if key.startswith("shared/"):
             saved = {"values": Record(self.repo, key).validate(d.get("values"), complete=False)}
         else:
-            saved = fields({**current, **d}, "/ai-lab/" in key)
+            saved = fields({**current, **d}, "/ai-lab/" in key, page_key=key)
         saved["base"] = current["base"]
+        if undo is not None:
+            saved["undo"] = undo
         binary = json.dumps(saved, ensure_ascii=False, sort_keys=True).encode()
         write(self.draft(d["key"]), binary)
         return self.load(d["key"])
@@ -195,19 +211,21 @@ class Store:
 
     def upload(self, encoded):
         try:
-            binary = base64.b64decode(encoded, validate=True)
-            require(len(binary) <= MAX_IMAGE, "图片不能超过 8 MB。")
-            with Image.open(io.BytesIO(binary)) as img:
-                ext = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}.get(img.format)
-                require(ext and img.width * img.height <= 24000000 and not img.is_animated,
-                        "请选择 2400 万像素以内的静态 JPG、PNG 或 WebP。")
-                img.load()
-                size = img.size
-        except (ValueError, OSError, SyntaxError, Image.DecompressionBombError):
-            raise Problem("图片已损坏或格式无法识别。")
-        name = f"images/studio-{digest(binary)[:32]}.{ext}"
-        write(safe(self.private, name), binary)
-        return {"name": name, "size": size}
+            data = base64.b64decode(encoded, validate=True)
+        except (ValueError, TypeError):
+            raise Problem("图片编码无效。")
+        return self.import_image(data)
+
+    def import_image(self, data):
+        ext, size = validate_upload(data)
+        uid = digest(data)
+        name = f"images/studio-{uid[:32]}.{ext}"
+        target = safe(self.private, name)
+        if target.exists():
+            require(read(target) == data, "同名素材已被修改。", 409)
+        else:
+            write(target, data)
+        return dict(name=name, id=uid, size=size)
 
     def image(self, key, name):
         require(not checked(key).startswith("shared/"), "公共条目不支持图片。")
@@ -216,23 +234,40 @@ class Store:
         path = safe(bundle, name)
         if not path.is_file() and UPLOAD.fullmatch(name):
             path = safe(self.private, name)
+        elif not path.is_file() and key.startswith("en/"):
+            # Hugo merges resources from translated page bundles.
+            path = safe(self.repo, f"content/zh/{key[3:]}/{name}")
         require(path.is_file(), "找不到图片 " + name, 404)
         return path
 
-    def media(self, key):
-        require(not checked(key).startswith("shared/"), "公共条目不支持图片。")
-        result = {}
-        for folder in (self.private, safe(self.repo, "content/" + key)):
-            for path in safe(folder, "images").glob("*"):
-                name = "images/" + path.name
-                if not IMAGE.fullmatch(name) or not path.is_file():
-                    continue
-                try:
-                    with Image.open(self.image(key, name)) as img:
-                        result[name] = dict(name=name, size=img.size, local=folder == self.private)
-                except OSError:
-                    continue
-        return list(result.values())
+    def check_images(self, key, form, *, restoring=False):
+        names = image_references(form["body"], {} if restoring else None, restoring=restoring)
+        cover = form.get("cover") or form.get("listing_image")
+        if cover:
+            require(not cover.lower().endswith(".gif"), "GIF 仅供正文使用，请选择静态封面。")
+            if "/ai-lab/" in key:
+                require(LAB_COVER.fullmatch(cover) or UPLOAD.fullmatch(cover), "请从素材中心选择实验封面。")
+        if cover and LAB_COVER.fullmatch(cover):
+            path = safe(self.repo, "assets/" + cover)
+            require(path.is_file(), "找不到实验封面，请重新选择。")
+            allowed(path.read_bytes())
+        elif cover:
+            names.add(cover)
+        files = {}
+        for name in names:
+            if FEATURED.fullmatch(name):
+                path = safe(self.repo, f"content/{key}/{name}")
+                require(path.is_file(), f"此版本引用的 {name} 已不存在，无法恢复。")
+                allowed(path.read_bytes())
+                continue
+            source = self.image(key, name)
+            data = source.read_bytes()
+            allowed(data)
+            if UPLOAD.fullmatch(name):
+                ext, _ = validate_upload(data)
+                require(name == f"images/studio-{digest(data)[:32]}.{ext}", "图片与原始文件不一致。")
+                files[name] = data
+        return files
 
     def plan(self, d, preview=False):
         """Resolve a reviewed set of repository-relative paths on the server."""
@@ -250,7 +285,7 @@ class Store:
         key = checked(d.get("key"))
         require(not key.startswith("shared/"), "需要 Markdown 文稿。")
         lab = "/ai-lab/" in key
-        form = fields(d, lab)
+        form = fields(d, lab, page_key=key)
         raw = read(self.source(key))
         meta, original, _ = parse(raw)
         require(form["title"] and form["body"].strip(), "请填写标题和正文。")
@@ -301,35 +336,50 @@ class Store:
         for k in (["translationKey", "role", "tech_stack", "status"] if "/projects/" in key else ["translationKey"]):
             if form[k] or k in meta:
                 changes[k] = form[k]
+        cover_key = "cover" if lab else "listing_image"
+        if form[cover_key] and form[cover_key] not in (meta.get(cover_key), case_cover(key)):
+            require(form["cover_alt"], "请填写封面替代文字。")
+        for name in (cover_key, "cover_alt", "cover_credit"):
+            if form[name] != meta.get(name, ""):
+                changes[name] = form[name]
         header = frontmatter(meta, original, changes)
         text = "---\n" + header + "\n---\n\n" + form["body"]
         if not text.endswith("\n"):
             text += "\n"
-        files = {"index.md": text.encode()}
-        for name in image_references(form["body"]):
-            source = self.image(key, name)
-            if not UPLOAD.fullmatch(name):
-                continue
-            data = source.read_bytes()
-            require(name.startswith("images/studio-" + digest(data)[:32]), "图片与原始文件不一致。")
-            files[name] = data
-        return files
+        # Old pages may rely on shared assets outside a partial checkout.
+        check = dict(form)
+        if form[cover_key] == meta.get(cover_key) and not UPLOAD.fullmatch(form[cover_key]):
+            check[cover_key] = ""
+        return {"index.md": text.encode(), **self.check_images(key, check)}
 
 
-def image_references(body):
+def image_references(body, descriptions=None, *, restoring=False):
     # A filename in prose or a code sample must never publish a private image.
     def walk(tokens):
         for token in tokens:
             if token["type"] == "image":
                 name = token["attrs"]["url"].removeprefix("./")
+                if restoring and not name.startswith(("images/", "https://", "http://")):
+                    require(FEATURED.fullmatch(name), "无法核实旧版图片地址，已保留当前草稿。")
+                    yield name
                 if name.startswith("images/"):
                     require(IMAGE.fullmatch(name), "文稿图片路径无效。")
+                    if descriptions is not None:
+                        descriptions[name] = "".join(child.get("raw", "") for child in token.get("children", []))
                     yield name
             if "children" in token:
                 yield from walk(token["children"])
 
     markdown = mistune.create_markdown(renderer="ast", plugins=["table", "task_lists", "strikethrough"])
-    return set(walk(markdown(body)))
+    names = set(walk(markdown(body)))
+    if descriptions is not None:
+        for tag in re.findall(r"{{[<%]\s*(?:rich-image|diagram)\s+([^{}]+?)[>%]}}", body):
+            attrs = dict(re.findall(r'(\w+)="([^"]*)"', tag))
+            src = attrs.get("src", "").removeprefix("./")
+            if IMAGE.fullmatch(src):
+                names.add(src)
+                descriptions[src] = attrs.get("alt", "")
+    return names
 
 
 class Renderer(mistune.HTMLRenderer):

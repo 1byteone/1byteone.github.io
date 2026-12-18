@@ -16,6 +16,8 @@ from bs4 import BeautifulSoup
 
 from common import Problem, checked, require, safe
 from content import Store, render
+from media import Catalog
+from history import History
 from publishing import Preview, fingerprint, git, publish
 from records import ICONS, CATEGORIES
 
@@ -30,16 +32,18 @@ ASSETS = {
 
 
 class Studio:
-    def __init__(self, repo):
-        self.store = Store(repo)
+    def __init__(self, repo, workspace=""):
+        self.store = Store(repo, workspace)
         self.preview = Preview(self.store)
+        self.catalog = Catalog(self.store)
+        self.history = History(self.store)
         self.token = secrets.token_urlsafe(32)
         self.lock = threading.Lock()
         self.tickets = {}
 
     def call(self, action, d):
         if action == "library":
-            return dict(rows=self.store.library(), icons=ICONS, categories=CATEGORIES,
+            return dict(rows=self.store.library(), icons=ICONS, categories=CATEGORIES, workspace=self.store.workspace,
                         branch=git(self.store.repo, "branch", "--show-current"),
                         head=git(self.store.repo, "rev-parse", "HEAD"),
                         themes={k: t["label_zh"] for k, t in self.preview.themes.items()})
@@ -47,13 +51,19 @@ class Studio:
             return self.store.load(d["key"])
         if action == "render":
             return {"html": render(d)}
-        if action == "media":
-            return self.store.media(d["key"])
         if action == "preview":
             current = self.store.compare(d)
             files, _ = self.store.plan({**current, **d}, preview=True)
             return {"url": self.preview.build(d["key"], files, d["theme"])}
         with self.lock:
+            if action in ("history", "compare", "restore", "undo"):
+                return self.history.call(action, d)
+            if action == "media":
+                return self.catalog.scan()
+            if action == "describe":
+                return self.catalog.describe(d)
+            if action == "reuse":
+                return self.store.import_image(self.catalog.resolve(d["id"]))
             if action == "save":
                 return self.store.save(d)
             if action == "discard":
@@ -167,6 +177,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(ASSETS[path].read_bytes().replace(b"STUDIO_TOKEN", app.token.encode()), "text/html; charset=utf-8")
         if path in ASSETS:
             return self.file(ASSETS[path])
+        if path.startswith("/gif/"):
+            data = app.catalog.resolve(path[5:])
+            require(data.startswith((b"GIF89a", b"GIF87a")), "只支持 GIF 动图。")
+            return self.reply(data, "image/gif")
+        if path.startswith("/thumb/"):
+            return self.file(app.catalog.thumbnail(path[7:]))
         if path.startswith("/media/"):
             key, _, name = path[7:].rpartition("/images/")
             return self.file(app.store.image(checked(key), "images/" + name))
@@ -199,8 +215,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 @contextmanager
-def servers(repo, port=0):
-    app = Studio(repo)
+def servers(repo, port=0, workspace=""):
+    app = Studio(repo, workspace)
     with ThreadingHTTPServer((HOST, port), Handler) as admin, ThreadingHTTPServer((HOST, 0), Handler) as reader:
         for server in (admin, reader):
             server.studio = app
@@ -216,8 +232,8 @@ def servers(repo, port=0):
             app.preview.close()
 
 
-def serve(repo, port, launch=False):
-    with servers(repo, port) as admin:
+def serve(repo, port, launch=False, workspace=""):
+    with servers(repo, port, workspace) as admin:
         print(f"YOYO Studio  {admin.origin}/", flush=True)
         if launch:
             webbrowser.open(admin.origin)
@@ -228,5 +244,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=4176)
     parser.add_argument("--open", action="store_true")
+    parser.add_argument("--workspace", default="", help="Isolate private drafts, uploads and history backups")
     args = parser.parse_args()
-    serve(HERE.parents[1], args.port, args.open)
+    serve(HERE.parents[1], args.port, args.open, args.workspace)

@@ -1,2 +1,2 @@
 {{- /* Case studies present their evidence inline, with attribution. */ -}}
-{{- return (and (ne .Params.article_form "case-study") (.Resources.GetMatch "featured.*")) -}}
+{{- return (and (ne .Params.article_form "case-study") (.Resources.GetMatch (.Params.listing_image | default "featured.*"))) -}}

@@ -18,7 +18,7 @@ export default function BlogPostCard({ post, locale = "en" }: BlogPostCardProps)
           <div className="relative h-44 overflow-hidden border-b border-term-line">
             <Image
               src={post.coverImage || "/placeholder.svg"}
-              alt={post.title}
+              alt={post.coverAlt || post.title}
               width={560}
               height={320}
               className="h-full w-full object-contain bg-[var(--term-black)] p-4"

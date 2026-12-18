@@ -3,13 +3,24 @@
 {{- $loading := .loading | default "lazy" -}}
 {{- $priority := .priority | default "auto" -}}
 {{- $cover := false -}}
-{{- with $page.Params.cover -}}{{- $cover = resources.Get . -}}{{- end -}}
+{{- $local := "" -}}
+{{- with $page.Params.cover -}}
+  {{- if hasPrefix . "images/studio-" -}}
+    {{- $cover = $page.Resources.Get . -}}
+    {{- $local = printf "%s%s" $page.RelPermalink . -}}
+  {{- else -}}
+    {{- $cover = resources.Get . -}}
+  {{- end -}}
+{{- end -}}
 {{- if $cover -}}
   {{- $image := $cover.Fill "1200x675 webp q84" -}}
   <span class="al-canvas-image" data-canvas-image data-canvas-effect="particle-reveal">
-    <img class="{{ $class }}" src="{{ $image.RelPermalink }}" width="{{ $image.Width }}" height="{{ $image.Height }}" alt="{{ $page.Params.cover_alt | default $page.Title | htmlEscape }}" loading="{{ $loading }}" decoding="async" fetchpriority="{{ $priority }}">
+    <img class="{{ $class }}" src="{{ $image.RelPermalink }}" width="{{ $image.Width }}" height="{{ $image.Height }}" alt="{{ $page.Params.cover_alt | default $page.Title }}" loading="{{ $loading }}" decoding="async" fetchpriority="{{ $priority }}">
     <canvas class="al-canvas-image-layer" data-canvas-image-layer aria-hidden="true"></canvas>
   </span>
+{{- else if $local -}}
+  {{- /* A standalone experiment has a permalink but no page resources. */ -}}
+  <span class="al-canvas-image"><img class="{{ $class }}" src="{{ $local }}" alt="{{ $page.Params.cover_alt | default $page.Title }}" loading="{{ $loading }}" decoding="async" fetchpriority="{{ $priority }}"></span>
 {{- else -}}
   <span class="al-cover-fallback" aria-hidden="true"><span>{{ upper ($page.Params.lab_category | default "research") }}</span><i>01</i></span>
 {{- end -}}

@@ -119,6 +119,148 @@ class DraftTests(unittest.TestCase):
         self.assertTrue(parse(self.store.bundle(future, preview=True)["index.md"])[0]["picked"])
 
 
+    def test_workspace_isolation_and_common_kit(self):
+        from media import Catalog
+        for bad in ("../other", "test/a", "x:y", "aux", "a" * 33):
+            with self.assertRaises(Problem):
+                Store(self.repo, bad)
+        other = Store(self.repo, "p22")
+        self.store.kit.mkdir()
+        (self.store.kit / "item.png").write_bytes(base64.b64decode(picture()))
+        private = other.upload(picture("green"))
+        other.save(dict(self.form(), body=f"![新图]({private['name']})"))
+        self.assertFalse(self.store.draft(KEY).exists())
+        with self.assertRaises(Problem):
+            self.store.image(KEY, private["name"])
+        self.assertEqual(len(Catalog(self.store).scan()), 1)
+        catalog = Catalog(other)
+        rows = catalog.scan()
+        self.assertEqual(len(rows), 2)
+        item = next(r for r in rows if r["id"] == private["id"])
+        self.assertEqual(item["refs"][0]["key"], KEY)
+        self.assertEqual(catalog.resolve(item["id"]), base64.b64decode(picture("green")))
+        self.assertEqual(next(r for r in rows if r is not item)["sources"][0]["type"], "kit")
+
+    def test_catalog_reuse_dedup_and_notes(self):
+        from media import Catalog
+        catalog = Catalog(self.store)
+        source = self.store.source("zh/blog/first")
+        source.parent.mkdir(parents=True)
+        source.write_bytes(b"---\ntitle: first\ndate: 2025-01-01\n---\n\nFirst\n")
+        data = base64.b64decode(picture())
+        (source.parent / "featured.png").write_bytes(data)
+        kit = self.store.private / "kit"
+        kit.mkdir()
+        (kit / "item.png").write_bytes(data)
+        unused = self.store.upload(picture("blue"))
+        rows = catalog.scan()
+        self.assertEqual(len(rows), 2)
+        selected = next(r for r in rows if r["refs"])
+        self.assertEqual(len(selected["sources"]), 2)
+        self.assertEqual(selected["refs"][0]["key"], "zh/blog/first")
+        self.assertEqual(next(r for r in rows if not r["refs"])["id"], unused["id"])
+        note = dict(selected, alt="插图", credit="Author")
+        catalog.describe(note)
+        with self.assertRaises(Problem):
+            catalog.describe(note)
+        self.assertTrue(catalog.thumbnail(selected["id"]).is_file())
+        name = self.store.import_image(catalog.resolve(selected["id"]))["name"]
+        saved = self.store.save(dict(self.form(), listing_image=name, cover_alt="封面",
+                                     cover_credit="YOYO", body=f"![插图]({name})"))
+        files = self.store.bundle(saved)
+        self.assertEqual(set(files), {"index.md", name})
+        self.assertEqual(files[name], data)
+        self.assertEqual(parse(files["index.md"])[0]["cover_credit"], "YOYO")
+        row = next(r for r in catalog.scan() if r["id"] == selected["id"])
+        self.assertEqual(row["credit"], "Author")
+        self.assertEqual(sum(r["draft"] for r in row["refs"]), 2)
+        self.assertEqual(source.read_bytes().count(b"YOYO"), 0)
+        self.assertEqual(set(self.store.bundle(dict(saved, body="no image", listing_image=""))), {"index.md"})
+
+    def test_catalog_ids_paths_and_retired_content(self):
+        from media import Catalog
+        catalog = Catalog(self.store)
+        for slug in ("ai-passage-creator", "zznursing"):
+            data = (ROOT / "content/zh/projects" / slug / "featured.png").read_bytes()
+            with self.assertRaises(Problem):
+                self.store.import_image(data)
+            folder = self.store.source(KEY).parent / "images"
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "copy.png").write_bytes(data)
+            with self.assertRaises(Problem):
+                self.store.bundle(dict(self.form(), body="![x](images/copy.png)"))
+        for path in ["../", "images/../../a.png", "media/ai-lab/library/file.png", "images/file.svg"]:
+            with self.assertRaises(Problem):
+                self.store.save(dict(self.form(), listing_image=path))
+        img = self.store.upload(picture())
+        catalog.scan()
+        (self.store.private / img["name"]).write_bytes(b"changed")
+        for uid in (img["id"], "../data/site.yaml", "f" * 64):
+            with self.assertRaises(Problem):
+                catalog.resolve(uid)
+
+    def test_gif_body_only_and_limits(self):
+        stream = io.BytesIO()
+        frames = [Image.new("RGB", (8, 8), n) for n in range(1, 4)]
+        frames[0].save(stream, "GIF", save_all=True, append_images=frames[1:], duration=200, loop=0)
+        raw = stream.getvalue()
+        name = self.store.import_image(raw)["name"]
+        self.assertTrue(name.endswith(".gif"))
+        self.assertEqual(self.store.bundle(dict(self.form(), body=f'![hello]({name} "credit")'))[name], raw)
+        with self.assertRaises(Problem):
+            self.store.bundle(dict(self.form(), listing_image=name, cover_alt="x"))
+        stream = io.BytesIO()
+        frames[0].save(stream, "GIF", save_all=True, append_images=frames * 42, duration=200)
+        with self.assertRaises(Problem):
+            self.store.import_image(stream.getvalue())
+
+    def test_lab_image_scope_and_legacy_draft(self):
+        key = "zh/ai-lab/experiments/retrieval-evaluation-plan"
+        source = self.repo / f"content/{key}.md"
+        source.parent.mkdir(parents=True)
+        shutil.copy(ROOT / f"content/{key}.md", source)
+        doc = self.store.load(key)
+        import json
+        self.store.draft(key).parent.mkdir(exist_ok=True)
+        self.store.draft(key).write_text(json.dumps(dict(base=doc["base"], title="legacy")))
+        draft = self.store.load(key)
+        self.assertEqual(draft["cover_credit"], doc["cover_credit"])
+        name = self.store.upload(picture())["name"]
+        files, _ = self.store.plan(dict(draft, cover=name, cover_alt="新图", cover_credit="出处"))
+        self.assertEqual(set(files), {f"content/{key}.md", f"content/{key}/{name}"})
+        self.assertEqual(parse(files[f"content/{key}.md"])[0]["cover"], name)
+        self.assertNotIn(name, source.read_text(encoding="utf8"))
+
+    def test_case_cover_reset_never_exposes_retired_featured(self):
+        from history import page_values
+        for slug, approved in (("ai-passage-creator", "images/comparison.webp"),
+                               ("zznursing", "images/device-flow.png")):
+            for language in ("zh", "en"):
+                key = f"{language}/projects/{slug}"
+                path = Path("content") / key
+                shutil.copytree(ROOT / path, self.repo / path)
+                source = self.store.source(key)
+                source.write_bytes(source.read_bytes().replace(approved.encode(), b"images/custom.png"))
+                original = self.store.load(key)
+                self.assertEqual(original["defaultListing"], approved)
+                reset = dict(original, listing_image="", cover_alt="", cover_credit="")
+                self.assertEqual(page_values(key, reset)["listing_image"], approved)
+                self.assertEqual(self.store.save(reset)["listing_image"], approved)
+                self.assertEqual(parse(self.store.bundle(reset)["index.md"])[0]["listing_image"], approved)
+                self.assertTrue(self.store.image(key, approved).is_file())
+
+    def test_bilingual_project_image_and_exclusions(self):
+        from media import Catalog
+        for language in ("zh", "en"):
+            path = Path(f"content/{language}/projects/ai-passage-creator")
+            shutil.copytree(ROOT / path, self.repo / path)
+        items = Catalog(self.store).scan()
+        self.assertEqual([i["name"] for i in items], ["images/comparison.webp"])
+        self.assertEqual(len({r["key"] for r in items[0]["refs"]}), 2)
+        self.store.check_images("en/projects/ai-passage-creator", self.store.load("en/projects/ai-passage-creator"))
+        self.assertTrue(self.store.image("en/projects/ai-passage-creator", "images/comparison.webp").is_file())
+
+
 def init_fixture(repo, remote):
     git(repo, "init", "-b", "main")
     git(repo, "config", "user.name", "Studio Test")
@@ -312,6 +454,99 @@ class SharedTests(unittest.TestCase):
         self.assertEqual(result["files"], [file])
         self.assertEqual(git(self.remote, "diff", "--name-only", "main^", "main"), file)
         self.assertTrue(result["synced"])
+
+
+    def commit_source(self, key, raw):
+        path = self.store.source(key)
+        path.parent.mkdir(exist_ok=True, parents=True)
+        path.write_bytes(raw)
+        git(self.repo, "add", "--", path.relative_to(self.repo).as_posix())
+        git(self.repo, "commit", "-m", "Test " + key)
+        return git(self.repo, "rev-parse", "HEAD")
+
+    def test_history_draft_restore_and_undo(self):
+        init_fixture(self.repo, self.remote)
+        page = b"---\ntitle: Old\ndate: 2024-01-01\n---\n\nHello\n"
+        first = self.commit_source(KEY, page)
+        head = self.commit_source(KEY, page.replace(b"Old", b"Current").replace(b"Hello", b"World"))
+        original = self.store.source(KEY).read_bytes()
+        local = self.store.save(dict(self.store.load(KEY), title="Private"))
+        req = dict(local, **{"from": first, "to": head, "confirm": first})
+        history = self.app.call("history", req)
+        self.assertEqual([v["sha"] for v in history["versions"]], [head, first])
+        changes = self.app.call("compare", req)["changes"]
+        self.assertEqual({v["field"] for v in changes}, {"title", "body"})
+        self.assertIn("+World\n", next(v for v in changes if v["field"] == "body")["lines"])
+        self.assertIn("Private", str(self.app.call("compare", dict(req, to="local"))))
+        for bad in ["HEAD", "main:data/site.yaml", "f" * 40, "--all"]:
+            with self.assertRaises(Problem):
+                self.app.call("restore", {**req, "from": bad, "confirm": bad})
+        with self.assertRaises(Problem):
+            self.app.call("restore", dict(req, confirm=""))
+        restored = self.app.call("restore", req)
+        self.assertEqual(restored["title"], "Old")
+        self.assertEqual(self.store.source(KEY).read_bytes(), original)
+        self.assertEqual(git(self.repo, "rev-parse", "HEAD"), head)
+        self.assertEqual(git(self.repo, "diff", "--cached", "--name-only"), "")
+        with self.assertRaises(Problem):
+            self.app.call("restore", req)
+        undo = dict(restored, confirm=restored["rev"])
+        after = self.app.call("undo", undo)
+        self.assertEqual(after["rev"], local["rev"])
+        self.assertEqual(after["title"], "Private")
+        with self.assertRaises(Problem):
+            self.app.call("undo", undo)
+        self.store.discard(after)
+        r = self.app.call("restore", dict(req, rev=""))
+        self.app.call("undo", dict(r, confirm=r["rev"]))
+        self.assertFalse(self.store.draft(KEY).exists())
+
+    def test_shared_history_filters_other_entries_and_incompatible_versions(self):
+        init_fixture(self.repo, self.remote)
+        profile, nav = "shared/site/profile", "shared/site/navigation"
+        site = self.store.source(profile)
+        old = site.read_bytes()
+        initial = git(self.repo, "rev-parse", "HEAD")
+        obsolete = yaml.safe_load(old)
+        del obsolete["site"]["identity"]["bio_en"]
+        self.commit_source(profile, yaml.safe_dump(obsolete).encode())
+        self.commit_source(profile, old)
+        saved_nav = self.changed("site/navigation")
+        saved_nav["values"]["rows"].reverse()
+        nav_bytes = self.store.plan(saved_nav)[0]["data/site.yaml"]
+        nav_sha = self.commit_source(nav, nav_bytes)
+        next_profile = self.changed("site/profile", name="changed")
+        profile_bytes = self.store.plan(next_profile)[0]["data/site.yaml"]
+        latest = self.commit_source(profile, profile_bytes)
+        invisible = self.commit_source(profile, profile_bytes.replace(b"mark: YJ", b"mark: private-field"))
+        self.assertEqual([v["sha"] for v in self.app.call("history", dict(key=nav))["versions"]], [nav_sha, initial])
+        history = self.app.call("history", dict(key=profile))
+        self.assertEqual(history["skipped"], 1)
+        self.assertEqual(history["versions"][0]["sha"], latest)
+        local_nav = self.store.save(self.store.load(nav))
+        req = {**self.store.load(profile), "from": initial, "to": "local", "confirm": initial}
+        self.assertNotIn("private-field", str(self.app.call("compare", req)))
+        restored = self.app.call("restore", req)
+        planned = self.planned(restored)["site"]
+        self.assertEqual(planned["navigation"], yaml.safe_load(nav_bytes)["site"]["navigation"])
+        self.assertEqual(planned["identity"]["mark"], "private-field")
+        self.assertEqual(self.store.load(nav)["rev"], local_nav["rev"])
+        self.assertEqual(git(self.repo, "rev-parse", "HEAD"), invisible)
+
+    def test_history_missing_images_and_conflicts(self):
+        init_fixture(self.repo, self.remote)
+        header = b"---\ntitle: Old\ndate: 2024-01-01\n---\n\n"
+        targets = [self.commit_source(KEY, header + body) for body in
+                   [b"![a](images/lost.png)", b"![x](featured.png)", b'{{< rich-image src="images/lost.png" >}}']]
+        self.commit_source(KEY, header + b"Latest")
+        form = self.store.load(KEY)
+        for sha in targets:
+            with self.assertRaises(Problem):
+                self.app.call("restore", {**form, "from": sha, "confirm": sha})
+        self.assertFalse(self.store.draft(KEY).exists())
+        self.store.source(KEY).write_bytes(header + b"new source")
+        with self.assertRaisesRegex(Problem, "源文件"):
+            self.app.call("restore", {**form, "from": targets[0], "confirm": targets[0]})
 
 
 class PublicationTests(unittest.TestCase):

@@ -190,14 +190,15 @@ class Preview:
             raise
 
 
-def git(repo, *args, env=None, data=None):
+def git(repo, *args, env=None, data=None, strip=True):
     command = ["git", "-c", "core.quotepath=false", *args]
     process = subprocess.run(command, input=data, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                              cwd=repo, env={**os.environ, "GIT_TERMINAL_PROMPT": "0", **(env or {})}, timeout=75)
     if process.returncode:
         # Remote errors can contain credentials or full URLs. Do not send them to the browser.
         raise Problem(f"Git {args[0]} 失败。请检查网络、登录、仓库权限和分支状态。草稿已保留。", 409)
-    return process.stdout.decode("utf8").strip()
+    output = process.stdout.decode("utf8")
+    return output.strip() if strip else output
 
 
 def publish(store, preview, request, reviewed):

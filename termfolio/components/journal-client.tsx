@@ -17,6 +17,7 @@ interface Post {
   tags: string[]
   readingTime: number
   coverImage?: string
+  coverAlt?: string
 }
 
 export default function JournalClient({ posts, locale = "en", shared = false }: { posts: Post[]; locale?: Locale; shared?: boolean }) {
@@ -128,7 +129,7 @@ export default function JournalClient({ posts, locale = "en", shared = false }: 
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={featured.coverImage}
-                    alt={featured.title}
+                    alt={featured.coverAlt || featured.title}
                     className="w-full h-full object-contain bg-[var(--term-black)] p-5 transition-transform duration-700 group-hover:scale-105"
                   />
                 ) : (
@@ -187,7 +188,7 @@ export default function JournalClient({ posts, locale = "en", shared = false }: 
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={post.coverImage}
-                      alt={post.title}
+                      alt={post.coverAlt || post.title}
                       className="w-full h-full object-contain bg-[var(--term-black)] p-4 transition-transform duration-500 group-hover:scale-105 opacity-90 group-hover:opacity-100"
                       loading="lazy"
                     />

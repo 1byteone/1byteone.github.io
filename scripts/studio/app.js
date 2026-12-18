@@ -44,7 +44,7 @@ async function run(task) {
   if (busy) return;
   busy = true;
   const focus = document.activeElement;
-  const surfaces = document.querySelectorAll('header,main,dialog[open]:not(#preview,#media)');
+  const surfaces = document.querySelectorAll('header,main,dialog[open]:not(#preview)');
   for (const surface of surfaces) surface.inert = true;
   document.body.setAttribute('aria-busy', 'true');
   try {
@@ -137,7 +137,7 @@ function showRows() {
 
 async function refresh() {
   library = await api('library');
-  $('branch').textContent = library.branch || library.head.slice(0, 8);
+  $('branch').textContent = [library.branch || library.head.slice(0, 8), library.workspace].filter(Boolean).join(' / ');
   showRows();
 }
 function filter() { page = 1; showRows(); }
@@ -316,6 +316,9 @@ function showDiff(changes) {
 function current() {
   const data = { key: doc.key, rev: doc.rev, base: doc.base };
   if (shared(doc.key)) return {...data, values: recordValues()};
+  data[coverField()] = coverPath;
+  data.cover_alt = $('coverAlt').value;
+  data.cover_credit = $('coverCredit').value;
   if (lab(doc.key)) {
     data[labId()] = $('recordId').value;
     for (const id of ['model', 'dataset', 'method']) data[id] = $(id).value;
@@ -328,6 +331,8 @@ function current() {
   return data;
 }
 function status() {
+  $('undoBar').hidden = !doc.undo || doc.conflict;
+  $('undo').disabled = dirty;
   $('saved').textContent = dirty ? '尚未保存' : doc.rev ? '草稿已保存在本机' : doc.exists ? '已读取源文件' : '新文稿';
   $('discard').disabled = !(doc.rev || dirty);
   $('publish').disabled = $('save').disabled = doc.conflict;
@@ -361,6 +366,7 @@ async function openDoc(key, creating = false, translationKey = '') {
     showRecord();
     return;
   }
+  setCover(doc[coverField()], doc.cover_alt, doc.cover_credit);
   $('labSettings').hidden = !lab(key);
   $('stackSetting').hidden = key.includes('/blog/');
   $('projectSettings').hidden = !key.includes('/projects/');
@@ -522,58 +528,6 @@ document.addEventListener('keydown', e => {
   }
 });
 
-async function media(file) {
-  if (!$('media').open) {
-    $('media').showModal();
-    $('alt').value = '';
-  }
-  $('file').disabled = true;
-  try {
-    await loadImages(file);
-  } finally {
-    $('file').disabled = false;
-  }
-}
-async function loadImages(file) {
-  $('file').value = '';
-  $('insert').disabled = true;
-  selected = null;
-  $('thumbs').replaceChildren();
-  if (file) {
-    if (file.size > 8 * 1024 * 1024) throw new Error('图片不能超过 8 MB。');
-    const url = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = () => reject(new Error('无法读取文件。'));
-      reader.onload = () => resolve(reader.result);
-      reader.readAsDataURL(file);
-    });
-    selected = (await api('upload', {image: url.split(',')[1]})).name;
-  }
-  const items = await api('media', {key: doc.key});
-  if (!items.length) $('thumbs').append(element('p', '尚无图片', 'hint'));
-  for (const item of items) {
-    const button = element('button', '', 'thumbnail');
-    button.dataset.name = button.title = item.name;
-    const img = element('img');
-    img.src = '/media/' + doc.key + '/' + item.name;
-    img.alt = item.name.split('/')[1];
-    img.loading = 'lazy';
-    button.append(img, (item.local ? '本机 ' : '文稿 ') + item.size.join('×'));
-    button.onclick = () => {
-      selected = item.name;
-      press('thumbs', 'name', selected);
-      $('insert').disabled = false;
-      $('alt').focus();
-    };
-    if (item.name === selected) $('thumbs').prepend(button);
-    else $('thumbs').append(button);
-  }
-  press('thumbs', 'name', selected);
-  $('insert').disabled = !selected;
-  if (selected) $('alt').focus();
-}
-$('images').onclick = () => run(() => media());
-$('file').onchange = e => run(() => media(e.target.files[0]));
 for (const id of ['drop', 'body']) {
   $(id).ondragover = e => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); };
   $(id).ondrop = e => {
@@ -585,13 +539,6 @@ $('body').onpaste = e => {
   const file = e.clipboardData.files[0];
   if (file) { e.preventDefault(); run(() => media(file)); }
 };
-$('insert').onclick = () => {
-  const alt = $('alt').value.trim();
-  if (!alt) { notice('请填写图片替代文字。', true); $('alt').focus(); return; }
-  $('media').close();
-  insert('\n\n![' + alt.replace(/[\\[\]]/g, '\\$&') + '](' + selected + ')\n\n');
-};
-
 let previewVersion = 0;
 async function buildPreview() {
   const version = ++previewVersion;
@@ -670,4 +617,274 @@ $('confirm').onclick = () => run(async () => {
     throw err;
   }
 });
+
+let assets = [], coverPath = '';
+const coverField = () => lab(doc.key) ? 'cover' : 'listing_image';
+const sourceLabels = {kit: '备用', local: '本机', bundle: '文稿', lab: '实验'};
+const thumbnail = item => '/thumb/' + item.id;
+
+function setCover(name, alt, credit) {
+  coverPath = name;
+  $('coverAlt').value = alt;
+  $('coverCredit').value = credit;
+  $('coverButton').textContent = name ? '封面 ✓' : '封面';
+  $('coverName').textContent = name || '默认封面';
+  $('defaultCover').disabled = name === (doc.defaultListing || '') && !alt && !credit;
+  $('coverHint').textContent = doc.defaultListing ? '案例封面只在列表中显示。恢复默认时使用案例中的实证图片。' :
+    lab(doc.key) ? '用于实验列表和详情页。未指定图片时使用实验分类样式。' :
+    '支持封面的主题优先使用这张图，默认读取文稿的 featured 图片。案例仅更新列表封面。';
+  $('coverPreview').hidden = true;
+  $('coverPreview').removeAttribute('src');
+  if (name.startsWith('images/')) {
+    $('coverPreview').src = '/media/' + doc.key + '/' + name;
+    $('coverPreview').hidden = false;
+  }
+}
+$('coverButton').onclick = () => run(async () => {
+  $('coverPanel').showModal();
+  if (!$('coverPreview').hidden) return;
+  const key = doc.key;
+  const items = await api('media');
+  const item = items.find(i => i.refs.some(r => r.key === key && r.role === '封面' && r.draft === !!doc.rev));
+  if (item && $('coverPanel').open && coverPath === doc[coverField()]) {
+    $('coverPreview').src = thumbnail(item);
+    $('coverPreview').hidden = false;
+  }
+});
+$('coverAlt').oninput = $('coverCredit').oninput = changed;
+$('defaultCover').onclick = () => { setCover(doc.defaultListing || '', '', ''); changed(); };
+$('chooseCover').onclick = () => { $('coverPanel').close(); run(() => media()); };
+
+function selectAsset(item) {
+  selected = item;
+  $('assetDetail').hidden = !item;
+  if (!item) return;
+  press('thumbs', 'id', item.id);
+  $('assetImage').src = thumbnail(item);
+  $('assetImage').alt = item.alt || item.name;
+  $('assetSize').textContent = item.size.join(' × ') + ' px　' + (item.bytes / 1024).toFixed(1) + ' KB';
+  $('assetSummary').textContent = item.sources.length + ' 个来源 · ' + item.refs.length + ' 处引用';
+  $('assetRefs').replaceChildren(
+    ...item.sources.map(s => element('li', sourceLabels[s.type] + ' · ' + s.path)),
+    ...item.refs.map(r => element('li', (r.draft ? '草稿' : '源稿') + ' / ' + r.role + ' · ' + r.key +
+      (r.alt ? ' · ' + r.alt : '') + (r.credit ? ' · ' + r.credit : ''))));
+  $('alt').value = item.alt;
+  $('credit').value = item.credit;
+  $('assetActions').hidden = !doc;
+  $('insert').disabled = !item.reusable;
+  $('asCover').disabled = !item.reusable || item.gif;
+  $('playGif').hidden = !item.gif;
+  $('playGif').textContent = '播放动图';
+}
+$('playGif').onclick = () => {
+  const play = $('assetImage').getAttribute('src') === thumbnail(selected);
+  $('assetImage').src = play ? '/gif/' + selected.id : thumbnail(selected);
+  $('playGif').textContent = play ? '暂停动图' : '播放动图';
+};
+$('media').onclose = () => $('assetImage').removeAttribute('src');
+function filterAssets(prefer) {
+  const query = $('assetSearch').value.trim().toLowerCase().split(/\s+/);
+  const origin = $('assetSource').value;
+  const usage = $('assetUse').value;
+  const items = assets.filter(i => {
+    if (origin && !i.sources.some(s => s.type === origin)) return false;
+    if (usage && (usage === 'used') !== Boolean(i.refs.length)) return false;
+    const text = [i.name, i.alt, i.credit, ...i.sources.map(s => s.path),
+      ...i.refs.map(r => [r.title, r.key, r.alt, r.credit].join(' '))].join(' ').toLowerCase();
+    return query.every(word => text.includes(word));
+  });
+  $('assetCount').textContent = items.length + ' / ' + assets.length;
+  $('thumbs').replaceChildren();
+  $('thumbs').scrollTop = 0;
+  if (!items.length) $('thumbs').append(element('p', '没有匹配的素材，请调整筛选或上传图片。', 'hint'));
+  for (const item of items) {
+    const button = element('button', '', 'thumbnail');
+    button.dataset.name = item.name;
+    button.dataset.id = item.id;
+    button.title = item.sources.map(s => s.path).join('\n');
+    const img = element('img');
+    img.loading = 'lazy';
+    img.src = thumbnail(item);
+    img.alt = item.alt || item.name;
+    const label = item.alt || item.refs[0]?.title || item.name.split('/').at(-1);
+    const meta = sourceLabels[item.sources[0].type] + ' · ' + (item.refs.length ? item.refs.length + ' 处引用' : '未引用');
+    button.append(img, element('strong', label), element('small', meta));
+    button.onclick = () => selectAsset(item);
+    if (item.id === prefer) $('thumbs').prepend(button);
+    else $('thumbs').append(button);
+  }
+  selectAsset(items.find(i => i.id === prefer) || items[0]);
+}
+
+async function media(file) {
+  if (!$('media').open) $('media').showModal();
+  $('file').disabled = true;
+  $('file').value = '';
+  $('assetSearch').value = $('assetSource').value = $('assetUse').value = '';
+  $('thumbs').replaceChildren();
+  $('assetCount').textContent = '正在读取素材…';
+  selectAsset(null);
+  assets = [];
+  try {
+    let id;
+    if (file) {
+      if (file.size > 8 * 1024 * 1024) throw new Error('图片不能超过 8 MB。');
+      const url = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('无法读取文件。'));
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+      });
+      id = (await api('upload', {image: url.split(',')[1]})).id;
+    }
+    assets = await api('media');
+    filterAssets(id);
+  } catch (err) {
+    $('assetCount').textContent = '读取未完成';
+    throw err;
+  } finally {
+    $('file').disabled = false;
+  }
+}
+$('assetSearch').oninput = $('assetSource').onchange = $('assetUse').onchange = () => filterAssets();
+$('assets').onclick = $('images').onclick = () => run(() => media());
+$('file').onchange = e => run(() => media(e.target.files[0]));
+$('saveNote').onclick = () => run(async () => {
+  const note = await api('describe', {id: selected.id, revision: selected.revision,
+    alt: $('alt').value, credit: $('credit').value});
+  Object.assign(selected, note);
+  filterAssets(selected.id);
+  notice('本机说明已保存。现有文稿中的替代文字和署名保持原样。');
+});
+async function reuse(cover) {
+  const alt = $('alt').value.trim(), credit = $('credit').value.trim();
+  if (!alt) throw new Error('请填写图片替代文字。');
+  const {name} = await api('reuse', {id: selected.id});
+  $('media').close();
+  if (cover) {
+    setCover(name, alt, credit);
+    changed();
+    $('coverPanel').showModal();
+  } else {
+    const caption = credit ? ' "' + credit.replace(/[\\"]/g, '\\$&') + '"' : '';
+    insert('\n\n![' + alt.replace(/[\\[\]]/g, '\\$&') + '](' + name + caption + ')\n\n');
+  }
+}
+$('insert').onclick = () => run(() => reuse(false));
+$('asCover').onclick = () => run(() => reuse(true));
+
+let historyItem;
+const historyLabels = {...fieldLabels, title: '标题', summary: '摘要', date: '日期', tags: '标签',
+  role: '角色', body: '正文', featured: '首页推荐', picked: '目录精选', tech_stack: '技术栈',
+  translationKey: '译文关联键', cover: '封面', listing_image: '封面', cover_alt: '替代文字',
+  cover_credit: '图片来源', metrics: '评测指标', status: '状态', model: '模型', method: '方法',
+  dataset: '数据集', experiment_id: '实验编号', research_id: '研究编号'};
+function historyOptions() {
+  const key = $('historyKey');
+  key.replaceChildren();
+  const q = $('historySearch').value.trim().toLowerCase();
+  for (const r of library.rows) {
+    if ([r.key, r.title, r.title_en].join(' ').toLowerCase().includes(q)) {
+      key.add(new Option((r.title || '未命名') + ' · ' + r.key, r.key));
+    }
+  }
+  $('findHistory').disabled = !key.value;
+  resetHistory(key.value ? '选定条目后，点击「查看记录」。' : '没有匹配的条目。');
+}
+function resetHistory(message) {
+  $('comparison').hidden = true;
+  $('historyStatus').textContent = message;
+  $('historyItem').textContent = '';
+  $('historyDiff').replaceChildren();
+  historyItem = null;
+}
+async function openHistory() {
+  if (dirty) {
+    if (!confirm('先保存本机草稿，再对比历史版本？')) return;
+    await save();
+  }
+  $('lookup').hidden = !!doc;
+  $('historySearch').value = '';
+  historyOptions();
+  $('history').showModal();
+  if (doc) await findHistory(doc.key);
+}
+async function findHistory(key) {
+  resetHistory('正在读取 main 的历史版本…');
+  const info = await api('history', {key});
+  $('historyItem').textContent = key;
+  const count = info.versions.length;
+  $('historyStatus').textContent = (count ? count + ' 个版本' : '暂无可用的历史版本。') +
+    (info.skipped ? ' · 已跳过 ' + info.skipped + ' 条旧格式或不兼容的记录。' : '');
+  if (info.conflict || (doc && (doc.base !== info.base || doc.rev !== info.rev))) {
+    $('historyStatus').textContent = '源文件或草稿已更改，请先重新打开并处理冲突。';
+    return;
+  }
+  if (!count) return;
+  historyItem = {key, base: info.base, rev: info.rev};
+  $('historyFrom').replaceChildren();
+  $('historyTo').replaceChildren(new Option(info.rev ? '当前本机草稿' : '当前源稿', 'local'));
+  for (const v of info.versions) {
+    const label = v.date.slice(0, 16).replace('T', ' ') + '　' + v.sha.slice(0, 8) + '　' + v.title;
+    for (const name of ['historyFrom', 'historyTo']) $(name).add(new Option(label, v.sha));
+  }
+  $('historyFrom').selectedIndex = !info.rev && count > 1 ? 1 : 0;
+  $('comparison').hidden = false;
+  await compareHistory();
+}
+function formatField(value) {
+  if (typeof value === 'boolean') return value ? '是' : '否';
+  if (Array.isArray(value)) return value.map(v => typeof v === 'object' ? JSON.stringify(v) : v).join('\n') || '空';
+  return value || '空';
+}
+async function compareHistory() {
+  const from = $('historyFrom').value, to = $('historyTo').value;
+  const box = $('historyDiff');
+  $('restore').disabled = true;
+  box.replaceChildren();
+  $('commitInfo').textContent = '− 所选版本　 /　 + 对照版本';
+  let result;
+  $('historyTo').disabled = $('historyFrom').disabled = true;
+  try {
+    result = await api('compare', {...historyItem, from, to});
+  } finally {
+    $('historyTo').disabled = $('historyFrom').disabled = false;
+  }
+  if (!result.changes.length) box.append(element('p', '两个版本的可编辑内容一致。', 'empty'));
+  for (const change of result.changes) {
+    const group = element('section');
+    group.append(element('strong', historyLabels[change.field] || change.field));
+    if (change.lines) {
+      for (const line of change.lines) {
+        const tag = line.startsWith('+') ? 'ins' : line.startsWith('-') ? 'del' : 'code';
+        group.append(element(tag, line.replace(/\n$/, '')));
+      }
+    } else {
+      group.append(element('del', '− ' + formatField(change.old)), element('ins', '+ ' + formatField(change.new)));
+    }
+    box.append(group);
+  }
+  box.scrollTop = 0;
+  $('restore').disabled = !result.restorable || to !== 'local';
+  if (to !== 'local') $('commitInfo').append('　切换到当前稿件后可恢复。');
+}
+$('versions').onclick = $('docHistory').onclick = () => run(openHistory);
+$('historySearch').oninput = historyOptions;
+$('historyKey').onchange = () => resetHistory('点击「查看记录」载入版本。');
+$('findHistory').onclick = () => run(() => findHistory($('historyKey').value));
+$('historyFrom').onchange = $('historyTo').onchange = () => run(compareHistory);
+$('restore').onclick = () => run(async () => {
+  const from = $('historyFrom').value;
+  if (!confirm('将 ' + historyItem.key + ' 的 ' + from.slice(0, 8) + ' 恢复为本机草稿？现有草稿会备份，正式内容保持原样。')) return;
+  const next = await api('restore', {...historyItem, from, confirm: from});
+  await openDoc(next.key);
+  notice('已恢复为本机草稿，请预览后再决定是否发布。');
+});
+$('undo').onclick = () => run(async () => {
+  if (!confirm('撤回本次恢复，回到之前的草稿或源稿？')) return;
+  await api('undo', {key: doc.key, base: doc.base, rev: doc.rev, confirm: doc.rev});
+  await openDoc(doc.key);
+  notice('已撤回恢复。');
+});
+
 run(refresh);

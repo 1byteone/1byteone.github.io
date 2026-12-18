@@ -20,6 +20,8 @@ export interface Post {
   excerpt: string
   content: string
   coverImage?: string
+  coverAlt?: string
+  coverCredit?: string
   tags: string[]
   readingTime: number
   views: number
@@ -119,11 +121,11 @@ function calculateReadingTime(content: string): number {
 
 // The Pages export reads the same Markdown bundles as Hugo. Use the
 // canonical bundle for media and keep transcripts readable without Hugo.
-function renderBundleBlocks(markdown: string, slug: string): string {
-  const media = (name: string) => `/blog/${slug}/${name}`
+function renderBundleBlocks(markdown: string, slug: string, language: ContentLanguage): string {
+  const media = (name: string) => (language === "en" ? "/en" : "") + "/blog/" + slug + "/" + name
   return markdown
-    .replace(/(!\[(?:\\.|[^\]\\])*\]\()(images\/studio-[a-f0-9]{32}\.(?:jpg|png|webp))\)/g,
-      (_, start, name) => `${start}${media(name)})`)
+    .replace(/(!\[(?:\\.|[^\]\\])*\]\()(images\/studio-[a-f0-9]{32}\.(?:jpg|png|webp|gif))(?=\s|\))/g,
+      (_, start, name) => start + media(name))
     .replace(/{{< (rich-image|diagram) src="(images\/[\w.-]+)" alt="([^"]+)" caption="([^"]+)" >}}/g,
       (_, kind, src, alt, caption) =>
         `![${alt}](${media(src)})\n\n*${caption}*` + (kind === "diagram" ? "\n\n```mermaid" : ""))
@@ -134,6 +136,7 @@ function renderBundleBlocks(markdown: string, slug: string): string {
 }
 
 interface ParsedPost extends Post {
+  studioCover?: string
   status: string
 }
 
@@ -147,7 +150,7 @@ function parsePost(filePath: string, language: ContentLanguage): ParsedPost {
   // Resolve Hugo heading attributes to the slugs emitted by rehype-slug.
   const anchors = new Map<string, string>()
   const slugger = new GithubSlugger()
-  const content = renderBundleBlocks(markdown, slug).replace(/^(#{1,3})[ \t]+(.+?)[ \t]*\{#([^}]+)\}[ \t]*\r?$/gm,
+  const content = renderBundleBlocks(markdown, slug, language).replace(/^(#{1,3})[ \t]+(.+?)[ \t]*\{#([^}]+)\}[ \t]*\r?$/gm,
     (_, level, title, anchor) => {
       anchors.set(anchor, slugger.slug(title.trim()))
       return `${level} ${title.trim()}`
@@ -156,6 +159,9 @@ function parsePost(filePath: string, language: ContentLanguage): ParsedPost {
 
   const headings = extractHeadings(content)
   const tags = Array.isArray(data.tags) ? data.tags.map(String) : []
+  const studioCover = typeof data.listing_image === "string" && /^images\/studio-[a-f0-9]{32}\.(jpg|png|webp)$/.test(data.listing_image)
+    ? (language === "en" ? "/en" : "") + "/blog/" + slug + "/" + data.listing_image
+    : undefined
   const coverImage = normalizeImagePath(data.coverImage) || defaultCoverForPost(slug, tags)
 
   return {
@@ -167,6 +173,9 @@ function parsePost(filePath: string, language: ContentLanguage): ParsedPost {
     excerpt: data.excerpt || data.summary || "",
     content,
     coverImage,
+    studioCover,
+    coverAlt: studioCover ? data.cover_alt : undefined,
+    coverCredit: studioCover ? data.cover_credit : undefined,
     tags,
     readingTime: calculateReadingTime(content),
     views: 0,
@@ -198,7 +207,7 @@ export async function getAllPosts(language: ContentLanguage = "zh"): Promise<Pos
     .map((file) => parsePost(file, language))
     .filter((post) => published ? published.has(`blog/${post.slug}/`) : post.status === "published")
 
-  // Give every current article a distinct local Bitmap cover. The assignment
+  // Keep a distinct fallback Bitmap for each article. The assignment
   // is based on slug order instead of request order, so the same article does
   // not change artwork between server builds or language views.
   const coverBySlug = new Map(
@@ -209,7 +218,7 @@ export async function getAllPosts(language: ContentLanguage = "zh"): Promise<Pos
 
   const posts = parsedPosts.map((post) => ({
     ...post,
-    coverImage: coverBySlug.get(post.slug) || post.coverImage,
+    coverImage: post.studioCover || coverBySlug.get(post.slug) || post.coverImage,
   }))
 
   if (published) {

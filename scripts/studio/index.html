@@ -23,6 +23,7 @@
     <h1>内容工作室</h1>
     <div class="hero-actions">
       <button id="create" class="primary">＋ 新建内容</button>
+      <button id="assets">素材中心</button><button id="versions">发布历史</button>
       <div class="choices" id="language" aria-label="内容语言">
         <button data-language="zh" aria-pressed="true">中文</button><button data-language="en" aria-pressed="false">EN</button>
       </div>
@@ -44,9 +45,10 @@
   <div class="bar">
     <button class="plain" id="back">← 内容库</button>
     <span class="mono" id="path"></span><div class="spacer"></div>
-    <button id="settings">文稿设置</button><button id="save" title="Ctrl / ⌘ + S">保存草稿</button>
+    <button id="docHistory">历史</button><button id="settings">文稿设置</button><button id="save" title="Ctrl / ⌘ + S">保存草稿</button>
     <button id="showTheme">主题预览</button><button id="publish" class="primary">发布 ↗</button>
   </div>
+  <div id="undoBar" hidden>已从历史版本恢复到本机。再次保存前可以撤回。<button id="undo">撤回恢复</button></div>
   <div id="warning" role="alert" hidden></div>
   <div class="box writing">
     <section id="record" hidden aria-labelledby="recordTitle">
@@ -60,7 +62,7 @@
       <div id="format" aria-label="Markdown 排版">
         <button data-format="h" title="二级标题">H2</button><button data-format="b" title="加粗"><b>B</b></button>
         <button data-format="quote" title="引用">引用</button><button data-format="list" title="列表">列表</button>
-        <button data-format="code" title="代码块">&lt;/&gt;</button><button data-format="link">链接</button><button id="images">图片库</button>
+        <button data-format="code" title="代码块">&lt;/&gt;</button><button data-format="link">链接</button><button id="images">素材中心</button><button id="coverButton">封面</button>
       </div>
       <div class="spacer"></div>
       <div class="choices" id="mode" aria-label="编辑布局">
@@ -126,13 +128,54 @@
   <label class="check" id="pickedSetting"><input id="picked" type="checkbox">在文章目录中标为精选</label>
   <div class="bottom"><button id="translate">打开另一语言版本</button><button data-close class="primary">完成</button></div>
 </dialog>
-<dialog id="media">
-  <div class="dialog-title"><h2>图片库</h2><button data-close aria-label="关闭">×</button></div>
-  <label id="drop">选择或拖入图片<input id="file" type="file" accept="image/jpeg,image/png,image/webp"></label>
-  <p class="hint">JPG、PNG、WebP，最大 8 MB。上传保留原文件及元数据。仅随稿件发布引用的新图。</p>
-  <div id="thumbs"></div>
-  <label>替代文字<input id="alt" placeholder="简要描述图片内容"></label>
-  <div class="bottom"><button id="insert" class="primary" disabled>插入正文</button></div>
+<dialog id="media" aria-labelledby="mediaTitle">
+  <div class="dialog-title"><h2 id="mediaTitle">素材中心</h2><span class="mono" role="status" id="assetCount"></span><div class="spacer"></div>
+    <button data-close aria-label="关闭">×</button></div>
+  <div class="bar asset-filters">
+    <input type="search" id="assetSearch" aria-label="搜索素材" placeholder="搜索文件名、说明、来源或文稿">
+    <select id="assetSource" aria-label="素材来源"><option value="">全部来源</option><option value="kit">备用素材</option><option value="local">本机上传</option><option value="bundle">文稿图片</option><option value="lab">实验封面</option></select>
+    <select id="assetUse" aria-label="引用状态"><option value="">全部状态</option><option value="used">使用中</option><option value="free">未引用</option></select>
+    <label id="drop">＋ 上传或拖入图片<input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+  </div>
+  <p class="hint">JPG、PNG、WebP、GIF，最大 8 MB。动图仅限正文。保留原图及元数据。引用统计涵盖受管文稿和已保存草稿。</p>
+  <div class="asset-layout">
+    <div id="thumbs" aria-label="图片列表"></div>
+    <section id="assetDetail" hidden>
+      <img id="assetImage" alt="">
+      <button id="playGif" hidden>播放动图</button><p id="assetSize" class="mono"></p>
+      <details><summary id="assetSummary"></summary><ul id="assetRefs"></ul></details>
+      <label>替代文字<input id="alt" maxlength="500" placeholder="简要描述画面内容"></label>
+      <label>图片来源与署名<input id="credit" maxlength="500" placeholder="作者、出处或许可（选填）"></label>
+      <button id="saveNote" class="plain">保存本机说明</button>
+      <div id="assetActions" class="bottom"><button id="asCover">设为封面</button><button id="insert" class="primary">插入正文</button></div>
+    </section>
+  </div>
+</dialog>
+<dialog id="coverPanel" aria-labelledby="coverTitle">
+  <div class="dialog-title"><h2 id="coverTitle">文稿封面</h2><button data-close aria-label="关闭">×</button></div>
+  <img id="coverPreview" alt="" hidden>
+  <p id="coverName" class="mono"></p>
+  <p id="coverHint" class="hint"></p>
+  <div class="bar"><button id="chooseCover">从素材中心选择</button><button id="defaultCover">恢复默认</button></div>
+  <label>封面替代文字<input id="coverAlt" maxlength="500"></label>
+  <label>图片来源与署名<input id="coverCredit" maxlength="500"></label>
+  <div class="bottom"><button data-close class="primary">完成</button></div>
+</dialog>
+<dialog id="history" aria-labelledby="historyTitle">
+  <div class="dialog-title"><h2 id="historyTitle">发布历史</h2><div class="spacer"></div><button data-close aria-label="关闭">×</button></div>
+  <p class="hint">来自本机 main 的 Git 提交，仅比较可编辑字段。上线状态请查看 <a href="https://github.com/1byteone/1byteone.github.io/actions/workflows/deploy.yml" target="_blank" rel="noreferrer">Pages 部署 ↗</a></p>
+  <div class="bar" id="lookup"><input id="historySearch" type="search" aria-label="搜索历史内容" placeholder="搜索标题或网址"><select id="historyKey" aria-label="内容条目"></select><button id="findHistory">查看记录</button></div>
+  <p id="historyItem" class="mono"></p>
+  <p id="historyStatus" class="hint" role="status"></p>
+  <div id="comparison" hidden>
+    <div class="pair">
+      <label>要恢复的版本<select id="historyFrom"></select></label>
+      <label>对照版本<select id="historyTo"></select></label>
+    </div>
+    <p id="commitInfo" class="hint"></p>
+    <div id="historyDiff" tabindex="0" aria-label="版本差异"></div>
+    <div class="bottom"><span class="hint">恢复只写入本机草稿</span><div class="spacer"></div><button class="primary" id="restore">恢复为草稿</button></div>
+  </div>
 </dialog>
 <dialog id="preview">
   <div class="dialog-title"><h2>主题预览</h2><button data-close aria-label="关闭">×</button></div>

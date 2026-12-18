@@ -63,7 +63,7 @@
             <div class="project-list">
               <div class="card-hitbox reveal"><article class="project-card">
                 <a class="project-visual" href="{{ "projects/ecommerce-rag-search/" | relLangURL }}" aria-label="{{ if $zh }}分布式微云商城{{ else }}Micro Cloud Commerce Platform{{ end }}">
-                  {{ with $commercePage.Resources.GetMatch "featured.*" }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<img src="/assets/products/logos/wolfcha.png" alt="" loading="lazy">{{ end }}
+                  {{ with $commercePage.Resources.GetMatch ($commercePage.Params.listing_image | default "featured.*") }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<img src="/assets/products/logos/wolfcha.png" alt="" loading="lazy">{{ end }}
                   <span class="visual-number">01</span>
                   <span class="visual-arrow" aria-hidden="true">↗</span>
                 </a>
@@ -76,7 +76,7 @@
               </article></div>
               <div class="card-hitbox reveal"><article class="project-card">
                 <a class="project-visual" href="{{ "projects/agricultural-qa-agent/" | relLangURL }}" aria-label="{{ if $zh }}农业知识问答系统{{ else }}Agricultural Knowledge Agent{{ end }}">
-                  {{ with $agriPage.Resources.GetMatch "featured.*" }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<img src="/assets/products/logos/vibe-hub.png" alt="" loading="lazy">{{ end }}
+                  {{ with $agriPage.Resources.GetMatch ($agriPage.Params.listing_image | default "featured.*") }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<img src="/assets/products/logos/vibe-hub.png" alt="" loading="lazy">{{ end }}
                   <span class="visual-number">02</span>
                   <span class="visual-arrow" aria-hidden="true">↗</span>
                 </a>
@@ -89,7 +89,7 @@
               </article></div>
               <div class="card-hitbox reveal"><article class="project-card project-card-compact">
                 <a class="project-visual" href="{{ "blog/rag-basic-pipeline/" | relLangURL }}" aria-label="{{ if $zh }}RAG 工程实践笔记{{ else }}RAG Engineering Notes{{ end }}">
-                  {{ with $ragPage.Resources.GetMatch "featured.*" }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<img src="/assets/articles/covers/five-ai-design-models.webp" alt="" loading="lazy">{{ end }}
+                  {{ with $ragPage.Resources.GetMatch ($ragPage.Params.listing_image | default "featured.*") }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<img src="/assets/articles/covers/five-ai-design-models.webp" alt="" loading="lazy">{{ end }}
                   <span class="visual-number">03</span><span class="visual-arrow" aria-hidden="true">↗</span>
                 </a>
                 <div class="project-info"><span class="project-type">RAG / VECTOR SEARCH / EVIDENCE</span><h3><a href="{{ "blog/rag-basic-pipeline/" | relLangURL }}">{{ if $zh }}RAG 工程实践笔记{{ else }}RAG Engineering Notes{{ end }}</a></h3><p>{{ if $zh }}把文档切分、向量检索、重排与证据引用整理成可复用的工程方法。{{ else }}Reusable engineering notes for chunking, retrieval, reranking, and grounded answers.{{ end }}</p><div class="project-meta"><span>{{ if $zh }}持续记录{{ else }}Ongoing notes{{ end }}</span><a href="{{ "blog/rag-basic-pipeline/" | relLangURL }}">{{ if $zh }}阅读笔记{{ else }}Read notes{{ end }} <b aria-hidden="true">→</b></a></div></div>
@@ -145,7 +145,7 @@
               {{ $notes := slice (dict "slug" "rag-basic-pipeline" "date" "2026-06-10" "title" "RAG 检索增强生成的工程化实践" "en" "Building a dependable RAG pipeline" "summary" "从文档切分、向量检索到答案生成，拆解一条可验证的 RAG 链路。") (dict "slug" "building-ai-agents" "date" "2026-05-22" "title" "AI Agent 的工具调用与状态管理" "en" "Tool calling and state in AI agents" "summary" "用清晰的状态和边界，让智能体从 Demo 走向稳定服务。") (dict "slug" "java-concurrency" "date" "2026-04-18" "title" "Java 并发基础与服务稳定性" "en" "Java concurrency for reliable services" "summary" "从线程模型、锁到可观测性，记录后端服务的并发思考。") }}
               {{ range $notes }}
               {{ $notePage := $.Site.GetPage (printf "blog/%s" .slug) }}
-              <article class="article-card reveal"><a class="article-cover" href="{{ printf "blog/%s/" .slug | relLangURL }}">{{ with $notePage.Resources.GetMatch "featured.*" }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<img src="/assets/articles/covers/five-ai-design-models.webp" alt="" loading="lazy">{{ end }}<span aria-hidden="true">↗</span></a><div class="article-info"><time datetime="{{ .date }}">{{ replace .date "-" "." }}</time><h3><a href="{{ printf "blog/%s/" .slug | relLangURL }}">{{ if $zh }}{{ .title }}{{ else }}{{ .en }}{{ end }}</a></h3><p>{{ .summary }}</p></div></article>
+              <article class="article-card reveal"><a class="article-cover" href="{{ printf "blog/%s/" .slug | relLangURL }}">{{ with $notePage.Resources.GetMatch ($notePage.Params.listing_image | default "featured.*") }}<img src="{{ .RelPermalink }}" alt="" loading="lazy">{{ else }}<img src="/assets/articles/covers/five-ai-design-models.webp" alt="" loading="lazy">{{ end }}<span aria-hidden="true">↗</span></a><div class="article-info"><time datetime="{{ .date }}">{{ replace .date "-" "." }}</time><h3><a href="{{ printf "blog/%s/" .slug | relLangURL }}">{{ if $zh }}{{ .title }}{{ else }}{{ .en }}{{ end }}</a></h3><p>{{ .summary }}</p></div></article>
               {{ end }}
             </div>
             <a class="text-link panel-more" href="{{ if $zh }}{{ "blog/" | relURL }}{{ else }}{{ "en/blog/" | relURL }}{{ end }}">{{ if $zh }}所有文章{{ else }}All articles{{ end }} <span aria-hidden="true">↗</span></a>

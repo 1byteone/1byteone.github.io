@@ -102,10 +102,11 @@ function resolveMarkdownImageSrc(value?: string): string {
   return `/images/blog/${withoutPublic.replace(/^(?:\.\.\/|\.\/)+/, "")}`
 }
 
-function MdImage({ src, alt }: { src?: string; alt?: string }) {
+function MdImage({ src, alt, title }: { src?: string; alt?: string; title?: string }) {
   return (
     <div className="my-6 max-w-2xl mx-auto">
       <Image src={resolveMarkdownImageSrc(src)} alt={alt || ""} className="rounded-lg" />
+      {title && <small className="block text-[var(--term-gray)]">{title}</small>}
     </div>
   )
 }

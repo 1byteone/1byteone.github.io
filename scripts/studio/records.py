@@ -87,10 +87,10 @@ class Record:
         require(checked(key).startswith("shared/"), "不是公共数据。")
         return f"data/{key.split('/')[1]}.yaml"
 
-    def __init__(self, repo, key):
+    def __init__(self, repo, key, *, snapshot=None):
         self.repo, self.key = repo, key
         self.file = self.path(key)
-        self.text = safe(repo, self.file).read_text(encoding="utf8")
+        self.text = safe(repo, self.file).read_text(encoding="utf8") if snapshot is None else snapshot
         self.source = yaml.safe_load(self.text)
         _, group, self.slug = key.split("/")
         self.kind = self.slug if group == "site" else group

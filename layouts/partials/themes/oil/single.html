@@ -35,7 +35,7 @@
         <div class="post-meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>{{ with .ReadingTime }}<span>{{ . }} {{ if $zh }}分钟阅读{{ else }}min read{{ end }}</span>{{ end }}{{ with .Params.role }}<span>{{ . }}</span>{{ end }}</div>
         {{ with .Params.tags }}<div class="post-tags">{{ range . }}<span>{{ . }}</span>{{ end }}</div>{{ end }}
       </header>
-      {{ with $cover }}<img class="post-cover" src="{{ .RelPermalink }}" alt="{{ $.Title }}" fetchpriority="high">{{ end }}
+      {{ with $cover }}<img class="post-cover" src="{{ .RelPermalink }}" alt="{{ $.Params.cover_alt | default $.Title }}" fetchpriority="high">{{ partial "cover-credit.html" $ }}{{ end }}
       {{ if $isProject }}
         <div class="post-facts">
           {{ with .Params.status }}<div><strong>{{ if $zh }}状态{{ else }}STATUS{{ end }}</strong>{{ . }}</div>{{ end }}

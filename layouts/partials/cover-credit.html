@@ -1,0 +1,3 @@
+{{- with .Params.cover_credit -}}
+  <small class="cover-credit">{{ if hasPrefix $.Lang "zh" }}图片来源：{{ else }}Image credit: {{ end }}{{ . }}</small>
+{{- end -}}

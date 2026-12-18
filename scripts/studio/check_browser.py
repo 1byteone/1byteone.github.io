@@ -13,7 +13,7 @@ from server import servers
 from test_studio import ROOT, KEY, init_fixture
 
 
-def check(browser, origin, repo, remote, report, full, shared=False):
+def check(browser, origin, repo, remote, report, full, shared=False, assets=False, kit=None):
     errors = []
 
     def visit(w, h):
@@ -30,6 +30,11 @@ def check(browser, origin, repo, remote, report, full, shared=False):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), name
         if report:
             page.screenshot(path=report / (name + ".png"))
+
+    if assets:
+        check_assets(visit, capture, repo, remote, kit)
+        assert not errors, errors
+        return
 
     if shared:
         check_shared(visit, capture, repo, remote, full)
@@ -79,6 +84,16 @@ def check(browser, origin, repo, remote, report, full, shared=False):
     page.wait_for_selector("#thumbs img")
     capture(page, "media")
     page.click("#insert")
+    expect(page.locator("#media")).not_to_be_visible()
+    page.click("#images")
+    page.locator("#thumbs button[data-name*='studio-']").first.click()
+    page.fill("#alt", "工作室封面测试")
+    page.fill("#credit", "YOYO Studio QA")
+    page.click("#asCover")
+    expect(page.locator("#coverPreview")).to_be_visible()
+    page.locator("#coverPreview").evaluate("img => img.decode()")
+    capture(page, "cover")
+    page.click("#coverPanel .primary")
     page.keyboard.press("Control+s")
     expect(page.locator("#saved")).to_contain_text("已保存")
     page.locator("#markdown img").evaluate("img => img.decode()")
@@ -99,6 +114,7 @@ def check(browser, origin, repo, remote, report, full, shared=False):
         selector = page.locator("#theme")
         expect(selector).to_be_enabled(timeout=170000)
         for theme in themes:
+            print("Checking", theme, flush=True)
             if selector.input_value() != theme:
                 selector.select_option(theme)
                 expect(selector).to_be_enabled(timeout=170000)
@@ -106,6 +122,11 @@ def check(browser, origin, repo, remote, report, full, shared=False):
             frame = page.frame_locator("#frame")
             expect(frame.locator("script, a[href]")).to_have_count(0)
             expect(frame.locator("body")).to_contain_text("验证工具输入与输出")
+            if page.input_value("#title") == "从工具调用到结果验证":
+                cover = frame.get_by_alt_text("工作室封面测试")
+                expect(cover).to_have_count(1)
+                cover.evaluate("img => img.decode()")
+                expect(frame.locator("body")).to_contain_text("YOYO Studio QA")
             img = frame.get_by_alt_text("工作室像素猫头鹰")
             expect(img).to_be_visible()
             img.scroll_into_view_if_needed()
@@ -150,6 +171,7 @@ def check(browser, origin, repo, remote, report, full, shared=False):
         page.locator("#thumbs button[data-name*='studio-']").first.click()
         page.fill("#alt", "工作室像素猫头鹰")
         page.click("#insert")
+        expect(page.locator("#media")).not_to_be_visible()
         preview(["termfolio"])
         page.once("dialog", lambda dialog: dialog.accept())
         page.click("#back")
@@ -163,6 +185,7 @@ def check(browser, origin, repo, remote, report, full, shared=False):
         page.click("#thumbs button")
         page.fill("#alt", "工作室像素猫头鹰")
         page.click("#insert")
+        expect(page.locator("#media")).not_to_be_visible()
         preview(["termfolio"])
     page.close()
     assert not errors, errors
@@ -322,11 +345,20 @@ def check_shared(visit, capture, repo, remote, full):
         page.set_input_files("#file", ROOT / "assets/ai-pixel-world/owl.png")
         page.fill("#alt", "实验记录插图")
         page.click("#insert")
+        expect(page.locator("#media")).not_to_be_visible()
         page.locator("#markdown img").last.evaluate("img => img.decode()")
+        page.click("#images")
+        page.locator("#thumbs button[data-name*='studio-']").first.click()
+        page.fill("#alt", "实验封面测试")
+        page.fill("#credit", "Studio QA")
+        page.click("#asCover")
+        page.click("#coverPanel .primary")
     save()
     if full:
         preview(".al-metadata", "0.83", "lab-preview")
         frame = page.frame_locator("#frame")
+        frame.get_by_alt_text("实验封面测试").first.evaluate("img => img.decode()")
+        expect(frame.locator(".al-cover-credit").first).to_contain_text("Studio QA")
         illustration = frame.get_by_alt_text("实验记录插图")
         illustration.scroll_into_view_if_needed()
         illustration.evaluate("img => img.decode()")
@@ -346,11 +378,149 @@ def check_shared(visit, capture, repo, remote, full):
     print("Shared drafts, editing, review and translation OK", flush=True)
 
 
+
+def check_assets(visit, capture, repo, remote, kit):
+    """Test a realistic second commit plus an unpublished draft in an isolated repository."""
+    assert Path(git(repo, "remote", "get-url", "--push", "--all", "origin")).resolve() == remote.resolve()
+    target = repo / "content" / KEY / "index.md"
+    target.parent.mkdir(parents=True)
+    slug = KEY.split("/")[-1]
+    versions = []
+    for title, line in [("向量检索实验", "固定文档切片长度，记录各次检索结果。"),
+                        ("向量检索实验与复盘", "固定文档切片长度与随机种子，比较不同召回策略。")]:
+        text = f"---\ntitle: {title}\ndate: 2025-01-01\n---\n\n## 方法\n\n{line}\n"
+        target.write_text(text, encoding="utf8")
+        git(repo, "add", "--", target.relative_to(repo).as_posix())
+        git(repo, "commit", "-m", title)
+        versions.append(git(repo, "rev-parse", "HEAD"))
+    original = target.read_bytes()
+    if kit:
+        from hashlib import sha256
+        folder = repo / ".content-studio/kit"
+        folder.mkdir(parents=True)
+        for path in kit.iterdir():
+            if path.is_file() and path.suffix in (".png", ".gif", ".webp"):
+                shutil.copy(path, folder)
+        expected = {sha256(p.read_bytes()).hexdigest() for p in folder.iterdir()}
+    for w, h in [(1440, 900), (768, 1024), (664, 524), (390, 844)]:
+        page = visit(w, h)
+        def assert_fits(dialog):
+            assert page.locator(dialog).evaluate("el => el.scrollWidth <= el.clientWidth + 1"), (dialog, w)
+        page.click("#assets")
+        expect(page.locator("#assetDetail")).to_be_visible(timeout=15000)
+        page.fill("#assetSearch", "no-image-found")
+        expect(page.locator("#thumbs button")).to_have_count(0)
+        page.fill("#assetSearch", "")
+        page.select_option("#assetSource", "kit" if kit else "lab")
+        page.locator("#thumbs img").first.evaluate("img => img.decode()")
+        page.locator("#assetImage").evaluate("img => img.decode()")
+        assert_fits("#media")
+        capture(page, f"assets-{w}")
+        if kit:
+            page.select_option("#assetUse", "free")
+            assert set(page.locator("#thumbs button").evaluate_all("els => els.map(el => el.dataset.id)")) == expected
+            page.locator("#thumbs img").evaluate_all(
+                "imgs => Promise.all(imgs.map(img => { img.loading = 'eager'; return img.decode() }))")
+            gifs = page.locator('#thumbs [data-name$=".gif"]').all()
+            assert gifs, "Use a kit containing a GIF"
+            for gif in gifs:
+                gif.tap() if w < 900 else gif.press("Enter")
+                page.click("#playGif")
+                page.locator("#assetImage").evaluate("img => img.decode()")
+                expect(page.locator("#playGif")).to_have_text("暂停动图")
+                page.click("#playGif")
+        page.select_option("#assetUse", "used")
+        page.select_option("#assetSource", "bundle")
+        page.fill("#assetSearch", "comparison.webp")
+        expect(page.locator("#thumbs button")).to_have_count(1)
+        page.click("#assetSummary")
+        expect(page.locator("#assetRefs")).to_contain_text("en/projects/ai-passage-creator")
+        page.keyboard.press("Escape")
+        page.click("#versions")
+        page.fill("#historySearch", slug)
+        page.click("#findHistory")
+        expect(page.locator("#historyDiff")).to_contain_text("随机种子")
+        page.select_option("#historyTo", versions[1])
+        expect(page.locator("#commitInfo")).to_contain_text("切换到当前稿件")
+        expect(page.locator("#restore")).to_be_disabled()
+        page.select_option("#historyTo", "local")
+        expect(page.locator("#restore")).to_be_enabled()
+        assert_fits("#history")
+        capture(page, f"history-{w}")
+        page.keyboard.press("Escape")
+        page.close()
+        print("Assets + history", w, h, "OK", flush=True)
+
+    page = visit(1440, 900)
+    page.fill("#search", slug)
+    page.click("#rows button")
+    page.fill("#title", "只保存在本机的稿件")
+    page.click("#images")
+    expect(page.locator("#assetDetail")).to_be_visible(timeout=15000)
+    page.fill("#assetSearch", "comparison.webp")
+    page.fill("#alt", "灵犀界面")
+    page.click("#saveNote")
+    expect(page.locator("#notice")).to_contain_text("本机说明已保存")
+    page.click("#asCover")
+    expect(page.locator("#coverPreview")).to_be_visible()
+    page.click("#coverPanel .primary")
+    page.click("#save")
+    expect(page.locator("#saved")).to_contain_text("已保存")
+    page.click("#docHistory")
+    expect(page.locator("#restore")).to_be_enabled()
+    page.once("dialog", lambda dialog: dialog.dismiss())
+    page.click("#restore")
+    expect(page.locator("#history")).to_be_visible()
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.click("#restore")
+    expect(page.locator("#undoBar")).to_be_visible()
+    expect(page.locator("#title")).to_have_value("向量检索实验与复盘")
+    capture(page, "restored")
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.click("#undo")
+    expect(page.locator("#title")).to_have_value("只保存在本机的稿件")
+    page.click("#coverButton")
+    expect(page.locator("#coverAlt")).to_have_value("灵犀界面")
+    page.click("#defaultCover")
+    page.click("#coverPanel .primary")
+    page.click("#publish")
+    expect(page.locator("#files li")).to_have_count(1)
+    page.click("#release [data-close]")
+    if kit:
+        page.click("#images")
+        expect(page.locator("#assetDetail")).to_be_visible(timeout=15000)
+        page.select_option("#assetSource", "kit")
+        page.locator('#thumbs [data-name$=".gif"]').first.click()
+        expect(page.locator("#asCover")).to_be_disabled()
+        page.fill("#alt", "备用动图")
+        page.click("#insert")
+        page.locator('#markdown img[alt="备用动图"]').evaluate("img => img.decode()")
+        page.click("#showTheme")
+        expect(page.locator("#theme")).to_be_enabled(timeout=170000)
+        img = page.frame_locator("#frame").get_by_alt_text("备用动图")
+        img.evaluate("img => img.decode()")
+        assert img.get_attribute("src").endswith(".gif")
+        img.scroll_into_view_if_needed()
+        capture(page, "gif-in-article")
+        page.click("#preview [data-close]")
+        page.click("#publish")
+        expect(page.locator("#files li")).to_have_count(2)
+        expect(page.locator("#files")).to_contain_text(".gif")
+        page.click("#release [data-close]")
+    assert target.read_bytes() == original
+    assert git(repo, "rev-parse", "HEAD") == versions[1]
+    assert git(repo, "diff", "--cached", "--name-only") == ""
+    page.close()
+    print("Draft recovery, undo and cover reset OK", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--report", type=Path)
     parser.add_argument("--full", action="store_true")
     parser.add_argument("--shared", action="store_true", help="Run the shared data and AI Lab workflow")
+    parser.add_argument("--assets", action="store_true", help="Run the media and history workflow")
+    parser.add_argument("--kit", type=Path, help="Optional flat image folder with a GIF for --assets")
     args = parser.parse_args()
     if args.report:
         args.report.mkdir(parents=True, exist_ok=True)
@@ -367,7 +537,7 @@ def main():
             threading.Thread(target=admin.serve_forever, daemon=True).start()
             browser = pw.chromium.launch(channel="chrome")
             try:
-                check(browser, admin.origin, repo, remote, args.report, args.full, args.shared)
+                check(browser, admin.origin, repo, remote, args.report, args.full, args.shared, args.assets, args.kit)
             finally:
                 browser.close()
                 admin.shutdown()
