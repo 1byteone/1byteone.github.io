@@ -4,8 +4,8 @@ summary: "给 Spring Boot 写作服务接上两种探针和两个业务接口。
 tags: ["Agent 工程笔记", "Spring Boot", "Actuator", "部署运维"]
 date: "2026-12-03"
 authors: ["me"]
-listing_image: "images/studio-aeea920a23221a788c6e70c5b9f8a0ab.webp"
-cover_alt: "白色灯塔立在开满野花的海岸，浪花拍打礁石"
+listing_image: "images/studio-ddb716b615fee09e08e112ff70bf8842.webp"
+cover_alt: "雨夜报社里，编辑仍能在灯下读旧稿，隔壁印刷机前的挡杆已落下，红灯亮起"
 ---
 
 假设我正在改昨天写完的稿子。今天模型服务有点问题，点“再生成一版”失败，我能理解。可要是连昨天的草稿都打不开，我大概会先担心文章丢了。

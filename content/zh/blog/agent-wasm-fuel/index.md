@@ -4,8 +4,8 @@ summary: "在 Wasmtime 里跑一段只会加二的计算。用同一份输入对
 tags: ["Agent 工程笔记", "Wasmtime", "执行沙箱", "资源预算"]
 date: "2026-07-16"
 authors: ["me"]
-listing_image: "images/studio-788f53a051fec9a8689306b701a0001e.webp"
-cover_alt: "云上小屋旁的木水车和流向云海的瀑布"
+listing_image: "images/studio-915d5537deac7c72d604dddb4d667827.webp"
+cover_alt: "计量表指针落入红区，41 号票已打勾出机，42 号票停在红色挡杆旁"
 ---
 
 八行库存流水，每行两件，一共十六件。要是换成八十行，助手回一句“没有记录”，我会先去查筛选条件。

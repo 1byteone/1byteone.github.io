@@ -4,8 +4,8 @@ summary: "同一段 JSON 查同一篇稿件，换个登录人，返回值就变�
 tags: ["Agent 工程笔记", "Spring AI", "ToolContext", "灵犀写作"]
 date: "2026-09-16"
 authors: ["me"]
-listing_image: "images/studio-e6c2220c4a19ef2fc1f4372fe4f75880.webp"
-cover_alt: "芯片与电路板分层展开，橙色连线贯穿其间"
+listing_image: "images/studio-a7719bdd57b6b1e202aa62d30bc11af2.webp"
+cover_alt: "稿件抽屉的正面读入 T7 任务卡，侧面的锁孔接收带人像的身份钥匙"
 ---
 
 给灵犀写作加一个“帮我看看大纲写完没”的入口，我在草稿纸上列了两个参数。

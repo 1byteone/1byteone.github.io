@@ -4,8 +4,8 @@ summary: "同一个工作线程先跑 A 再跑 B，中间故意抛一次异常�
 tags: ["Agent 工程笔记", "Micrometer", "Spring", "可观测性"]
 date: "2026-10-21"
 authors: ["me"]
-listing_image: "images/studio-31e8b90a117224ac22a3aac81c73e3c3.webp"
-cover_alt: "黄灯列车沿着高架桥驶过雨夜的港口"
+listing_image: "images/studio-d2be650e5d004748e459ff2ffdb7c5bf.webp"
+cover_alt: "线轴与织梭交接处，红色追踪线断开，下面的白线仍然连通"
 ---
 
 排查写稿慢，我习惯先找任务号。搜得到一串日志，能看见创建时间，也能看见标题生成时间。麻烦的是中间那段。接口明明已经返回了，这次模型调用要算在哪个请求下面？

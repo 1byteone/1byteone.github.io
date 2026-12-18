@@ -4,8 +4,8 @@ summary: "把原话、会话摘要和跨天整理放进同一张事件表。撤�
 tags: ["Agent 架构笔记", "长期记忆", "SQLite", "灵犀写作"]
 date: "2026-11-12"
 authors: ["me"]
-listing_image: "images/studio-a5a459ba3ea782cba51d2533bbb611e4.webp"
-cover_alt: "摊开的书页中间长出两片嫩叶"
+listing_image: "images/studio-10f3d2de330df5529ecdeabc04468e70.webp"
+cover_alt: "三张羽毛卡片的红线汇在同一枚图钉上，另一张卡片的连线已被剪断"
 ---
 
 我给写作助手设计过一个很诱人的小功能。用户老是把长标题改短，下次就直接给他短一点的。

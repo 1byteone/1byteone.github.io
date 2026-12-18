@@ -4,8 +4,8 @@ summary: "把连续两组问答送进四条消息的窗口。先看哪句被挤�
 tags: ["Agent 工程笔记", "Spring AI", "对话记忆", "CropWise"]
 date: "2026-04-12"
 authors: ["me"]
-listing_image: "images/studio-080052db77f413a02ab16e765beccea7.webp"
-cover_alt: "蓝天中漂浮着一座长满麦穗的小岛，岛上立着风车"
+listing_image: "images/studio-966dfeb35bfbc733e8f888752d849eed.webp"
+cover_alt: "四格记忆窗里还留着数字 7 和日历，带问号的稻田照片已从窗口滑落"
 ---
 
 七号。哪一天？周三。
