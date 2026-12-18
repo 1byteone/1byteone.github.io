@@ -4,8 +4,8 @@ summary: "把两个只有三行的文档送进父子分块器。六个片段、�
 tags: ["Agent 工程笔记", "RAG", "引用溯源", "LangChain"]
 date: "2026-04-28"
 authors: ["me"]
-listing_image: "images/studio-c2a6bd85680ce15927fb43c1552e580a.webp"
-cover_alt: "打开的书页中升起半调颗粒和橙色圆点"
+listing_image: "images/studio-3a423d2b5ee618a4e5a902e60454d07e.webp"
+cover_alt: "水稻和玉米两册手册各自拴着一张图案相同的叶片书签"
 ---
 
 我造了两本短得不能再短的手册。甲本写着“华东版、仅供示例、附表甲”，乙本写着“华南版、仅供示例、附表乙”。每句话各占一行。它们没有任何专业知识，正好用来检查引用。

@@ -4,8 +4,8 @@ summary: "分别申请 70 点和 50 点，等第一笔结算后再试。用 SQLi
 tags: ["Agent 架构笔记", "成本治理", "SQLite", "并行任务"]
 date: "2026-11-24"
 authors: ["me"]
-listing_image: "images/studio-faf689ca825666fe69dd834f3823e83b.webp"
-cover_alt: "少年在屋顶花丛旁调整黄铜望远镜，猫头鹰站在镜筒上"
+listing_image: "images/studio-daaf7ec77029a8a75ab79413f9d03805.webp"
+cover_alt: "总额 100 的金库已预留 70，另一笔 50 的申请被挡杆拦下"
 ---
 
 一份资料综述要做两件事，读长文和核引用。前一项计划最多花 70 点，后一项最多花 50 点。账户里还剩 100 点，两边各查一次余额，都有理由开工。

@@ -4,8 +4,8 @@ summary: "拿商城库存的前值更新做一轮乱序推演。五次到达、�
 tags: ["Agent 工程笔记", "幂等", "MyBatis-Plus", "消息队列"]
 date: "2026-09-04"
 authors: ["me"]
-listing_image: "images/studio-7e11acbf586eb7d4d06a02206b166518.webp"
-cover_alt: "两枚黑白大齿轮之间嵌着一枚朱红色小齿轮"
+listing_image: "images/studio-b47adcf9389ae700a30712239b7433e1.webp"
+cover_alt: "两张 A 订单进入出货闸机，重复票据被拦住，库存显示 9，出口只有一个包裹"
 ---
 
 我愿意给只读的天气查询一次重试机会。把工具换成“扣一件库存”，看到超时，我想先知道上一次执行到了哪里。

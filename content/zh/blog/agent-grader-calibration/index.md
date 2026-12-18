@@ -4,8 +4,8 @@ summary: "五条轨迹都回复「已扣一件」。给商城助手换四种评�
 tags: ["Agent 工程笔记", "Agent 评测", "SQLite", "微云商城"]
 date: "2026-11-19"
 authors: ["me"]
-listing_image: "images/studio-cea8fb121b4f96420906b1167d7fc7c9.webp"
-cover_alt: "银色双盘录音机与红色录音键"
+listing_image: "images/studio-1680deb6156d73c1a3f2d6964f501d75.webp"
+cover_alt: "库存计数器显示 9 并打勾，放大镜下的包裹却标着 B，与订单 A 不符"
 ---
 
 我做了一道答案提前写好的评测题。五次运行，助手都回复“已扣一件”。

@@ -4,8 +4,8 @@ summary: "用五条固定轨迹测试停止条件。重复调用、时间耗尽�
 tags: ["Agent 工程笔记", "Agent 循环", "任务编排", "预算控制"]
 date: "2026-06-18"
 authors: ["me"]
-listing_image: "images/studio-26d0d56b80beb48c219198884012a3a5.webp"
-cover_alt: "黑发少年在积木之间调试黄色小车，戴护目镜的猫头鹰站在书堆上"
+listing_image: "images/studio-6cc770bba966a112078917becff96f29.webp"
+cover_alt: "载着水稻手册的小车在环形轨道上被挡住，沙漏旁的预报站还在等结果"
 ---
 
 任务很小，查一段手册，再取一份当地预报。第一轮找到了手册，第二轮计划器又写下“查手册”。假如两次都返回成功，我该让它继续吗？

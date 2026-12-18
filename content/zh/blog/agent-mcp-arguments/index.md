@@ -4,8 +4,8 @@ summary: "给两份外观相同的工具声明喂五组参数。工具发现、�
 tags: ["Agent 架构笔记", "MCP", "Pydantic", "工具调用"]
 date: "2026-07-22"
 authors: ["me"]
-listing_image: "images/studio-ebbfd8e8e9a3f32b04b444b4d7f09429.webp"
-cover_alt: "蓝色金属底座上的白色滚花旋钮"
+listing_image: "images/studio-849382cdbf3d3771789ab431f88317b3.webp"
+cover_alt: "标着 true 的红色方块进入模具，另一侧出来的却是数字 1"
 ---
 
 给写作助手加一个只读工具，输入稿件编号，返回对应的大纲。我拿着 `article_id: int` 看了半天，觉得能出问题的地方大概是编号不存在。实际先让我停下来的是一个布尔值。

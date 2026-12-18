@@ -4,8 +4,8 @@ summary: "四条合成时间线，三种计时口径。把没有结果的请求�
 tags: ["Agent 工程笔记", "可观测性", "性能分析", "SSE"]
 date: "2026-10-14"
 authors: ["me"]
-listing_image: "images/studio-811ea91cf890e9a02e75f7dab00c7451.webp"
-cover_alt: "山谷中的射电望远镜对准绿色星点"
+listing_image: "images/studio-aa922cc6c224ba4ec95293c22530aff8.webp"
+cover_alt: "45 毫秒时信号灯已亮，编辑想按下的标题选项还被罩在玻璃下"
 ---
 
 一条“正在查找资料”的提示，算不算首条响应？算。算不算用户想要的结果？我觉得要看点了什么按钮。

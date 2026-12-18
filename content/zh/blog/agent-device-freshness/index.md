@@ -4,8 +4,8 @@ summary: "在智颐的设备数据链路里放进三条合成消息，用 Java �
 tags: ["Agent 架构笔记", "Java", "事件时间", "智颐护理"]
 date: "2026-10-08"
 authors: ["me"]
-listing_image: "images/studio-9a467ca8a352eac57b9cf92b9a53d961.webp"
-cover_alt: "极光与地球弧面上空的卫星"
+listing_image: "images/studio-dd67c1b7d2ea4b9135039187b4410fdb.webp"
+cover_alt: "同一台设备的两张记录单分别显示信号采于 10:01、电量采于 10:02"
 ---
 
 如果设备查询助手回答“10 点 02 分，电量 70，信号 9”，你会觉得这两个数是在同一刻读到的吗？

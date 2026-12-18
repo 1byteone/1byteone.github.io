@@ -4,8 +4,8 @@ summary: "用博客真实文章做一次反向验收。网页和图片都返回 
 tags: ["Agent 工程笔记", "Harness Engineering", "多主题博客", "发布验收"]
 date: "2026-12-07"
 authors: ["me"]
-listing_image: "images/studio-9b634c5260f646af8cb3245e099f9d7f.webp"
-cover_alt: "绿植旁的亚麻布上摆着带黑色背带的银色相机"
+listing_image: "images/studio-279947f3938c11073aae626d3fcc73e1.webp"
+cover_alt: "放大镜和书两张封面都通过检查，红笔圈出封面指纹的差异"
 ---
 
 放大镜，还是一本摊开的书？

@@ -4,8 +4,8 @@ summary: "从 CropWise 的一张表单开始，给追问排个顺序。用五个
 tags: ["Agent 工程笔记", "需求分析", "CropWise", "对话设计"]
 date: "2026-03-24"
 authors: ["me"]
-listing_image: "images/studio-3ef1387928461567e734529660e25190.webp"
-cover_alt: "浅绿色玻璃温室敞开着门，里面开着黄色小花"
+listing_image: "images/studio-7cf36d8fca30a6423eabd14b679afc81.webp"
+cover_alt: "田间调查员举起一片黄叶，对照水稻和玉米的图卡，先确认作物"
 ---
 
 “叶子黄了。”

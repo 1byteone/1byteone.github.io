@@ -4,8 +4,8 @@ summary: "把一轮纠正拆成可保留的地点、待复核的部位和必须�
 tags: ["Agent 工程笔记", "上下文管理", "状态设计", "多轮对话"]
 date: "2026-05-11"
 authors: ["me"]
-listing_image: "images/studio-ebf642259d2fea9c1459491a3504577d.webp"
-cover_alt: "橄榄绿索引柜里露出一叠带红签的卡片"
+listing_image: "images/studio-afbf08088382fc0d77d40ac50e34e801.webp"
+cover_alt: "地图上的位置标记不变，划掉的稻穗卡换成玉米卡，叶片线索留在一旁"
 ---
 
 我给对话框想了一道有点别扭的测试题。

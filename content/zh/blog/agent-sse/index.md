@@ -4,8 +4,8 @@ summary: "用三次 Map 操作重现一个容易漏看的清理顺序，再拆�
 tags: ["Agent 工程笔记", "Java", "SSE", "断线恢复"]
 date: "2026-09-12"
 authors: ["me"]
-listing_image: "images/studio-7a479660f429e0839880e4b6b1739603.webp"
-cover_alt: "蓝色编织线连接两个白色方形接口"
+listing_image: "images/studio-d8c2d92d8743854bdaaefde2096a7e34.webp"
+cover_alt: "旧红线已经拔下，收线钩却伸向了仍在亮灯的新连接"
 ---
 
 我把写作进度推送的代码缩到只剩三次操作。先不用浏览器，连网络也不需要。

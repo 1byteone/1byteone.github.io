@@ -4,8 +4,8 @@ summary: "三行模拟手册压成一句，剩下的每个字都能在原文找�
 tags: ["Agent 工程笔记", "上下文工程", "证据回读", "CropWise"]
 date: "2026-05-07"
 authors: ["me"]
-listing_image: "images/studio-23d93fd97e81007c74f1219e3b15d5ca.webp"
-cover_alt: "螺旋状的鹦鹉螺剖面露出层层腔室"
+listing_image: "images/studio-d655bf64a261ba1793118316584181e7.webp"
+cover_alt: "两个地块的样本袋放在裁纸刀旁，写着「仅限」的纸条从说明上被裁掉"
 ---
 
 我写了一句完全摘自原文的话，读完还是觉得不能发。

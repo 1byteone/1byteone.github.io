@@ -4,8 +4,8 @@ summary: "用 A2A 1.0 的产物更新事件拆解一次交稿。断线少收一�
 tags: ["Agent 架构笔记", "A2A", "流式交付", "灵犀写作"]
 date: "2026-09-09"
 authors: ["me"]
-listing_image: "images/studio-3a42cedfaa7aee24f047b840da203bcd.webp"
-cover_alt: "满月下的屋顶架着金色卫星天线和信号塔"
+listing_image: "images/studio-f480f0589fe80bba22c6863a80061dee.webp"
+cover_alt: "大纲已经成束送达，摊开的正文还缺一块拼图"
 ---
 
 我给大纲起了个特别短的名字，叫“起因、复盘”。模拟断线重连时，编辑器里多了一个词。

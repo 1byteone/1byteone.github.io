@@ -4,8 +4,8 @@ summary: "给一个田间记录技能写九条用例。先把暂停、解释和�
 tags: ["Agent 工程笔记", "Agent Skills", "渐进式加载", "需求分析"]
 date: "2026-06-23"
 authors: ["me"]
-listing_image: "images/studio-751cd62e2f6d514b47f1a5c2c4919e70.webp"
-cover_alt: "爬满绿植的浮岛上有拱门书架和木梯"
+listing_image: "images/studio-d619cb3bf6d66118ff905e8cc892f817.webp"
+cover_alt: "田间记录卡已经进了分拣机，一只手示意停止，旁边是红色暂停杆"
 ---
 
 我给一个小工具起名叫“整理田间记录”。写第一版触发规则花了几秒，句子里有“田间记录”就算命中。

@@ -4,8 +4,8 @@ summary: "在回环地址启动蓝绿两个 HTTP 服务。一次阻止切换，�
 tags: ["Agent 工程笔记", "部署运维", "灰度发布", "回滚"]
 date: "2026-11-16"
 authors: ["me"]
-listing_image: "images/studio-2bfae2ef97d40ec2145cfb7839bea861.webp"
-cover_alt: "两排服务器机柜之间，黄色灯带延伸到走廊尽头"
+listing_image: "images/studio-8d77089342e0dc8591f56eccda88dae8.webp"
+cover_alt: "蓝绿两个信号站都显示 200，载着日期问题的小车沿道岔返回蓝站"
 ---
 
 我在本机启动了两个 HTTP 服务。一个保留 CropWise 的[原始路由](https://github.com/1byteone/agri-qa-assistant/blob/30b9d37468999f199d86ce0eb54570e95f06aaae/backend/retrieval/query_router.py)，另一个在路由之前删掉所有“今天”。这个改动很适合拿来演练回退，程序能启动，接口能响应，连大部分问题的结果都一样。

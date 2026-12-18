@@ -4,8 +4,8 @@ summary: "试了三次超时，把失败位置往后移一个事件。最难决�
 tags: ["Agent 架构笔记", "模型网关", "流式输出", "故障恢复"]
 date: "2026-10-26"
 authors: ["me"]
-listing_image: "images/studio-93d9b018c616cbb686a79f1a12c16bd5.webp"
-cover_alt: "山顶的通信塔和远山之间露出半轮红日"
+listing_image: "images/studio-0f0e17faf8a63989f272934ebdd70fe8.webp"
+cover_alt: "打字机已在纸上打出一个「甲」字，第二组字锤被红色闸门拦住"
 ---
 
 我给主模型取名 A，备用模型叫 B。A 擅长写长文，B 先负责兜底。假设 A 才写出“甲”就停了，B 从头开始写“乙”。客户端收到“甲乙”，日志里却只有一次成功的回答。这两个字是谁的作品？

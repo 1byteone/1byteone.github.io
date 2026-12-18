@@ -4,8 +4,8 @@ summary: "把待确认的标题存进 SQLite，关掉连接，再用原来的线
 tags: ["Agent 架构笔记", "LangGraph", "SQLite", "人工审批"]
 date: "2026-09-21"
 authors: ["me"]
-listing_image: "images/studio-a44c8223308844dc51b5a239d370c407.webp"
-cover_alt: "交错的石阶与拱门顶端放着一枚红色立方体"
+listing_image: "images/studio-edd51efab2d8553293e6c57105dcf473.webp"
+cover_alt: "纸带绕成两环，经过同一道审批门两次，抽屉里只留下一次确认"
 ---
 
 我想做一个很平常的功能。编辑没选好标题，先关掉网页。过一阵子重新打开，选中 A，接着生成大纲。

@@ -4,8 +4,8 @@ summary: "从灵犀写作教学示例读到一次先查再改。用两个 SQLite
 tags: ["Agent 工程笔记", "Spring Boot", "人工确认", "事务"]
 date: "2026-08-28"
 authors: ["me"]
-listing_image: "images/studio-0b4c31473960f010f5a2806267d87581.webp"
-cover_alt: "蓝色键帽悬在露出弹簧的机械按键上方"
+listing_image: "images/studio-f51c74891d954af32e5af7317857b57c.webp"
+cover_alt: "连杆把两枚印章联在一起，一枚落下后另一枚抬起，纸上只留下一个确认记号"
 ---
 
 打开两张标签页，一张选标题 A，另一张选标题 B。两个按钮按下去的时候，页面都写着“等待选择”。哪张标题会出现在最后的稿件里？后台又会发出几次生成请求？

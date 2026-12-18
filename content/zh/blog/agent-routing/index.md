@@ -4,8 +4,8 @@ summary: "同一句话，场景分类仍是诊断，第一步却改为调用工�
 tags: ["Agent 工程笔记", "Python", "意图路由", "CropWise"]
 date: "2026-04-03"
 authors: ["me"]
-listing_image: "images/studio-e317db8cb858d24966922bffa87cf699.webp"
-cover_alt: "橙蓝指针的指南针压在等高线地图上"
+listing_image: "images/studio-f63e49986d33529cde791645426f5a48.webp"
+cover_alt: "带病斑的稻叶小车驶向岔路口，写着「今天」的日历挂在手册和气象仪之间的扳道器上"
 ---
 
 我在 [QueryRouter](https://github.com/1byteone/agri-qa-assistant/blob/30b9d37468999f199d86ce0eb54570e95f06aaae/backend/retrieval/query_router.py) 前面加了两行打印，原本只想确认“今天”会不会被识别成时间。结果一行说要查天气或日期，另一行还在给我推荐病虫害资料。

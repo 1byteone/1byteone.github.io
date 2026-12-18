@@ -4,8 +4,8 @@ summary: "给写作任务做一次跨版本回放。第 9 版先到、第 8 版�
 tags: ["Agent 工程笔记", "版本迁移", "事件回放", "维护"]
 date: "2026-12-12"
 authors: ["me"]
-listing_image: "images/studio-c195d2c3f2b587e8b10563dcf8dada12.webp"
-cover_alt: "雨夜的台灯下，少年在电脑前编程，猫头鹰趴在杯子旁打盹"
+listing_image: "images/studio-ff9b7d9bae98797185177d22299c9a12.webp"
+cover_alt: "第 8 帧正补入第 7 帧后的空位，第 9 帧在门后等待，破损帧单独存放"
 ---
 
 一份大纲，星期五写到一半。周一重新打开，系统已经升级。编辑最不想听见的一句话大概是“请重新生成”。

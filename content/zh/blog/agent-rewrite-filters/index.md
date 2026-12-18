@@ -4,8 +4,8 @@ summary: "两路检索，四份样本，只有一份符合年份和地区。把�
 tags: ["Agent 工程笔记", "Agentic RAG", "查询改写", "CropWise"]
 date: "2026-03-31"
 authors: ["me"]
-listing_image: "images/studio-e366e32651173ec7ddad196ac3e57ee6.webp"
-cover_alt: "深海峡谷中的潜航器发出声呐波"
+listing_image: "images/studio-22cb3cd03f7502e09c4d75d9de381af1.webp"
+cover_alt: "排序器截取了前两张卡片，红书签标出的 2025 年江畔资料排在第三"
 ---
 
 “去年南昌的水稻田间记录，有没有原文？”

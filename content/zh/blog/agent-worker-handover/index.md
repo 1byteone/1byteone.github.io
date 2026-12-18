@@ -4,8 +4,8 @@ summary: "让两个工作进程先后处理一份稿件。旧任务比新任务�
 tags: ["Agent 架构笔记", "部署运维", "持久化执行", "任务接管"]
 date: "2026-12-16"
 authors: ["me"]
-listing_image: "images/studio-7f8180000c66782c452ea8dcec56fff1.webp"
-cover_alt: "戴眼镜的少年坐着黄色纸船穿过墨绿海浪，蓝色猫头鹰在身旁飞翔"
+listing_image: "images/studio-1075732ac4eb9e6ac286395f442c12fc.webp"
+cover_alt: "第一轮信封先抵达却被拦下，第二轮信封带着匹配接收槽的钥匙"
 ---
 
 准备更新写作服务，旧进程手里还有一篇稿件。等它写完再停，最慢的请求决定发布时间。让新进程直接接手，旧进程万一又醒了，两份正文谁说了算？

@@ -4,8 +4,8 @@ summary: "给天气工具写十组契约样例。把零值、超时、地点错�
 tags: ["Agent 工程笔记", "工具调用", "DTO", "契约测试"]
 date: "2026-05-29"
 authors: ["me"]
-listing_image: "images/studio-febe44debfaf2181c7a0f66988eda786.webp"
-cover_alt: "白色机械臂将蓝色方块放进托盘"
+listing_image: "images/studio-109de11239a805d52bc7c0a509527f60.webp"
+cover_alt: "两台气象仪并排，一台显示降雨概率 0%，另一台插头断开，窗口空白"
 ---
 
 ```python

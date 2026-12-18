@@ -4,8 +4,8 @@ summary: "把 17 个原测试、12 个自定义样例和 5 个补充问题分开
 tags: ["Agent 工程笔记", "评测", "回归测试", "意图路由"]
 date: "2026-09-27"
 authors: ["me"]
-listing_image: "images/studio-b071dc9d8d54133dec95d8903e43142c.webp"
-cover_alt: "带铜色调焦旋钮的蓝灰色显微镜"
+listing_image: "images/studio-e6453ed3ba858603bea4deb6e56f0c70.webp"
+cover_alt: "天平左右两份答卷都得了 12 分，带问号的日历让平衡发生变化"
 ---
 
 规则甲在 12 道题里做对了 12 道，规则乙也是。假如评审表里只有通过数，甲的代码更短，我会很自然地选它。

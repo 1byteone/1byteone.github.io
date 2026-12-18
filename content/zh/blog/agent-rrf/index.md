@@ -4,8 +4,8 @@ summary: "我以为两路都找到了 B，它总该排在第一。只往第一�
 tags: ["Agent 工程笔记", "RAG", "检索排序", "Python"]
 date: "2026-04-17"
 authors: ["me"]
-listing_image: "images/studio-c07206a16ce79d4b39a8f65da89cb85f.webp"
-cover_alt: "放大镜对准点阵中的橙色圆点"
+listing_image: "images/studio-a016aa1b3d7ab8432c19333b1c961b6f.webp"
+cover_alt: "放大镜下第一列卡片依次为 A、A、B，右侧另一路也找到了 B"
 ---
 
 这次最有用的输出只有一行。
