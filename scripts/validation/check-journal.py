@@ -184,6 +184,17 @@ def check(browser, origin):
     expect(page.locator("#tools")).to_be_visible()
     expect(page.locator("#basics")).to_be_hidden()
 
+    # Exercise the client after Next has loaded, including the theme prefix.
+    terminal = "/themes/engineer-terminal/termfolio/"
+    visit(terminal + "blog/")
+    page.get_by_role("link", name="Agent 工程专题").tap()
+    expect(page).to_have_url(origin + terminal + "agent-roadmap/")
+    page.locator("#agent-mcp-arguments a").tap()
+    expect(page.locator("[data-continue-reading]")).to_be_attached()
+    page.get_by_role("link", name="Agent 工程专题").tap()
+    expect(page).to_have_url(origin + terminal + "agent-roadmap/#agent-mcp-arguments")
+    expect(page.locator("#agent-mcp-arguments")).to_be_in_viewport()
+
     for lang in ("", "en/"):
         check_library(page, origin, lang)
         check_reading_state(page, origin, lang)

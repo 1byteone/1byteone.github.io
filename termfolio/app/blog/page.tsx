@@ -67,6 +67,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
               {process.env.TERMFOLIO_STATIC_EXPORT === "1" ? (
                 <>
                   <ReadingLink path="blog/" />
+                  <a className="text-sm underline" href={`${process.env.TERMFOLIO_BASE_PATH || ""}/agent-roadmap/`}>Agent 工程专题</a>
                   <a href={`${process.env.TERMFOLIO_BASE_PATH}/en/blog/`} hrefLang="en" className="inline-flex items-center px-3 py-2 text-sm text-[var(--term-cyan)] hover:underline">English →</a>
                 </>
               ) : (

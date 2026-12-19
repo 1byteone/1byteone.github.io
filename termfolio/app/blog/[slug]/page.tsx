@@ -94,6 +94,9 @@ export default async function BlogPostPage({
           {process.env.TERMFOLIO_STATIC_EXPORT === "1" ? (
             <>
               <ReadingLink path={`blog/${encodeURIComponent(post.slug)}/`} />
+              {post.slug.startsWith("agent-") && (
+                <a className="text-sm underline" href={`${process.env.TERMFOLIO_BASE_PATH || ""}/agent-roadmap/#${encodeURIComponent(post.slug)}`}>Agent 工程专题</a>
+              )}
               {translated ? <a href={`${process.env.TERMFOLIO_BASE_PATH}/en/${translated.path}`} hrefLang="en" className="inline-flex items-center px-3 py-2 text-sm text-[var(--term-cyan)] hover:underline">English →</a> : <aside data-translation-note="" className="translation-note">本文暂无英文译文。<a href={`${process.env.TERMFOLIO_BASE_PATH}/en/library/#originals-title`}>浏览英文目录</a></aside>}
             </>
           ) : (
