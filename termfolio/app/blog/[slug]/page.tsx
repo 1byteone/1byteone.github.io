@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import ReadingLink from "@/components/reading-link"
-import { translation } from "@/lib/catalog"
+import { experiment, translation } from "@/lib/catalog"
 import Image from "next/image"
 import { notFound } from "next/navigation"
 import MinimalNav from "@/components/minimal-nav"
@@ -76,6 +76,7 @@ export default async function BlogPostPage({
   }
 
   const allPosts = await getAllPosts(language)
+  const lab = experiment(post.slug)
   const translated = process.env.TERMFOLIO_STATIC_EXPORT === "1"
     ? translation(slug) : null
   const relatedPosts = allPosts.filter((candidate) => candidate.id !== post.id && candidate.tags.some((tag: string) => post.tags.includes(tag))).slice(0, 2)
@@ -96,6 +97,9 @@ export default async function BlogPostPage({
               <ReadingLink path={`blog/${encodeURIComponent(post.slug)}/`} />
               {post.slug.startsWith("agent-") && (
                 <a className="text-sm underline" href={`${process.env.TERMFOLIO_BASE_PATH || ""}/agent-roadmap/#${encodeURIComponent(post.slug)}`}>Agent 工程专题</a>
+              )}
+              {lab && (
+                <a className="ml-3 text-sm underline" href={`${process.env.TERMFOLIO_BASE_PATH || ""}/agent-lab/#${lab}`}>动手复现本篇实验 →</a>
               )}
               {translated ? <a href={`${process.env.TERMFOLIO_BASE_PATH}/en/${translated.path}`} hrefLang="en" className="inline-flex items-center px-3 py-2 text-sm text-[var(--term-cyan)] hover:underline">English →</a> : <aside data-translation-note="" className="translation-note">本文暂无英文译文。<a href={`${process.env.TERMFOLIO_BASE_PATH}/en/library/#originals-title`}>浏览英文目录</a></aside>}
             </>

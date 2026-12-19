@@ -1,0 +1,11 @@
+<label>模拟宕机点<select name="fault">
+  <option value="gap">收件端提交后，本地保存前</option>
+  <option value="before">发出请求前</option>
+  <option value="after">本地保存回执后</option>
+  <option value="none">全程正常</option>
+</select></label>
+<label>接收端按什么键去重<select name="key">
+  <option value="attempt">每次请求生成新编号</option>
+  <option value="stable">固定业务键 T7/v4/notify</option>
+</select></label>
+<p>同一键只允许写入一次。重启会读取本地回执，修改条件会清空两端记录。</p>

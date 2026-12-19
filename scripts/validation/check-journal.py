@@ -32,6 +32,42 @@ def open_theme_center(page, manager, center, content, suffix=""):
     return cards
 
 
+def check_agent_lab(page, origin):
+    page.goto(origin + "/agent-lab/")
+    expect(page.locator("#rag .lab-result")).to_contain_text("0.01626124")
+    page.locator("#rag [name=year]").select_option("2023")
+    expect(page.locator("#rag .lab-result")).to_contain_text("没有符合条件")
+    page.locator("#rag [type=reset]").tap()
+    expect(page.locator("#rag .lab-result tr").nth(2).locator("td").last).to_have_text("B")
+    page.locator('.lab-nav a[href="#tools"]').tap()
+    expect(page.locator("#tools .lab-result")).to_contain_text("0%")
+    page.locator("#tools [data-all]").tap()
+    expect(page.locator("#tools .lab-result h3")).to_contain_text("10 / 10")
+    page.locator("#tools [name=reply]").fill("{")
+    page.locator("#tools [type=submit]").tap()
+    expect(page.locator("#tools .lab-result")).to_contain_text("响应 JSON 格式错误")
+    page.locator('.lab-nav a[href="#agents"]').tap()
+    page.locator("#agents [name=timeout]").check()
+    page.locator("#agents [data-all]").tap()
+    expect(page.locator("#agents .lab-result")).to_contain_text("p7、p8、p9")
+    page.locator('.lab-nav a[href="#recovery"]').tap()
+    for key, count in (("attempt", 2), ("stable", 1)):
+        page.locator("#recovery [name=key]").select_option(key)
+        page.locator("#recovery [type=submit]").tap()
+        expect(page.locator("#recovery .lab-result")).to_contain_text("已宕机")
+        page.locator("#recovery [type=submit]").tap()
+        expect(page.locator("#recovery td")).to_have_text(["2 次", f"{count} 封", f"回执 #{count}"])
+    page.locator("[data-theme-manager] summary").tap()
+    cards = open_theme_center(page, page.locator("[data-theme-manager]"), origin + "/theme-center/",
+                              "agent-lab/", "#recovery")
+    cards.and_(page.locator('[data-theme-id="termfolio"]')).first.tap()
+    page.locator('#recovery a[href*="/blog/agent-resume-receipt/"]').tap()
+    expect(page.locator("[data-continue-reading]")).to_be_attached()
+    page.get_by_role("link", name="动手复现本篇实验").tap()
+    expect(page).to_have_url(origin + "/themes/engineer-terminal/termfolio/agent-lab/#recovery")
+    expect(page.locator("#recovery button[type=submit]")).to_be_visible()
+
+
 def check_early_links(browser, origin):
     """The native links must work even if every external script is still pending."""
     page = browser.new_page(viewport={"width": 390, "height": 844})
@@ -166,6 +202,7 @@ def check(browser, origin):
         assert page.goto(origin + path).status == 200, path
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), path
 
+    check_agent_lab(page, origin)
     visit("/agent-roadmap/")
     page.locator('.map-nav a[href="#tools"]').tap()
     expect(page.locator(".map-chapter:visible")).to_have_count(1)

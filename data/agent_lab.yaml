@@ -1,0 +1,32 @@
+- id: rag
+  chapter: rag
+  title: RAG 检索
+  project: CropWise
+  question: 去年南昌的水稻记录，怎么一条也没找到？
+  intro: 提问时间固定在 2026 年 3 月。两路召回都有结果，符合「南昌、2025 年」的 B 却只排第三。试试把年份换成 2023，或给检索多留一个位置。
+  takeaway: 先截两条再筛，A 和 C 都要丢掉。先按地区和年份筛每一路，再融合，B 才能留下。年份未知的 D 不能算作去年。
+  notes: [agent-rewrite-filters, agent-rrf, agent-citation, agent-eval-gate]
+- id: tools
+  chapter: tools
+  title: 工具调用
+  project: CropWise
+  question: 天气工具返回 0，能写进日报吗？
+  intro: 虚构地区 A、B 只接受 2026 年 12 月 18 日和 19 日。改一改 JSON，把 rain 从 0 换成 false 或 66，观察哪一步拦住了这条预报。
+  takeaway: 0 是有效概率，应该显示为 0%。布尔值和越界数字都得拦下。地区不清要追问用户，返回错区则该检查服务。
+  notes: [agent-tool-contract, agent-weather-fallback, agent-mcp-arguments, agent-tool-context]
+- id: agents
+  chapter: agents
+  title: 多智能体编排
+  project: 写作复盘
+  question: 两个 Agent 交回四条证据，为什么只用上两页？
+  intro: 写一篇检索复盘。档案助手翻笔记，检索助手找实验记录。两边各交两条，写作者只留三个位置。换个完成顺序，看哪一页会消失。
+  takeaway: 两个分支引用了同一版的 p7。先合并页码、保留来源，再按页码取三条，p8 和 p9 就都能交给写作者。
+  notes: [agent-parallel-evidence, agent-merge-conflict, agent-pending-writes, agent-a2a-artifacts]
+- id: recovery
+  chapter: architecture
+  title: 故障恢复
+  project: 灵犀写作
+  question: 通知已送达，重启后编辑会再收一封吗？
+  intro: 稿件 T7 第 4 版大纲已确认。给通知流程选一个宕机点，发送后再重启。对照收件箱和本地检查点，看看服务端究竟收了几封。
+  takeaway: 远端已提交、本地没存回执时，重试可能重复投递。用稿件版本标识同一动作，收件端按键唯一写入并回查，重试才会拿回原回执。
+  notes: [agent-resume-receipt, agent-dispatch-gap, agent-worker-handover, agent-write-replay]

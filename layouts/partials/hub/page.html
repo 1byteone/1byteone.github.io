@@ -50,6 +50,9 @@
             {{ if eq .id "articles" }}
               <a class="lib-roadmap" href="{{ cond $zh $home $.other }}agent-roadmap/" hreflang="zh">{{ cond $zh "Agent 工程专题 · 按学习路线阅读" "Agent engineering guide (in Chinese)" }} →</a>
             {{ end }}
+            {{ if eq .id "labs" }}
+              <a class="lib-roadmap" href="{{ cond $zh $home $.other }}agent-lab/" hreflang="zh">{{ cond $zh "Agent 实战实验室 · 四个交互实验" "Agent practice lab (in Chinese)" }} →</a>
+            {{ end }}
             {{ if eq .id "profile" }}
               {{ with $data.profile }}
                 <div data-entry="{{ .id }}" class="lib-profile">

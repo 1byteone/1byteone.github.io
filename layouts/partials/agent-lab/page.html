@@ -1,0 +1,72 @@
+{{- $home := .home -}}
+{{- $preview := or .reader .page.Site.Params.theme_preview -}}
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ .page.Title }} · 1byteone</title>
+  <meta name="description" content="{{ .page.Description }}">
+  <link rel="canonical" href="{{ "/agent-lab/" | absURL }}">
+  <meta property="og:title" content="{{ .page.Title }}">
+  <meta property="og:image" content="{{ "/media/agent-lab/signal-room.webp" | absURL }}">
+  {{ if $preview }}<meta name="robots" content="noindex,follow">{{ end }}
+  <link rel="stylesheet" href="{{ "css/library.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "css/agent-lab.css" | relURL }}">
+  <script type="module" src="{{ "js/agent-lab/ui.js" | relURL }}"></script>
+</head>
+<body class="library lab" data-library="{{ .theme }}"{{ if $preview }} data-pagefind-ignore{{ end }}>
+  <a class="lib-skip" href="#experiments">跳到实验</a>
+  <header class="lib-top" id="top">
+    <a class="lib-brand" href="{{ $home }}">← 1BYTEONE</a>
+    <a href="{{ $home }}agent-roadmap/">工程专题</a>
+    <a href="{{ $home }}library/#labs">内容目录</a>
+    {{ if .reader }}{{ partial "theme-switcher.html" (dict "page" .page "reader" .reader) }}{{ else }}{{ partial "theme-switcher.html" .page }}{{ end }}
+  </header>
+  <main>
+    <div class="lab-hero">
+      <div>
+        <span class="lib-kicker">FIELD LAB &nbsp; / &nbsp; 01 — 04</span>
+        <h1>{{ .page.Title }}</h1>
+        <p>从找一条田间记录，到给编辑发一封通知。改一个条件，看看结果在哪一步变了。</p>
+      </div>
+      <img src="{{ "media/agent-lab/signal-room.webp" | relURL }}" width="1902" height="827" alt="海岸铁路信号室的窗台上，放大镜压着稻叶索引卡，旁边是雨量计、电报机和信封" fetchpriority="high">
+    </div>
+    <nav class="lab-nav" id="experiments" aria-label="选择实验">
+      {{ range $i, $lab := .model.experiments }}
+        <a href="#{{ .id }}"><span>{{ printf "%02d" (add 1 $i) }}</span>{{ .title }}</a>
+      {{ end }}
+    </nav>
+    <p class="lab-local">浏览器本地运行 · 固定样本，模拟外部服务与存储。无需密钥，不调用模型，不发送邮件。刷新后复位。</p>
+    <noscript>启用 JavaScript 可动手操作。下方仍可阅读实验说明、结论和项目笔记。</noscript>
+    {{ range $i, $lab := .model.experiments }}
+      <section id="{{ .id }}" class="bench" tabindex="-1" aria-labelledby="{{ .id }}-title">
+        <div class="lib-kicker">{{ printf "%02d" (add 1 $i) }} / {{ .project }} · {{ .title }}</div>
+        <h2 id="{{ .id }}-title">{{ .question }}</h2>
+        <p>{{ .intro }}</p>
+        <div class="lab-work" hidden>
+          <form autocomplete="off" aria-label="{{ .title }}参数">
+            {{ partial (printf "agent-lab/%s.html" .id) . }}
+            <div class="lab-actions">
+              <button type="submit">{{ index (dict "rag" "运行检索" "tools" "调用工具" "agents" "执行下一步" "recovery" "发送通知") .id }}</button>
+              {{ if eq .id "tools" }}<button type="button" data-all>跑 10 组样例</button>{{ end }}
+              {{ if eq .id "agents" }}<button type="button" data-all>运行到底</button>{{ end }}
+              <button type="reset">复位</button>
+            </div>
+          </form>
+          <div class="lab-result" role="status" aria-live="polite" aria-atomic="true"></div>
+        </div>
+        <details class="lab-hint"><summary>对照笔记里的结果</summary><p>{{ .takeaway }}</p></details>
+        <div class="lab-notes">
+          <h3>对应笔记</h3>
+          {{ range .posts }}
+            <a href="{{ $home }}{{ strings.TrimPrefix .Site.Home.RelPermalink .RelPermalink }}">{{ .Title }} <span aria-hidden="true">↗</span></a>
+          {{ end }}
+          <a href="{{ $home }}agent-roadmap/#{{ .chapter }}">查看这条学习路线 →</a>
+        </div>
+      </section>
+    {{ end }}
+  </main>
+  <footer class="lib-bottom"><a href="{{ $home }}agent-roadmap/">← Agent 工程专题</a><a href="#top">回到顶部 ↑</a></footer>
+</body>
+</html>

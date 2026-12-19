@@ -31,6 +31,7 @@
         <h1>{{ .page.Title }}</h1>
         <p>从农户的一句「叶子黄了」，到编辑按下发布键。沿着我做农业问答和写作助手时遇到的问题，走一遍 Agent 从开发到交付的过程。</p>
         <a href="#routes">选择学习路线 ↓</a>
+        <a href="{{ $home }}agent-lab/">实战实验室 →</a>
       </div>
       <img src="{{ "media/agent-roadmap/coastal-rail.webp" | relURL }}" alt="红色列车穿过海岸石桥，轨道绕过信号站，通向远处的灯塔和天线" width="1672" height="941" fetchpriority="high">
     </div>
@@ -75,7 +76,11 @@
                 </li>
               {{ end }}
             </ol>
-            {{ with .exercise }}<div class="map-task"><strong>动手练习</strong><p>{{ . }}</p></div>{{ end }}
+            {{ with .exercise }}<div class="map-task"><strong>动手练习</strong><p>{{ . }}</p>
+              {{ range where hugo.Data.agent_lab "chapter" $group.id }}
+                <a class="map-next" href="{{ $home }}agent-lab/#{{ .id }}">动手做实验 · {{ .title }} →</a>
+              {{ end }}
+            </div>{{ end }}
             {{ if lt (add $i 1) (len $groups) }}
               {{ with index $groups (add $i 1) }}<a class="map-next" href="#{{ .id }}">下一站 · {{ .title }} →</a>{{ end }}
             {{ end }}

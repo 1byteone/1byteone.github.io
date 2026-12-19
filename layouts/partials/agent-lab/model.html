@@ -1,0 +1,20 @@
+{{- $experiments := slice -}}
+{{- $links := newScratch -}}
+{{- $ids := slice -}}
+{{- range hugo.Data.agent_lab -}}
+  {{- $lab := . -}}
+  {{- if in $ids .id }}{{ errorf "Duplicate Agent lab %s" .id }}{{ end -}}
+  {{- $ids = $ids | append .id -}}
+  {{- $posts := slice -}}
+  {{- range .notes -}}
+    {{- if $links.Get . }}{{ errorf "Duplicate Agent lab article %s" . }}{{ end -}}
+    {{- with $.Site.GetPage (printf "/blog/%s" .) -}}
+      {{- $links.Set .File.ContentBaseName $lab.id -}}
+      {{- $posts = $posts | append . -}}
+    {{- else -}}
+      {{- warnf "Skipping unpublished Agent lab article %s" . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $experiments = $experiments | append (merge $lab (dict "posts" $posts)) -}}
+{{- end -}}
+{{- return (dict "experiments" $experiments "links" $links.Values) -}}

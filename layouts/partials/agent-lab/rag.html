@@ -1,0 +1,18 @@
+<label>检索样本
+  <select name="sample">
+    <option value="field">田间记录 · 过滤顺序</option>
+    <option value="repeat">重复片段 · RRF 计分</option>
+  </select>
+</label>
+<div data-field>
+  <div class="lab-pair">
+    <label>地区<select name="city"><option>南昌</option><option>九江</option></select></label>
+    <label>年份<select name="year"><option>2025</option><option>2024</option><option>2023</option></select></label>
+  </div>
+  <label>保留条数 Top K<select name="limit"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+</div>
+<div data-repeat hidden>
+  <label>第一路中 A 出现几次<select name="copies"><option>1</option><option selected>2</option><option>3</option></select></label>
+  <p>第二路只有 B。按首次出现的位置去重，再重新排名。</p>
+</div>
+<p>两路等权，每个名次贡献 0.5 ÷ (60 + 名次)。同分按首次出现顺序排列。</p>

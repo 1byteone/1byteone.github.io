@@ -118,6 +118,9 @@ PROJECTS = {
 }
 GITHUB = "https://github.com/1byteone/"
 ARTICLE = "blog/ai-engineering-blog-content-system/"
+LABS = json.loads((ROOT / "catalog/agent-lab.json").read_text(encoding="utf-8"))
+
+
 def check_journal(home, language):
     lang = "en" if language else "zh"
     manifest = json.loads((ROOT / "journal" / f"{lang}.json").read_text(encoding="utf-8"))
@@ -127,6 +130,17 @@ def check_journal(home, language):
     for theme, prefix in [("lzw-archive", home.path), *home.options.items()]:
         if lang == "zh":
             guide = Page(prefix + "agent-roadmap/")
+            lab = Page(prefix + "agent-lab/")
+            if lab.current != {theme} or lab.library != theme:
+                errors.append(f"{lab.path}: incorrect experiment theme")
+            if set(LABS.values()) != {"rag", "tools", "agents", "recovery"}:
+                errors.append(f"{lab.path}: incomplete experiments")
+            for anchor in set(LABS.values()):
+                if anchor not in lab.ids or ORIGIN + lab.path + "#" + anchor not in guide.links:
+                    errors.append(f"{lab.path}: missing guide link or experiment {anchor}")
+            for slug in LABS:
+                if ORIGIN + prefix + f"blog/{slug}/" not in lab.links:
+                    errors.append(f"{lab.path}: missing experiment note {slug}")
             expected = {route for route in routes if route.startswith("blog/agent-")}
             if guide.current != {theme} or guide.library != theme:
                 errors.append(f"{guide.path}: incorrect guide theme")
@@ -160,6 +174,9 @@ def check_journal(home, language):
                 errors.append(f"{page}: missing rendered article or list")
             if lang == "zh" and (path == "blog/" or path.startswith("blog/agent-")):
                 anchor = "#" + path.split("/")[1] if path != "blog/" else ""
+                lab_id = LABS.get(anchor[1:])
+                if lab_id and prefix + "agent-lab/#" + lab_id not in markup:
+                    errors.append(f"{page}: missing experiment link")
                 if prefix + "agent-roadmap/" + anchor not in markup:
                     errors.append(f"{page}: missing Agent guide link")
             if theme == "termfolio" and not language:
@@ -225,6 +242,8 @@ def check_catalog(home, language):
         other_prefix = other_home.path if prefix == home.path else other_home.options[theme]
         if ORIGIN + (other_prefix if language else prefix) + "agent-roadmap/" not in page.links:
             errors.append(f"{page.path}: missing Chinese Agent guide")
+        if ORIGIN + (other_prefix if language else prefix) + "agent-lab/" not in page.links:
+            errors.append(f"{page.path}: missing Chinese Agent lab")
         if sorted(page.originals) != sorted(other_prefix + path for path in missing):
             errors.append(f"{prefix}: incorrect untranslated content links")
         if page.current != {theme} or page.library != theme or page.library_link != page.path:

@@ -33,7 +33,7 @@
   </header>
   <main class="jr-main" id="journal">
     {{- /* Only rewrite directory navigation. Keep images on the primary site. */ -}}
-    {{- $pattern := printf "(href|data-root)=\"%s(blog|projects|library|agent-roadmap)/((?:[^/\"?#]+/)*)([?\"#])" .Site.Home.RelPermalink -}}
+    {{- $pattern := printf "(href|data-root)=\"%s(blog|projects|library|agent-roadmap|agent-lab)/((?:[^/\"?#]+/)*)([?\"#])" .Site.Home.RelPermalink -}}
     {{- $nav := replaceRE $pattern (printf "${1}=\"%s${2}/${3}${4}" $home) (string $body) -}}
     {{- replace $nav "§03 &nbsp; / &nbsp; FIELD NOTES" $name | safeHTML -}}
   </main>

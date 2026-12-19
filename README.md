@@ -14,6 +14,8 @@ GitHub Pages 只允许 `main` 部署。中英文首页默认展示个人档案�
 
 [维护指南](docs/delivery/content-hub.md)说明各类内容的数据源和主题同步范围。查看[内容目录](https://1byteone.github.io/library/)或[英文目录](https://1byteone.github.io/en/library/)。项目和文章详情可保留语言切换主题。
 
+[Agent 实战实验室](https://1byteone.github.io/agent-lab/) 将 RAG 检索、工具调用、多智能体编排和故障恢复与项目笔记互相链接。[维护说明](docs/delivery/agent-lab.md)包含场景配置、模拟范围和测试方法。
+
 ## 文章发布
 
 [一份 Markdown 发布到 21 套主题](docs/delivery/shared-journal.md) 包含草稿模板、双语目录和验收命令。发布后各主题首页同步近期文章与精选项目。读者可以带着搜索条件换主题，也可以在正文中点击「换主题续读」回到相同章节。仅发布一种语言的文章或项目在另一语言目录底部提供原文链接。
