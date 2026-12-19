@@ -1,28 +1,6 @@
 import { records, fuse, retrieve, cases, weather, branches, schedule, startDelivery, deliver } from "./core.js";
-
-function node(tag, text) {
-  const el = document.createElement(tag);
-  if (text !== undefined) el.textContent = text;
-  return el;
-}
-
-function rows(tag, lines) {
-  const list = node(tag);
-  for (const text of lines) list.append(node("li", text));
-  return list;
-}
-
-function table(headers, values) {
-  const el = node("table");
-  const head = el.createTHead().insertRow();
-  for (const label of headers) head.append(node("th", label));
-  const body = el.createTBody();
-  for (const row of values) {
-    const tr = body.insertRow();
-    for (const text of row) tr.insertCell().textContent = text;
-  }
-  return el;
-}
+import { node, rows, table } from "./render.js";
+import { trace, promptLab, cost, evaluation } from "./workbench.js";
 
 const ids = array => array.join("、") || "空";
 const pair = lists => lists.map(ids).join("  /  ");
@@ -173,7 +151,8 @@ function recovery(form, out, submit) {
   };
 }
 
-const experiments = { rag, tools, agents, recovery };
+const experiments = { rag, tools, agents, recovery, trace, prompt: promptLab, cost, eval: evaluation };
+const views = new Map();
 const benches = [...document.querySelectorAll(".bench")];
 const nav = document.querySelector(".lab-nav");
 for (const bench of benches) {
@@ -181,6 +160,7 @@ for (const bench of benches) {
   const all = form.querySelector("[data-all]");
   const out = bench.querySelector(".lab-result");
   const controller = experiments[bench.id](form, out, form.querySelector("[type=submit]"), all);
+  views.set(bench.id, controller);
   function reveal() {
     if (out.getBoundingClientRect().top > innerHeight * 0.62) {
       out.scrollIntoView({ block: "center" });
@@ -200,6 +180,7 @@ function selectBench() {
     if (link.hash.slice(1) === (target ?? benches[0]).id) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
   }
+  views.get((target ?? benches[0]).id).activate?.();
   if (target) nav.scrollIntoView({ block: "start" });
 }
 

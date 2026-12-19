@@ -1,0 +1,9 @@
+<p>当前页面与 <a href="#prompt">Prompt 对照</a> 共用 A、B 两份规则。重新进入本页时自动复测。</p>
+<label>候选最低正确率（%）<input name="threshold" type="number" min="0" max="100" value="80" required></label>
+<label class="lab-check"><input type="checkbox" name="protect" checked>拦截从正确变为错误的题</label>
+<details>
+  <summary>追加一道自定义题</summary>
+  <label>新问题<input name="extra" type="text" maxlength="180" placeholder="例如，今天水稻什么病"></label>
+  <label>期望动作<select name="expected"><option>诊断</option><option>工具</option><option>拆解</option><option>通用</option></select></label>
+</details>
+<p>题库 v1 · 只评第一步路由，结果不代表线上流量准确率。</p>

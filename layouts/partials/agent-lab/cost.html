@@ -1,0 +1,17 @@
+<div class="lab-pair">
+  <label>每轮输入<input type="number" name="inputTokens" min="0" max="10000000" value="12000" required></label>
+  <label>每轮输出<input type="number" name="outputTokens" min="0" max="10000000" value="600" required></label>
+</div>
+<label>复用前缀 · Token 数<input name="prefix" type="number" min="0" max="10000000" value="9000" required></label>
+<div class="lab-pair">
+  <label>生成轮数<input name="rounds" type="number" min="1" max="1000" value="2" required></label>
+  <label>验收份数<input name="accepted" type="number" min="0" max="1000" value="1" required></label>
+</div>
+<details>
+  <summary>调整每千 Token 的点数</summary>
+  <div class="lab-pair">
+    {{ range $key, $field := slice (slice "普通输入" "fresh" "1") (slice "缓存写入" "write" "1.25") (slice "缓存读取" "read" "0.10") (slice "输出" "output" "4") }}
+      <label>{{ index $field 0 }}<input type="number" name="{{ index $field 1 }}" min="0" max="1000" step="0.01" value="{{ index $field 2 }}" required></label>
+    {{ end }}
+  </div>
+</details>

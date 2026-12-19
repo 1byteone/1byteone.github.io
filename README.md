@@ -14,7 +14,7 @@ GitHub Pages 只允许 `main` 部署。中英文首页默认展示个人档案�
 
 [维护指南](docs/delivery/content-hub.md)说明各类内容的数据源和主题同步范围。查看[内容目录](https://1byteone.github.io/library/)或[英文目录](https://1byteone.github.io/en/library/)。项目和文章详情可保留语言切换主题。
 
-[Agent 实战实验室](https://1byteone.github.io/agent-lab/) 将 RAG 检索、工具调用、多智能体编排和故障恢复与项目笔记互相链接。[维护说明](docs/delivery/agent-lab.md)包含场景配置、模拟范围和测试方法。
+[Agent 实战实验室 2.0](https://1byteone.github.io/agent-lab/) 收录八个实验。先做检索、工具调用、编排和恢复，再回放执行链路、对照 Prompt、核算 Token 成本和运行自动评测。[维护说明](docs/delivery/agent-lab.md)包含场景配置、模拟范围和测试方法。
 
 ## 文章发布
 

@@ -1,4 +1,5 @@
 - id: rag
+  action: 运行检索
   chapter: rag
   title: RAG 检索
   project: CropWise
@@ -7,6 +8,7 @@
   takeaway: 先截两条再筛，A 和 C 都要丢掉。先按地区和年份筛每一路，再融合，B 才能留下。年份未知的 D 不能算作去年。
   notes: [agent-rewrite-filters, agent-rrf, agent-citation, agent-eval-gate]
 - id: tools
+  action: 调用工具
   chapter: tools
   title: 工具调用
   project: CropWise
@@ -15,6 +17,7 @@
   takeaway: 0 是有效概率，应该显示为 0%。布尔值和越界数字都得拦下。地区不清要追问用户，返回错区则该检查服务。
   notes: [agent-tool-contract, agent-weather-fallback, agent-mcp-arguments, agent-tool-context]
 - id: agents
+  action: 执行下一步
   chapter: agents
   title: 多智能体编排
   project: 写作复盘
@@ -23,6 +26,7 @@
   takeaway: 两个分支引用了同一版的 p7。先合并页码、保留来源，再按页码取三条，p8 和 p9 就都能交给写作者。
   notes: [agent-parallel-evidence, agent-merge-conflict, agent-pending-writes, agent-a2a-artifacts]
 - id: recovery
+  action: 发送通知
   chapter: architecture
   title: 故障恢复
   project: 灵犀写作
@@ -30,3 +34,39 @@
   intro: 稿件 T7 第 4 版大纲已确认。给通知流程选一个宕机点，发送后再重启。对照收件箱和本地检查点，看看服务端究竟收了几封。
   takeaway: 远端已提交、本地没存回执时，重试可能重复投递。用稿件版本标识同一动作，收件端按键唯一写入并回查，重试才会拿回原回执。
   notes: [agent-resume-receipt, agent-dispatch-gap, agent-worker-handover, agent-write-replay]
+- id: trace
+  chapter: operations
+  title: 执行链路
+  action: 下一事件
+  project: 灵犀写作
+  question: 45 毫秒就来了消息，为什么编辑还不能选标题？
+  intro: 四位编辑同时点了生成。拖动时间尺，看谁先收到进度、谁先拿到标题，试着找出一次失败和一次没有回音的请求。这里用的是笔记里的合成事件。
+  takeaway: C 在 45 ms 就收到了消息，350 ms 时失败。B 比 A 晚 160 ms 收到消息，却早 750 ms 可以选标题。观察到最后，只有 2 / 4 拿到了标题。
+  notes: [agent-latency, agent-async-observation, agent-sse, agent-trace-sampling]
+- id: prompt
+  chapter: basics
+  title: Prompt 对照
+  action: 对照运行
+  project: CropWise
+  question: 「下雨」写进提示词，番茄诊断怎么跑去查天气了？
+  intro: 把同一句话填进两份路由提示词。试着在 B 的第一行加上「诊断：下雨后」，再用八道题看看这次修改影响了谁。
+  takeaway: 宽泛的「下雨」会抢走描述雨后症状的提问。更具体的诊断规则排在前面能救回这条样本。若用户同时问诊和问雨，单一路由仍会漏掉一个意图。
+  notes: [agent-routing, agent-intake, agent-skill-routing, agent-eval]
+- id: cost
+  chapter: operations
+  title: Token 成本
+  action: 计算账单
+  project: 灵犀写作
+  question: 缓存命中了九千个 Token，究竟省了多少？
+  intro: 编辑让助手重写大纲的第二节。假定第一轮写入前缀，以后每轮完整命中，输入输出长度固定。试试只生成一轮，再算两轮交一稿。单价用笔记里的虚拟点数。
+  takeaway: 默认首轮 16.65 点，复用一轮 6.30 点，合计 22.95 点。相对两轮都不缓存节约 5.85 点。只有一轮时多花 2.25 点。算验收成本时，返工也得算进去。
+  notes: [agent-cache-bill, agent-accepted-cost, agent-budget-reservation, agent-loop-budget]
+- id: eval
+  chapter: delivery
+  title: 自动评测
+  action: 运行评测
+  project: CropWise
+  question: 多答对了两道题，为什么还得拦下这一版？
+  intro: 同一份题单，两套路由。先找本来能答对、改完却出错的题。点题号回到 Prompt 对照，修改后再跑一遍。
+  takeaway: 默认候选改对三道问雨题，改错一道番茄诊断题。总分达标，保护回归题的检查仍会拦下它。修正 D1 后别忘了加一道混合意图题。
+  notes: [agent-eval-diff, agent-eval-trials, agent-grader-calibration, agent-publishing-harness]
