@@ -38,6 +38,7 @@ function bindReadingContext() {
 
   const index = path === "blog/";
   const library = path === "library/";
+  const roadmap = path === "agent-roadmap/";
   const zh = document.documentElement.lang.startsWith("zh") || Boolean(nextLink);
   const resume = /^#resume=(\d{1,5})\.(\d{1,4})\.(\d{1,4})$/;
   function state() {
@@ -64,7 +65,10 @@ function bindReadingContext() {
     } else if (center && link.classList.contains("theme-manager-center-link")) {
       url.searchParams.set("read", path);
     }
-    if (index || library) {
+    if (roadmap) {
+      // The guide uses anchors for chapters and notes, plus fragment-only filters.
+      url.hash = location.hash;
+    } else if (index || library) {
       const { query, tag, page, section } = state();
       if (index) {
         if (tag) url.searchParams.set("tag", tag);
@@ -102,7 +106,7 @@ function bindReadingContext() {
   // Read the chapter and the fraction inside it, since fonts and line breaks
   // vary by theme. The whole-text fraction covers missing or unmatched headings.
   const reader = nextLink?.closest("main") || document;
-  const prose = !center && !index && !library && reader.querySelector(
+  const prose = !center && !index && !library && !roadmap && reader.querySelector(
     "[data-reader-prose], .jr-prose, .et-prose, .cp77-prose, .at-prose, .ep-prose, .aps-prose, " +
     ".minimal-core-body, [class$='-article-body'], .post-body, .post-content"
   );
@@ -160,6 +164,8 @@ function bindReadingContext() {
       });
       prose.before(note);
     }
+    const guide = manager?.querySelector(".agent-route-link");
+    if (guide) prose.after(guide);
     restore();
     const link = nextLink || manager.querySelector(".theme-manager-center-link");
     const button = document.createElement("a");

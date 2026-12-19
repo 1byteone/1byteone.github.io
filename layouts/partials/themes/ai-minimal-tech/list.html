@@ -13,6 +13,7 @@
   {{ end }}
 </div>
 {{ if not $pages }}<div class="mt-prose" data-reader-prose>{{ .Content }}</div>{{ end }}
+{{ if and $zh (eq .Section "blog") }}{{ partial "roadmap/entry.html" . }}{{ end }}
 <ul class="mt-rows">
   {{ range $pages.ByDate.Reverse }}
     <li class="mt-row" data-reader-row data-reader-tags="{{ .Params.tags | jsonify }}" data-tags="{{ delimit (.Params.tags | default (slice)) " " }}">

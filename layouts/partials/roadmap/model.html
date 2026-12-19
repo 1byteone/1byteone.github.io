@@ -1,0 +1,30 @@
+{{- /* Link only published articles. Keep new notes visible until they have a reading order. */ -}}
+{{- $posts := newScratch -}}
+{{- $ids := slice -}}
+{{- range (where .Site.RegularPages "Section" "blog").ByDate.Reverse -}}
+  {{- $id := .File.ContentBaseName -}}
+  {{- if not (hasPrefix $id "agent-") }}{{ continue }}{{ end -}}
+  {{- $posts.Set $id . -}}
+  {{- $ids = $ids | append $id -}}
+{{- end -}}
+{{- $groups := slice -}}
+{{- $seen := slice -}}
+{{- range hugo.Data.agent_roadmap -}}
+  {{- $notes := slice -}}
+  {{- range .notes -}}
+    {{- if in $seen . }}{{ errorf "Agent roadmap: duplicate note %s" . }}{{ end -}}
+    {{- $seen = $seen | append . -}}
+    {{- with $posts.Get . -}}
+      {{- $notes = $notes | append . -}}
+    {{- else -}}
+      {{- warnf "Agent roadmap: skipped unpublished note %s" . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if $notes }}{{ $groups = $groups | append (merge . (dict "posts" $notes)) }}{{ end -}}
+{{- end -}}
+{{- $extra := slice -}}
+{{- range complement $seen $ids }}{{ $extra = $extra | append ($posts.Get .) }}{{ end -}}
+{{- if $extra -}}
+  {{- $groups = $groups | append (dict "id" "new" "title" "新笔记" "question" "最近补写的工程笔记" "intro" "按笔记日期排列，后续会编入对应的阅读路线。" "posts" $extra) -}}
+{{- end -}}
+{{- return (dict "groups" $groups "total" (len $ids)) -}}

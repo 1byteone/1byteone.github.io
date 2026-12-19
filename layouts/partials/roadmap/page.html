@@ -1,0 +1,89 @@
+{{- $home := .home -}}
+{{- $groups := .model.groups -}}
+{{- $preview := or .reader .page.Site.Params.theme_preview -}}
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ .page.Title }} · 1byteone</title>
+  <meta name="description" content="{{ .page.Description }}">
+  <link rel="canonical" href="{{ "/agent-roadmap/" | absURL }}">
+  <meta property="og:title" content="{{ .page.Title }}">
+  <meta property="og:image" content="{{ "/media/agent-roadmap/coastal-rail.webp" | absURL }}">
+  {{ if $preview }}<meta name="robots" content="noindex,follow">{{ end }}
+  <link rel="stylesheet" href="{{ "css/library.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "css/agent-roadmap.css" | relURL }}">
+  <script defer src="{{ "js/agent-roadmap.js" | relURL }}"></script>
+</head>
+<body class="library roadmap" data-library="{{ .theme }}"{{ if $preview }} data-pagefind-ignore{{ end }}>
+  <a class="lib-skip" href="#routes">跳到学习路线</a>
+  <header class="lib-top" id="top">
+    <a class="lib-brand" href="{{ $home }}">← 1BYTEONE</a>
+    <a href="{{ $home }}blog/">全部文章</a>
+    <a href="{{ $home }}library/">内容目录</a>
+    {{ if .reader }}{{ partial "theme-switcher.html" (dict "page" .page "reader" .reader) }}{{ else }}{{ partial "theme-switcher.html" .page }}{{ end }}
+  </header>
+  <main>
+    <div class="map-hero">
+      <div>
+        <div class="map-kicker">FIELD GUIDE / {{ len hugo.Data.agent_roadmap }} 个方向 · {{ .model.total }} 篇笔记</div>
+        <h1>{{ .page.Title }}</h1>
+        <p>从农户的一句「叶子黄了」，到编辑按下发布键。沿着我做农业问答和写作助手时遇到的问题，走一遍 Agent 从开发到交付的过程。</p>
+        <a href="#routes">选择学习路线 ↓</a>
+      </div>
+      <img src="{{ "media/agent-roadmap/coastal-rail.webp" | relURL }}" alt="红色列车穿过海岸石桥，轨道绕过信号站，通向远处的灯塔和天线" width="1672" height="941" fetchpriority="high">
+    </div>
+    <div id="routes" tabindex="-1">
+      <aside class="map-tools">
+        <form role="search" hidden>
+          <label for="find-note">搜索笔记</label>
+          <div><input id="find-note" type="search" autocomplete="off" placeholder="标题、标签或项目" maxlength="120">
+            <button type="reset">清空</button>
+          </div>
+        </form>
+        <nav class="map-nav" aria-label="学习路线">
+          <a href="#routes" hidden>全部笔记 <small>{{ .model.total }}</small></a>
+          {{ range $i, $group := $groups }}
+            <a href="#{{ .id }}"><span>{{ printf "%02d" (add 1 $i) }}</span>{{ .title }}<small>{{ len .posts }}</small></a>
+          {{ end }}
+        </nav>
+      </aside>
+      <div id="notes" tabindex="-1">
+        <p role="status" aria-live="polite"></p>
+        <p hidden data-map-empty>试试更短的关键词，或<a href="#routes">查看全部笔记</a>。</p>
+        {{ range $i, $group := $groups }}
+          <section class="map-chapter" id="{{ .id }}" aria-labelledby="{{ .id }}-title">
+            <div class="map-kicker">{{ printf "%02d" (add 1 $i) }} &nbsp; / &nbsp; {{ .title }}</div>
+            <h2 id="{{ .id }}-title">{{ .question }}</h2>
+            <p>{{ .intro }}</p>
+            <ol>
+              {{ range $n, $post := .posts }}
+                {{ $path := strings.TrimPrefix .Site.Home.RelPermalink .RelPermalink }}
+                <li id="{{ .File.ContentBaseName }}" data-tags="{{ delimit (default (slice) .Params.tags) " " }}">
+                  <a href="{{ $home }}{{ $path }}">
+                    <span class="map-num">{{ printf "%02d" (add 1 $n) }}</span>
+                    {{ with partial "article-cover.html" . }}
+                      {{ $thumb := .Fit "256x168 webp q80" }}
+                      <img src="{{ $thumb.RelPermalink }}" alt="" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" loading="lazy" decoding="async">
+                    {{ end }}
+                    <span><strong>{{ .Title }}</strong>
+                      <small>{{ delimit (complement (slice "Agent 工程笔记" "Agent 架构笔记") (default (slice) .Params.tags)) " · " }}</small>
+                    </span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </li>
+              {{ end }}
+            </ol>
+            {{ with .exercise }}<div class="map-task"><strong>动手练习</strong><p>{{ . }}</p></div>{{ end }}
+            {{ if lt (add $i 1) (len $groups) }}
+              {{ with index $groups (add $i 1) }}<a class="map-next" href="#{{ .id }}">下一站 · {{ .title }} →</a>{{ end }}
+            {{ end }}
+          </section>
+        {{ end }}
+      </div>
+    </div>
+  </main>
+  <footer class="lib-bottom"><a href="{{ $home }}blog/">← 全部文章</a><a href="#top">回到顶部 ↑</a></footer>
+</body>
+</html>

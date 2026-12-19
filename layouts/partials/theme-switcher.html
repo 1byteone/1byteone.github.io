@@ -5,7 +5,7 @@
 {{- with $page -}}
 {{- $zh := hasPrefix .Lang "zh" -}}
 {{- $contentPath := "" -}}
-{{- if or (in (slice "blog" "library") .Section) (and .IsPage (eq .Section "projects")) -}}
+{{- if or (in (slice "blog" "library" "agent-roadmap") .Section) (and .IsPage (eq .Section "projects")) -}}
   {{- $contentPath = strings.TrimPrefix .Site.Home.RelPermalink .RelPermalink -}}
 {{- end -}}
 {{- $themes := .Site.Data.theme_registry.themes -}}
@@ -45,6 +45,9 @@
       <a class="theme-manager-center-link" href="{{ "theme-center/" | relLangURL }}{{ with $contentPath }}?read={{ . }}{{ end }}">{{ if $zh }}主题中心{{ else }}Theme center{{ end }} <span aria-hidden="true">↗</span></a>
       </div>
     </header>
+    {{ if and $zh .IsPage (eq .Section "blog") (hasPrefix .File.ContentBaseName "agent-") }}
+      <a class="agent-route-link" href="{{ $libraryHome }}agent-roadmap/#{{ .File.ContentBaseName }}">← 在 Agent 工程专题中查看本篇</a>
+    {{ end }}
     {{ if and .IsPage $contentPath (not .IsTranslated) }}
       {{ $otherHome := (index .Site.Home.Translations 0).RelPermalink }}
       {{ if $reader }}
@@ -98,7 +101,7 @@
   {{ if and (eq $contentPath "blog/") (in (slice "ai-minimal-tech" "ai-editorial" "ai-pixel-world") $activeID) }}
     <script defer src="{{ "js/journal.js" | relURL }}"></script>
   {{ end }}
-  {{ if or (in (slice "blog/" "library/") $contentPath) (eq .Section "theme-center") }}
+  {{ if or (in (slice "blog/" "library/" "agent-roadmap/") $contentPath) (eq .Section "theme-center") }}
     {{/* These links work before deferred scripts load. Use the same URL rules as the reader. */}}
     <script data-reading-links>{{ readFile "static/js/reading-context.js" | safeJS }}</script>
   {{ else }}

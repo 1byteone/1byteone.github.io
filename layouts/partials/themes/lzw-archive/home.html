@@ -99,7 +99,7 @@
         <div class="section-header">
             <div class="section-line"></div>
             <h2 class="section-title"><span class="title-num">§03</span><span class="title-text">{{ if $zh }}实验残篇{{ else }}Recent articles{{ end }}</span><span class="title-num">/ FIELD NOTES</span></h2>
-            <p class="section-subtitle">{{ if $zh }}AI 工程、RAG、Java 后端与系统设计的公开记录{{ else }}Notes on AI engineering, retrieval, Java backends and system design.{{ end }} <a href="{{ "blog/" | relLangURL }}">{{ if $zh }}全部文章{{ else }}All articles{{ end }} →</a></p>
+            <p class="section-subtitle">{{ if $zh }}AI 工程、RAG、Java 后端与系统设计的公开记录{{ else }}Notes on AI engineering, retrieval, Java backends and system design.{{ end }} <a href="{{ "agent-roadmap/" | relURL }}" hreflang="zh">{{ cond $zh "Agent 工程专题" "Agent guide (中文)" }} →</a> &nbsp; <a href="{{ "blog/" | relLangURL }}">{{ if $zh }}全部文章{{ else }}All articles{{ end }} →</a></p>
         </div>
         <div class="shards">{{ range $index, $post := first 6 $posts }}<a href="{{ $post.RelPermalink }}" class="shard"><span class="shard-num">S/{{ printf "%03d" (add $index 1) }}</span><span class="shard-title">{{ $post.Title }}</span><span class="shard-date">{{ $post.Date.Format "2006·01" }}</span></a>{{ end }}</div>
     </section>

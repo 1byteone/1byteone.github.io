@@ -47,6 +47,9 @@
             <h2 id="{{ .id }}-title"><span>{{ printf "%02d" (add $index 1) }}</span>{{ .title }}
               {{ if eq .id "articles" }}<a href="{{ $home }}blog/">{{ cond $zh "按标签浏览" "Browse by tag" }} →</a>{{ end }}
             </h2>
+            {{ if eq .id "articles" }}
+              <a class="lib-roadmap" href="{{ cond $zh $home $.other }}agent-roadmap/" hreflang="zh">{{ cond $zh "Agent 工程专题 · 按学习路线阅读" "Agent engineering guide (in Chinese)" }} →</a>
+            {{ end }}
             {{ if eq .id "profile" }}
               {{ with $data.profile }}
                 <div data-entry="{{ .id }}" class="lib-profile">

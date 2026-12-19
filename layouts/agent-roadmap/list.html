@@ -1,0 +1,14 @@
+{{- $theme := .Site.Params.site_theme -}}
+{{- $variant := .Site.Params.minimal_variant | default "minimal" -}}
+{{- if and (eq $theme "minimal") (ne $variant "minimal") }}{{ $theme = printf "minimal-%s" $variant }}{{ end -}}
+{{- $model := partial "roadmap/model.html" . -}}
+{{- partial "roadmap/page.html" (dict "page" . "model" $model "theme" $theme "home" .Site.Home.RelPermalink) -}}
+{{- if and (not .Site.Params.theme_preview) (not hugo.IsServer) -}}
+  {{- range hugo.Data.theme_registry.themes -}}
+    {{- if not (in (slice "ai-lab" "matthewtrent" "termfolio") .id) }}{{ continue }}{{ end -}}
+    {{- $home := partial "theme-path.html" (dict "theme" . "zh" true) -}}
+    {{- $html := partial "roadmap/page.html" (dict "page" $ "model" $model "theme" .id "reader" .id "home" $home) -}}
+    {{- $asset := resources.FromString (printf "reader-exports%sagent-roadmap/index.html" $home) (string $html) -}}
+    {{- $publish := $asset.RelPermalink -}}
+  {{- end -}}
+{{- end -}}

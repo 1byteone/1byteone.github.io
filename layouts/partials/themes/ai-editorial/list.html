@@ -20,6 +20,7 @@
     </label>
   {{ end }}
 </div>
+{{ if and $zh (eq .Section "blog") }}{{ partial "roadmap/entry.html" . }}{{ end }}
 {{ if $pages }}
   {{ partial "themes/ai-editorial/rows.html" $pages }}
   <p data-reader-empty hidden>

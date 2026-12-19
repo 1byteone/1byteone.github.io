@@ -46,6 +46,7 @@ class Page(HTMLParser):
         self.classes = set()
         self.ids = set()
         self.links = set()
+        self.guide_notes = []
         file = require(path, path)
         if file.exists():
             self.feed(file.read_text(encoding="utf-8"))
@@ -74,6 +75,8 @@ class Page(HTMLParser):
             self.ids.add(attrs["id"])
         if tag == "a" and attrs.get("href"):
             self.links.add(urljoin(self.base, attrs["href"]))
+        if tag == "li" and attrs.get("id", "").startswith("agent-"):
+            self.guide_notes.append(attrs["id"])
         if "data-route-node" in attrs:
             self.nodes[attrs["data-route-node"]] = urlsplit(urljoin(self.base, attrs["href"])).path
         if "data-theme-option" in attrs:
@@ -122,6 +125,16 @@ def check_journal(home, language):
     if not routes or len(routes) != len(manifest) or len({item["id"] for item in manifest}) != len(manifest):
         errors.append(f"{lang}: missing or duplicate journal identities")
     for theme, prefix in [("lzw-archive", home.path), *home.options.items()]:
+        if lang == "zh":
+            guide = Page(prefix + "agent-roadmap/")
+            expected = {route for route in routes if route.startswith("blog/agent-")}
+            if guide.current != {theme} or guide.library != theme:
+                errors.append(f"{guide.path}: incorrect guide theme")
+            if sorted(guide.guide_notes) != sorted(route.split("/")[1] for route in expected):
+                errors.append(f"{guide.path}: missing, duplicated or unpublished Agent notes")
+            for route in expected:
+                if ORIGIN + prefix + route not in guide.links:
+                    errors.append(f"{guide.path}: missing local article link {route}")
         folder = ROOT / prefix.strip("/") / "blog"
         actual = {f"blog/{page.parent.name}/" for page in folder.glob("*/index.html")
                   if page.parent.name != "page" and 'http-equiv="refresh"' not in page.read_text(encoding="utf-8")}
@@ -145,6 +158,10 @@ def check_journal(home, language):
             markup = page.read_text(encoding="utf-8")
             if "<h1" not in markup or 'http-equiv="refresh"' in markup:
                 errors.append(f"{page}: missing rendered article or list")
+            if lang == "zh" and (path == "blog/" or path.startswith("blog/agent-")):
+                anchor = "#" + path.split("/")[1] if path != "blog/" else ""
+                if prefix + "agent-roadmap/" + anchor not in markup:
+                    errors.append(f"{page}: missing Agent guide link")
             if theme == "termfolio" and not language:
                 if f"/theme-center/?read={path}" not in markup:
                     errors.append(f"{page}: missing return to theme center")
@@ -206,6 +223,8 @@ def check_catalog(home, language):
             errors.append(f"{prefix}: incorrect featured projects on homepage")
         page = Page(prefix + "library/")
         other_prefix = other_home.path if prefix == home.path else other_home.options[theme]
+        if ORIGIN + (other_prefix if language else prefix) + "agent-roadmap/" not in page.links:
+            errors.append(f"{page.path}: missing Chinese Agent guide")
         if sorted(page.originals) != sorted(other_prefix + path for path in missing):
             errors.append(f"{prefix}: incorrect untranslated content links")
         if page.current != {theme} or page.library != theme or page.library_link != page.path:

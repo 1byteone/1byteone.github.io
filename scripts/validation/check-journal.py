@@ -166,6 +166,24 @@ def check(browser, origin):
         assert page.goto(origin + path).status == 200, path
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), path
 
+    visit("/agent-roadmap/")
+    page.locator('.map-nav a[href="#tools"]').tap()
+    expect(page.locator(".map-chapter:visible")).to_have_count(1)
+    field = page.locator("#find-note")
+    field.fill("no-match__guide-test")
+    expect(page.locator("[data-map-empty]")).to_be_visible()
+    page.locator(".map-tools button").tap()
+    expect(field).to_be_focused()
+    field.fill("MCP")
+    expect(page.locator("#agent-mcp-arguments")).to_be_visible()
+    manager = page.locator("[data-theme-manager]").first
+    manager.locator("summary").tap()
+    cards = open_theme_center(page, manager, origin + "/theme-center/", "agent-roadmap/", "#q=MCP&section=tools")
+    cards.first.click()
+    expect(page.locator("#find-note")).to_have_value("MCP")
+    expect(page.locator("#tools")).to_be_visible()
+    expect(page.locator("#basics")).to_be_hidden()
+
     for lang in ("", "en/"):
         check_library(page, origin, lang)
         check_reading_state(page, origin, lang)
@@ -248,6 +266,11 @@ def check(browser, origin):
     expect(page.locator("form[role=search]")).to_be_hidden()
     page.locator(".lib-nav a[href='#resources']").click()
     expect(page.locator("#resources a").first).to_be_in_viewport()
+    visit("/agent-roadmap/")
+    expect(page.locator(".map-tools form")).to_be_hidden()
+    page.locator('.map-nav a[href="#tools"]').click()
+    expect(page.locator("#tools h2")).to_be_in_viewport()
+    expect(page.locator("#agent-intake")).to_be_visible()
     offline.close()
     print("Library search, theme filters, reading position, projects, experiments, copy, keyboard, touch and static pagination passed")
 

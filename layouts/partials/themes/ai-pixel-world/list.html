@@ -18,6 +18,7 @@
       <label data-reader-search hidden><input type="search" placeholder="{{ $hint }}" aria-label="{{ $hint }}"></label>
     {{ end }}
   </div>
+  {{ if and $zh (eq .Section "blog") }}{{ partial "roadmap/entry.html" . }}{{ end }}
   {{ if $pages }}
     {{ partial "themes/ai-pixel-world/rows.html" $pages }}
     <p data-reader-empty hidden>{{ cond $zh "没有匹配的内容。" "No matches." }}
