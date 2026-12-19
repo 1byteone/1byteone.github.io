@@ -1,0 +1,4 @@
+{{ partial "agent-lab/connection.html" . }}
+<label>你的问题<input name="query" type="text" required maxlength="180" value="MCP 空游标为什么还要翻页？"></label>
+<label>最多引用<select name="limit"><option value="2">2 篇</option><option value="3" selected>3 篇</option><option value="4">4 篇</option></select></label>
+<p>首次检索会加载已发布笔记的公开段落。关键词按 BM25 评分，无需向量库。问题只在当前页面和你选择的本机模型中处理。</p>

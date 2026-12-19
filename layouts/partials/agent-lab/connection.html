@@ -1,6 +1,6 @@
 <label>运行方式
   <select name="mode">
-    <option value="demo">{{ if eq .id "mcp" }}内存演练 · 不联网{{ else if eq .id "stream" }}样本回放 · 不调用模型{{ else }}关键词规则 · 不调用模型{{ end }}</option>
+    <option value="demo">{{ if eq .id "knowledge" }}站内检索 · 只看原文{{ else if eq .id "compare" }}规则 A / B · 不调用模型{{ else if eq .id "mcp" }}内存演练 · 不联网{{ else if eq .id "stream" }}样本回放 · 不调用模型{{ else }}关键词规则 · 不调用模型{{ end }}</option>
     <option value="live">{{ if eq .id "mcp" }}本机 MCP · 只读样本{{ else }}本机 Ollama · 真实推理{{ end }}</option>
   </select>
 </label>
@@ -8,11 +8,12 @@
   <details open>
     <summary>连接自己的电脑</summary>
     <p>使用 Node.js 22+。<a download="station.mjs" href="{{ "js/agent-lab/station.js" | relURL }}">下载本机助手</a>，检查后在下载目录执行 <code>node station.mjs</code>。把终端显示的配对码填在下方。用 Ctrl+C 关闭。</p>
-    <p>{{ if eq .id "mcp" }}助手自带只读 MCP 服务，不需要安装模型。{{ else }}请先启动 Ollama，准备好本地对话模型。只发送本栏提示词，模型运行会占用本机资源。{{ end }}浏览器可能要求允许本地网络访问。请勿输入密钥或隐私信息。</p>
+    <p>{{ if eq .id "mcp" }}助手自带只读 MCP 服务，不需要安装模型。{{ else }}请先启动 Ollama，准备好本地对话模型。{{ if eq .id "knowledge" }}运行时将问题与命中段落发给本机模型。{{ else if eq .id "compare" }}逐题发送相同指令，每题调用两个模型各一次。{{ else }}只发送本栏提示词。{{ end }}运行会占用本机资源。{{ end }}浏览器可能要求允许本地网络访问。请勿输入密钥或隐私信息。</p>
   </details>
   <label>本机配对码 · 127.0.0.1:18417<input type="password" autocomplete="off" name="pairing" maxlength="64" spellcheck="false"></label>
   {{ if ne .id "mcp" }}
     <button type="button" data-list>读取本机模型</button>
-    <label>选择模型<select name="model"></select></label>
+    <label>{{ if eq .id "compare" }}模型 A{{ else }}选择模型{{ end }}<select name="model"></select></label>
+    {{ if eq .id "compare" }}<label>模型 B<select name="second"></select></label>{{ end }}
   {{ end }}
 </div>

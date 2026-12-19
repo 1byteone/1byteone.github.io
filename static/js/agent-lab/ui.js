@@ -4,6 +4,9 @@ import { trace, promptLab, cost, evaluation } from "./workbench.js";
 
 import { generation, debuggerLab } from "./console.js";
 import { flow } from "./flow.js";
+import { knowledge, compare } from "./research.js";
+import { dag } from "./dag.js";
+import { monitor } from "./monitor.js";
 
 const ids = array => array.join("、") || "空";
 const pair = lists => lists.map(ids).join("  /  ");
@@ -155,7 +158,7 @@ function recovery(form, out, submit) {
 }
 
 const experiments = { rag, tools, agents, recovery, trace, prompt: promptLab, cost, eval: evaluation,
-  inference: generation, stream: generation, mcp: debuggerLab, flow };
+  inference: generation, stream: generation, mcp: debuggerLab, flow, knowledge, compare, dag, monitor };
 const views = new Map();
 const benches = [...document.querySelectorAll(".bench")];
 const nav = document.querySelector(".lab-nav");

@@ -1,3 +1,4 @@
+import { journal } from "./monitor.js";
 import { records, retrieve, fuse } from "./core.js";
 import { node, rows } from "./render.js";
 
@@ -113,9 +114,15 @@ export function flow(form, out, submit, all) {
   swap.addEventListener("click", () => { early = !early; rebuild(); });
   toggle.addEventListener("click", () => { outline = !outline; rebuild(); });
   form.addEventListener("change", rebuild);
+  function step(all) {
+    const operation = journal.start("flow", false);
+    const next = graph.run(all);
+    draw(next);
+    operation.end(next.failed ? "failed" : "ok");
+  }
   return {
     reset() { early = outline = false; rebuild(); },
-    run() { if (graph.state().current) draw(graph.run()); else rebuild(); },
-    all() { draw(graph.run(true)); },
+    run() { if (graph.state().current) step(false); else rebuild(); },
+    all() { step(true); },
   };
 }

@@ -161,6 +161,57 @@
   .lab .lab-nav a { font-size: .87rem; }
   .lab-result table { font-size: .81rem; }
 }
+/* Live experiments use the same palette and focus styles as each reader. */
+.lab-pulse, .evidence, .run-log { border-top: 1px solid var(--line); }
+.lab-pulse {
+  display: flex; align-items: center; justify-content: space-between; gap: .35rem 1rem;
+  flex-wrap: wrap; padding-block: .45rem; font: .85rem/1.5 var(--mono); color: var(--muted);
+}
+.lab-pulse a { color: var(--accent); padding-block: .65rem; }
+.evidence { margin-top: 1rem; padding-top: 1rem; }
+.evidence a { font-weight: 650; }
+.evidence h4 { margin: 0; }
+.evidence p { line-height: 1.85; color: var(--ink); margin-block: .65rem; }
+.evidence small, .dag-map small { font: .8rem/1.45 var(--mono); color: var(--muted); }
+#compare table { table-layout: fixed; overflow-wrap: anywhere; }
+#compare th:first-child { width: 26%; }
+#compare .lab-result > table th:nth-child(2) { width: 48%; }
+.run-log { margin-top: 1rem; }
+.run-log details { margin: 0; border-bottom: 1px solid var(--line); }
+.run-log summary { padding-block: .8rem; font-size: .92rem; color: var(--ink); }
+.run-log summary span { display: block; height: 4px; margin-top: .55rem; background: var(--accent); }
+.run-log summary span:not([data-state="ok"]) { background: var(--muted); }
+.dag-map {
+  position: relative; height: 410px; isolation: isolate;
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+.lab .dag-map button {
+  position: absolute; display: grid; place-items: center; width: min(42%, 8rem);
+  height: 62px; margin: 0; padding: .25rem; background: var(--paper); color: var(--ink);
+  border: 1px solid var(--muted); font-size: .91rem; cursor: grab; touch-action: none; user-select: none;
+}
+.lab .dag-map button[data-done] { border: 2px solid var(--accent); }
+.lab .dag-map button:is([aria-pressed="true"],:active) { color: var(--paper); background: var(--ink); }
+.lab .dag-map button:active { cursor: grabbing; z-index: 2; }
+.lab .dag-map button:is([aria-pressed="true"],:active) small { color: inherit; }
+.lab .dag-map button:hover { border-color: var(--accent); }
+.dag-line {
+  position: absolute; z-index: -1; height: 2px; color: var(--muted);
+  background: currentColor; transform-origin: left center; pointer-events: none;
+}
+.dag-line::after {
+  content: ""; position: absolute; right: 0; top: -3px; width: 7px; height: 7px;
+  border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg);
+}
+.dag-line.passed { color: var(--accent); }
+[data-edges] { display: flex; flex-wrap: wrap; gap: .4rem; }
+[data-edges] h4 { width: 100%; margin: 0 0 .3rem; font-size: .9rem; }
+[data-edges] button { font-size: .84rem; padding-inline: .55rem; }
+@media (max-width: 610px) {
+  #compare .lab-result :is(th,td) { font-size: .78rem; padding-inline: .12rem; }
+  .dag-map { height: 382px; }
+}
 @media print {
   .lab-work form, .lab-nav, .lab-hint { display: none; }
   .lab-work { display: block; }

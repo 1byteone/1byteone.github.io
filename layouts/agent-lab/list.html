@@ -3,6 +3,11 @@
 {{- if and (eq $theme "minimal") (ne $variant "minimal") }}{{ $theme = printf "minimal-%s" $variant }}{{ end -}}
 {{- $model := partialCached "agent-lab/model.html" . .Lang -}}
 {{- partial "agent-lab/page.html" (dict "page" . "model" $model "theme" $theme "home" .Site.Home.RelPermalink) -}}
+{{- if or hugo.IsServer (not .Site.Params.theme_preview) -}}
+  {{- $corpus := partial "agent-lab/corpus.html" . -}}
+  {{- $asset := resources.FromString "catalog/agent-corpus.json" ($corpus | jsonify) -}}
+  {{- $published := $asset.RelPermalink -}}
+{{- end -}}
 {{- if and (not .Site.Params.theme_preview) (not hugo.IsServer) -}}
   {{- $links := resources.FromString "catalog/agent-lab.json" ($model.links | jsonify) -}}
   {{- $publish := $links.RelPermalink -}}

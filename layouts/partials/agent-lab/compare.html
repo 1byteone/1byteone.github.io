@@ -1,0 +1,5 @@
+{{ partial "agent-lab/connection.html" . }}
+<label>CropWise 题单<select name="suite">
+  <option value="pair">两题 · 问雨和诊断</option><option value="single">一道诊断题</option><option value="full">全部八题</option>
+</select></label>
+<p>评测按题号依次运行，不并发抢占显存。真实评测需两个不同的本地模型。首轮可能包含模型加载时间。</p>

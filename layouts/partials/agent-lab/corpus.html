@@ -1,0 +1,14 @@
+{{- /* Only rendered prose from published pages. Exclude front matter, comments and code blocks. */ -}}
+{{- $docs := slice -}}
+{{- range (where .Site.RegularPages "Section" "blog").ByDate.Reverse -}}
+  {{- $slug := .File.ContentBaseName -}}
+  {{- if not (hasPrefix $slug "agent-") }}{{ continue }}{{ end -}}
+  {{- $paragraphs := slice -}}
+  {{- range findRE "(?s)<p(?: [^>]*)?>.*?</p>" .Content -}}
+    {{- $text := . | plainify | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace -}}
+    {{- if $text }}{{ $paragraphs = $paragraphs | append $text }}{{ end -}}
+  {{- end -}}
+  {{- if not $paragraphs }}{{ $paragraphs = slice (.Plain | strings.TrimSpace) }}{{ end -}}
+  {{- $docs = $docs | append (dict "slug" $slug "title" .Title "paragraphs" $paragraphs) -}}
+{{- end -}}
+{{- return $docs -}}

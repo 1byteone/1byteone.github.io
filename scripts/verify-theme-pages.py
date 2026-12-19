@@ -119,6 +119,9 @@ PROJECTS = {
 GITHUB = "https://github.com/1byteone/"
 ARTICLE = "blog/ai-engineering-blog-content-system/"
 LABS = json.loads((ROOT / "catalog/agent-lab.json").read_text(encoding="utf-8"))
+CORPUS = json.loads((ROOT / "catalog/agent-corpus.json").read_text(encoding="utf-8"))
+if any(not doc["paragraphs"] or not all(p.strip() for p in doc["paragraphs"]) for doc in CORPUS):
+    errors.append("Agent corpus contains empty evidence")
 
 
 def check_journal(home, language):
@@ -127,13 +130,18 @@ def check_journal(home, language):
     routes = {item["path"] for item in manifest}
     if not routes or len(routes) != len(manifest) or len({item["id"] for item in manifest}) != len(manifest):
         errors.append(f"{lang}: missing or duplicate journal identities")
+    if lang == "zh":
+        notes = {item["path"]: item["title"] for item in manifest if item["path"].startswith("blog/agent-")}
+        indexed = {"blog/" + doc["slug"] + "/": doc["title"] for doc in CORPUS}
+        if indexed != notes or len(indexed) != len(CORPUS):
+            errors.append("Agent corpus and published journal differ")
     for theme, prefix in [("lzw-archive", home.path), *home.options.items()]:
         if lang == "zh":
             guide = Page(prefix + "agent-roadmap/")
             lab = Page(prefix + "agent-lab/")
             if lab.current != {theme} or lab.library != theme:
                 errors.append(f"{lab.path}: incorrect experiment theme")
-            if set(LABS.values()) != {"rag", "tools", "agents", "recovery", "trace", "prompt", "cost", "eval", "inference", "stream", "mcp", "flow"}:
+            if set(LABS.values()) != {"rag", "tools", "agents", "recovery", "trace", "prompt", "cost", "eval", "inference", "stream", "mcp", "flow", "knowledge", "compare", "dag", "monitor"}:
                 errors.append(f"{lab.path}: incomplete experiments")
             for anchor in set(LABS.values()):
                 if anchor not in lab.ids or ORIGIN + lab.path + "#" + anchor not in guide.links:

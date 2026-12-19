@@ -106,3 +106,39 @@
   intro: 两路田间记录和检索实验相同。编排一条从召回到交稿的短流程，给空结果留一条路。中断后从出错的节点继续，检查哪些步骤被重复执行了。
   takeaway: 南昌 2025 年的 B 排在第三。把过滤放在截断前，两条预算也能留住它。改了检索条件就要重新取证，旧进度只能用于同一份流程。
   notes: [agent-checkpoint-fork, agent-graph-resume, agent-replay]
+- id: knowledge
+  chapter: rag
+  title: 笔记知识库
+  action: 检索笔记
+  project: 工程笔记
+  question: 工具明明存在，为什么翻完第一页就找不到了？
+  intro: 搜一下「MCP 空游标」，从原文里找答案。换成「上下文压缩」再试。每篇只取最相关的一段，点标题可以回到当前主题下的原文。
+  takeaway: 先检查答案所在的笔记是否入库，再看它排到了第几位。生成结果有引用编号，也得对照原文核实结论。
+  notes: [agent-index-coverage, agent-memory, agent-memory-rebuild]
+- id: compare
+  chapter: delivery
+  title: 双模型评测
+  action: 开始评测
+  project: CropWise
+  question: 同一道雨后诊断题，两个模型会交出什么答案？
+  intro: 先用两套关键词规则找出分歧，再给两个本机模型发同样的题目与指令。只接受单个动作，解释一大段也算格式错误。
+  takeaway: 算正确率时要把格式错误和请求失败的题也留在分母里。只测一道题就能发现问题，判断哪个模型更好还得检查样本分布。
+  notes: [agent-canary-mix, agent-stock-denominator, agent-rollout]
+- id: dag
+  chapter: agents
+  title: DAG 画布
+  action: 运行整张图
+  project: CropWise
+  question: 两路召回交给谁合并，才能保住南昌那条记录？
+  intro: 拖动节点整理画布，点两个节点修改连线。试试先过滤再截断的预设，观察每条边传给下游的记录。移动位置不会偷偷改变执行顺序。
+  takeaway: 同一张图可以有多种摆法。执行器按依赖关系调度，汇合处等齐上游才计算。连成环或丢了输入时，应在运行前拦住整张图。
+  notes: [agent-confirm, agent-sticky-rollout, agent-restore-drill]
+- id: monitor
+  chapter: operations
+  title: 运行监控
+  action: 导出记录
+  project: 本次会话
+  question: 刚才那次运行，时间花在哪儿了？
+  intro: 查看本页的模型、工具、检索、评测和画布操作。试试停止一次流式输出，再回来区分主动取消、请求失败和正常结束。
+  takeaway: 页面计时包含传输和等待。首段时间只统计收到正文的流，不能当作模型纯推理时间。运行完成也不代表答案正确。
+  notes: [agent-meter-tags, agent-caller-runs, agent-retry-window]

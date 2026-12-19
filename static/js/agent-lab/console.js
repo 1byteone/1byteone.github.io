@@ -1,3 +1,4 @@
+import { journal } from "./monitor.js";
 import { defaults, preview } from "./analysis.js";
 import { node } from "./render.js";
 import { post, consume, mcpSession, playback, titleCounts } from "./runtime.js";
@@ -8,8 +9,8 @@ function link(to, title) {
   return a;
 }
 
-function connect(form, out, submit, clear) {
-  const { mode, pairing, model } = form.elements;
+export function connect(form, out, submit, clear) {
+  const { mode, pairing, model, second } = form.elements;
   const stop = form.querySelector("[data-stop]");
   const list = form.querySelector("[data-list]");
   const live = () => mode.value === "live";
@@ -32,11 +33,12 @@ function connect(form, out, submit, clear) {
     changeKey();
   }
   function changeKey() {
-    model?.replaceChildren(new Option("先读取模型列表", ""));
+    for (const field of [model, second]) field?.replaceChildren(new Option("先读取模型列表", ""));
     clear();
   }
-  async function run(task, timeout = 90000) {
+  async function run(task, timeout = 90000, action = form.closest(".bench").id) {
     if (active) return;
+    const operation = journal.start(action, live());
     const controller = active = new AbortController();
     const timer = setTimeout(() => controller.abort(new DOMException("超时", "TimeoutError")), timeout);
     busy(true);
@@ -45,10 +47,17 @@ function connect(form, out, submit, clear) {
     body.setAttribute("aria-live", "off");
     out.replaceChildren(status, body);
     const { signal } = controller;
+    // The next bench can read the journal before a cancelled fetch settles.
+    signal.addEventListener("abort", () => {
+      operation.end(signal.reason?.name === "TimeoutError" ? "failed" : "stopped");
+    }, { once: true });
     const request = (path, data) => post(path, data, pairing.value.trim(), signal);
     try {
-      await task({ status, body, signal, request, live: live() });
+      const result = await task({ status, body, signal, request, live: live(), progress: operation.progress });
+      signal.throwIfAborted();
+      operation.end(result);
     } catch (error) {
+      if (!signal.aborted) operation.end("failed");
       const message = signal.aborted ? (signal.reason?.name === "TimeoutError" ? "等待超时" : "已停止")
         : error instanceof TypeError ? "连接失败或中断，请检查本机助手与浏览器本地网络权限" : error.message;
       status.textContent = message;
@@ -69,8 +78,12 @@ function connect(form, out, submit, clear) {
     const { names } = await (await request("models", {})).json();
     signal.throwIfAborted();
     model.replaceChildren(...names.map(name => new Option(name, name)));
+    if (second) {
+      second.replaceChildren(...names.map(name => new Option(name, name)));
+      if (names.length > 1) second.selectedIndex = 1;
+    }
     status.textContent = names.length ? "已读取 " + names.length + " 个本机模型，请选择对话模型。" : "未找到本地模型，请先在 Ollama 中安装。";
-  }, 8000));
+  }, 8000, "models"));
   return { reset, run, abort };
 }
 
@@ -98,7 +111,7 @@ export function generation(form, out, submit) {
     question.value = source.question.value;
     ready();
   });
-  async function generate({ live, request, signal, status, body }) {
+  async function generate({ live, request, signal, status, body, progress }) {
     const rule = route && preview(rules.value, question.value);
     if (rule) body.append(node("p", "关键词 → " + rule.action + " · " + rule.reason));
     if (!live && route) {
@@ -124,9 +137,11 @@ export function generation(form, out, submit) {
         first = ms();
         status.textContent = label + " · 输出中";
       }
+      progress(count);
       content.textContent = text;
       stats.textContent = "首段 " + first + "　·　正文 " + count + " 块　·　耗时 " + ms();
     }, signal);
+    progress(result.count, result.output);
     const success = result.reason === "stop";
     stats.textContent = "首段 " + first + "　·　正文 " + result.count + " 块　·　结束 " + ms();
     status.textContent = label + " · " + (success ? "已完成" : result.reason === "length" ? "达到上限，已截断" : "未确认正常结束");
@@ -153,6 +168,7 @@ export function generation(form, out, submit) {
       body.append(node("h4", !["诊断", "工具", "通用", "拆解"].includes(answer) ? "未返回单一动作，拒绝路由"
         : answer === rule.action ? "与关键词规则一致" : "模型与关键词规则分歧"));
     }
+    return success ? "ok" : "partial";
   }
   return {
     reset() { if (rules) rules.value = defaults.candidate; session.reset(); },
@@ -202,7 +218,7 @@ export function debuggerLab(form, out, submit) {
       tool.replaceChildren(...tools.map(t => new Option(t.name, t.name)));
       describe();
     } catch (e) { records(body, source); throw e; }
-  }, 10000));
+  }, 10000, "discover"));
   args.addEventListener("input", () => {
     out.replaceChildren(node("h3", "参数有改动，等待调用"));
     if (client) records(out, client);
