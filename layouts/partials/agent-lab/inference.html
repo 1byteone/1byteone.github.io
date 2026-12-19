@@ -1,0 +1,5 @@
+{{ partial "agent-lab/connection.html" . }}
+<label>农户提问<input type="text" name="question" maxlength="180" value="下雨后番茄怎么了" required></label>
+<label>路由模板<textarea name="rules" maxlength="900" rows="5" spellcheck="false" required></textarea></label>
+<button type="button" data-import>带入 Prompt 对照的 B 版</button>
+<p>按行填写规则，最后一行保留问题插槽。模型可以偏离规则，输出只用于比对。</p>

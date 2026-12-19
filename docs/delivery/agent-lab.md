@@ -1,6 +1,6 @@
 # Agent 实战实验室
 
-[打开实验室](https://1byteone.github.io/agent-lab/)。八个实验共用同一份中文内容。切换主题时只保留实验编号，编辑过的 JSON、调度步骤和回执都留在当前页面内存中。没有脚本时可以阅读问题、结论和原文。
+[打开实验室](https://1byteone.github.io/agent-lab/)。12 个实验共用同一份中文内容，关联 44 篇笔记。切换主题时只保留实验编号，编辑过的 JSON、调度步骤和回执都留在当前页面内存中。没有脚本时可以阅读问题、结论和原文。
 
 | 地址片段 | 操作 | 应观察到的结果 |
 | --- | --- | --- |
@@ -12,6 +12,23 @@
 | `#prompt` | 输入「下雨后番茄怎么了」，比较 A、B 在何处命中 | A 走诊断，B 命中「下雨」走工具。将「诊断：下雨后」提前可改变结果 |
 | `#cost` | 用默认点数比较一轮和两轮，尝试零份验收 | 两轮从 28.80 点降至 22.95 点。只跑一轮时写入缓存反而多花 2.25 点 |
 | `#eval` | 点击 D1 回到提示词，修改候选并复测 | 由 7/8 且有一题退步变为 8/8。可另加一道自定义题并在本机导出报告 |
+| `#inference` | 从 Prompt 对照带入 B 版，先跑规则，再选本机模型 | 直接比较关键词和模型结果。非单一动作一律拦截 |
+| `#stream` | 依次尝试停止、断流、长度截断和正常结束 | 保留已到达的片段，只有明确的 stop 计作完成。按行去重独立展示 |
+| `#mcp` | 发现工具，尝试把 12 改成字符串，再查 A 区天气 | 第二页使用空字符串游标。无效编号在发送前被拒绝，0% 降雨概率有效 |
+| `#flow` | 把过滤移到前面，启用中断，运行到底再重试 | 保留引用 B，只有检查节点运行两次。可修改分支终点或加入针对南昌 2025 年的大纲复核 |
+
+## 接入本机
+
+默认演练只在浏览器内计算。GitHub Pages 分发静态文件，不托管模型或工具服务。要连接本机，请在使用浏览器的同一台电脑上操作。
+
+1. 安装 Node.js 22 或更新版本。在实验 09、10 或 11 选择本机模式，下载并检查 [station.mjs 的源码](../../static/js/agent-lab/station.js)。下载文件名为 `station.mjs`。在下载目录运行 `node station.mjs`，保持终端打开。也可以在仓库根目录用 Node 22.19 运行 `node static/js/agent-lab/station.js`。
+2. 把新配对码填到当前实验。每个实验独立配对，刷新、复位或切回演练会清空对应输入。如果浏览器询问本地网络权限，只对信任的站点允许。无法使用回环连接时，请切回演练。不会自动改用外部服务。
+3. 调试 MCP 无需模型。点「发现只读工具」，核对参数后点「调用所选工具」。助手在 `http://127.0.0.1:18417/mcp` 实现 [MCP Streamable HTTP](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) 的无状态 JSON 响应子集，固定协商 2025-11-25。可用兼容客户端和 Bearer 配对码连接。支持初始化、ping、[工具发现与调用](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)。只有两个只读教学工具，数据为样本，不读取实际稿件或实时天气。内存模式经过同一分发函数，不发送 HTTP 请求。
+4. 推理需要另行启动本机 Ollama 并提前安装对话模型。可用 `ollama list` 检查，若要下载小模型，可自行运行 `ollama pull qwen2.5:0.5b`。助手只访问 `127.0.0.1:11434`，从[已安装列表](https://docs.ollama.com/api/tags)排除标记为远程的模型，不提供拉取、删除或任意转发接口。可在启动 Ollama 前设置 `OLLAMA_NO_CLOUD=1`。点击「读取本机模型」，选择模型，再运行。配对码只发给助手，不转发给模型。不要输入密钥或隐私数据。
+5. [Ollama 对话](https://docs.ollama.com/api/chat)使用 NDJSON 流。每次仅一条用户消息，最多生成 384 Token，最多等待 90 秒。停止会取消浏览器读取和上游请求，已经发生的计算仍会消耗资源。首段时间从点击运行开始，以首段非空正文到达为准。块数独立于模型报告的 Token 数。试算链接只带入用量，沿用成本实验的虚拟点数单价。
+6. 使用后按 Ctrl+C 停止助手，旧配对码随即失效。服务只监听回环地址，浏览器来源限正式站点。本地开发时可显式传入单个回环来源，例如 `node station.mjs http://127.0.0.1:1313`。请勿将助手暴露到公网。
+
+工作流只在当前页面内运行。节点可调顺序、可增删大纲复核、可选分支终点。检查点保存在内存，编辑流程会使旧检查点失效。流程不自动调用模型，也不会发送稿件。
 
 ## 对照和评测
 
@@ -21,13 +38,13 @@
 
 成本按千 Token 的虚拟点数计算，普通输入与前缀互斥，首轮写入、后续读取。所有轮次的输出都计费。按百分之一点设置单价，内部以十万分之一点为单位计算总额。
 
-检索按 [CropWise 的 RRF 函数](https://github.com/1byteone/agri-qa-assistant/blob/30b9d37468999f199d86ce0eb54570e95f06aaae/backend/retrieval/rrf_fusion.py) 的等权默认参数计算，文档编号代表固定身份。地点和日期的练习来自[田间复核](https://github.com/1byteone/agri-qa-assistant/blob/30b9d37468999f199d86ce0eb54570e95f06aaae/frontend/app/crop-diagnosis/page.tsx)。通知实验从[灵犀写作的大纲确认](https://github.com/1byteone/ai-passage-creator-demo/blob/9a7dbf1ff58ec68115f2c0c7310b680b2febe370/src/main/java/com/yupi/template/controller/ArticleController.java#L185-L218)延伸。天气接口、分支输出、数据库提交和重启均使用浏览器内的教学样本。页面不运行向量库、LangGraph 或模型服务。
+检索按 [CropWise 的 RRF 函数](https://github.com/1byteone/agri-qa-assistant/blob/30b9d37468999f199d86ce0eb54570e95f06aaae/backend/retrieval/rrf_fusion.py) 的等权默认参数计算，文档编号代表固定身份。地点和日期的练习来自[田间复核](https://github.com/1byteone/agri-qa-assistant/blob/30b9d37468999f199d86ce0eb54570e95f06aaae/frontend/app/crop-diagnosis/page.tsx)。通知实验从[灵犀写作的大纲确认](https://github.com/1byteone/ai-passage-creator-demo/blob/9a7dbf1ff58ec68115f2c0c7310b680b2febe370/src/main/java/com/yupi/template/controller/ArticleController.java#L185-L218)延伸。天气接口、分支输出、数据库提交和重启均使用浏览器内的教学样本。这些演练不需要向量库、LangGraph 或模型服务。
 
 ## 维护与验证
 
 - 在 `data/agent_lab.yaml` 维护场景、专题章节和文章 slug。标题从已发布文章获取，每篇笔记只归属一个实验。下架的文章在构建时跳过并给出警告。
 - Hugo 生成专题和独立主题的页面，向 `catalog/agent-lab.json` 输出文章到实验的映射。Termfolio 在服务端读取映射，拼接带主题前缀的返回地址。英文目录链接到同一主题的中文实验室。
-- `static/js/agent-lab/` 下的 `core.js` 与 `analysis.js` 负责计算，`ui.js` 和 `workbench.js` 处理表单，共用 `render.js`。用 Node 22 运行 `node --test scripts/validation/agent-*.test.mjs`。
+- `static/js/agent-lab/` 下的 `core.js` 与 `analysis.js` 负责计算，`ui.js` 和 `workbench.js` 处理表单，共用 `render.js`。`flow.js` 负责工作流，`console.js` 处理新实验的交互，`runtime.js` 负责协议与流解析，`station.js` 提供可下载的本机助手和只读样本。用 Node 22 运行 `node --test scripts/validation/agent-*.test.mjs`。
 - 完成 Pages 的主题构建和独立导出后，运行 `python scripts/verify-theme-pages.py` 检查链接，运行 `python scripts/validation/check-journal.py` 验证触控、异常输入、复位、切换主题和文章回跳。
 
 ## 主图

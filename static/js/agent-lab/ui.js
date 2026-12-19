@@ -2,6 +2,9 @@ import { records, fuse, retrieve, cases, weather, branches, schedule, startDeliv
 import { node, rows, table } from "./render.js";
 import { trace, promptLab, cost, evaluation } from "./workbench.js";
 
+import { generation, debuggerLab } from "./console.js";
+import { flow } from "./flow.js";
+
 const ids = array => array.join("、") || "空";
 const pair = lists => lists.map(ids).join("  /  ");
 
@@ -151,7 +154,8 @@ function recovery(form, out, submit) {
   };
 }
 
-const experiments = { rag, tools, agents, recovery, trace, prompt: promptLab, cost, eval: evaluation };
+const experiments = { rag, tools, agents, recovery, trace, prompt: promptLab, cost, eval: evaluation,
+  inference: generation, stream: generation, mcp: debuggerLab, flow };
 const views = new Map();
 const benches = [...document.querySelectorAll(".bench")];
 const nav = document.querySelector(".lab-nav");
@@ -175,7 +179,10 @@ for (const bench of benches) {
 
 function selectBench() {
   const target = benches.find(section => section.id === location.hash.slice(1));
-  for (const bench of benches) bench.hidden = bench !== (target ?? benches[0]);
+  for (const bench of benches) {
+    bench.hidden = bench !== (target ?? benches[0]);
+    if (bench.hidden) views.get(bench.id).deactivate?.();
+  }
   for (const link of nav.querySelectorAll("a")) {
     if (link.hash.slice(1) === (target ?? benches[0]).id) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
@@ -184,5 +191,8 @@ function selectBench() {
   if (target) nav.scrollIntoView({ block: "start" });
 }
 
+window.addEventListener("pagehide", () => {
+  for (const view of views.values()) view.deactivate?.();
+});
 window.addEventListener("hashchange", selectBench);
 selectBench();

@@ -26,9 +26,9 @@
   <main>
     <div class="lab-hero">
       <div>
-        <span class="lib-kicker">FIELD LAB &nbsp; / &nbsp; 2.0</span>
+        <span class="lib-kicker">FIELD LAB &nbsp; / &nbsp; 3.0</span>
         <h1>{{ .page.Title }}</h1>
-        <p>查一条田间记录，复盘一份写作任务。沿着执行链路找慢点，改一版 Prompt，算成本，跑回归。</p>
+        <p>从一条田间记录到一份稿件。调一次工具，接上自己的模型，看看工作流在哪一步丢了证据。</p>
       </div>
       <img src="{{ "media/agent-lab/signal-room.webp" | relURL }}" width="1902" height="827" alt="海岸铁路信号室的窗台上，放大镜压着稻叶索引卡，旁边是雨量计、电报机和信封" fetchpriority="high">
     </div>
@@ -37,7 +37,7 @@
         <a href="#{{ .id }}"><span>{{ printf "%02d" (add 1 $i) }}</span>{{ .title }}</a>
       {{ end }}
     </nav>
-    <p class="lab-local">浏览器本地运行 · 固定样本，模拟外部服务与存储。无需密钥，不调用模型，不发送邮件。刷新后复位。</p>
+    <p class="lab-local">默认离线演练。09–11 可主动连接本机助手。刷新后复位，博客不保存输入。</p>
     <noscript>启用 JavaScript 可动手操作。下方仍可阅读实验说明、结论和项目笔记。</noscript>
     {{ range $i, $lab := .model.experiments }}
       <section id="{{ .id }}" class="bench" tabindex="-1" aria-labelledby="{{ .id }}-title">
@@ -54,6 +54,8 @@
               {{ if eq .id "trace" }}<button type="button" data-all>看终点</button>{{ end }}
               {{ if eq .id "prompt" }}<button type="button" data-all>优先诊断</button>{{ end }}
               {{ if eq .id "eval" }}<button type="button" data-all>导出 JSON</button>{{ end }}
+              {{ if eq .id "flow" }}<button type="button" data-all>运行到底</button>{{ end }}
+              {{ if in (slice "inference" "stream" "mcp") .id }}<button type="button" data-stop hidden>停止</button>{{ end }}
               <button type="reset">复位</button>
             </div>
           </form>

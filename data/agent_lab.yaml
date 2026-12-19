@@ -70,3 +70,39 @@
   intro: 同一份题单，两套路由。先找本来能答对、改完却出错的题。点题号回到 Prompt 对照，修改后再跑一遍。
   takeaway: 默认候选改对三道问雨题，改错一道番茄诊断题。总分达标，保护回归题的检查仍会拦下它。修正 D1 后别忘了加一道混合意图题。
   notes: [agent-eval-diff, agent-eval-trials, agent-grader-calibration, agent-publishing-harness]
+- id: inference
+  chapter: basics
+  title: 模型实测
+  action: 运行路由
+  project: CropWise
+  question: 同一份路由规则，模型会照单执行吗？
+  intro: 把「下雨后番茄怎么了」交给路由器。先看关键词命中了哪一行，再用自己电脑上的模型读同一段提示词。试着把「诊断：下雨后」提到第一行。
+  takeaway: 这道题关心番茄症状。输出不在四个动作里时，先检查返回格式。模型遵循了规则，也可能跟预期的「诊断」有出入。
+  notes: [agent-spring-window, agent-context-receipt, agent-readiness]
+- id: stream
+  chapter: operations
+  title: 流式输出
+  action: 开始输出
+  project: 灵犀写作
+  question: 标题写到一半，编辑能拿它交稿吗？
+  intro: 观察首段文字和最后一条完成信号。试一次中途停止，再试一次断流。即使屏幕上已有完整的一行，也要等生成端报告这次是怎样结束的。
+  takeaway: 已经展示的文字可以留下。用户停止、连接断开和长度截断都要单独标记，不把它们当成完成，也别自动拼上另一轮输出。
+  notes: [agent-gateway-stream, agent-cancel-worker, agent-title-validation]
+- id: mcp
+  chapter: tools
+  title: MCP 调试
+  action: 调用所选工具
+  project: 灵犀写作 × CropWise
+  question: 工具目录翻到空游标，还要再发一次请求吗？
+  intro: 第一页只有稿件大纲，第二页才有天气。展开协议记录，检查第二次 tools/list 带了什么，再选一个工具看参数和回包。
+  takeaway: 空字符串也是游标。只有响应省略 nextCursor 才表示读完了。找到工具后，还要核对稿件版本、章节或天气所属地区。
+  notes: [agent-empty-cursor, agent-review-revision, agent-shadow-effects]
+- id: flow
+  chapter: agents
+  title: 工作流编排
+  action: 执行下一步
+  project: CropWise
+  question: 把过滤节点往前挪一格，稿件里会多出哪条引用？
+  intro: 两路田间记录和检索实验相同。编排一条从召回到交稿的短流程，给空结果留一条路。中断后从出错的节点继续，检查哪些步骤被重复执行了。
+  takeaway: 南昌 2025 年的 B 排在第三。把过滤放在截断前，两条预算也能留住它。改了检索条件就要重新取证，旧进度只能用于同一份流程。
+  notes: [agent-checkpoint-fork, agent-graph-resume, agent-replay]

@@ -133,7 +133,7 @@ def check_journal(home, language):
             lab = Page(prefix + "agent-lab/")
             if lab.current != {theme} or lab.library != theme:
                 errors.append(f"{lab.path}: incorrect experiment theme")
-            if set(LABS.values()) != {"rag", "tools", "agents", "recovery", "trace", "prompt", "cost", "eval"}:
+            if set(LABS.values()) != {"rag", "tools", "agents", "recovery", "trace", "prompt", "cost", "eval", "inference", "stream", "mcp", "flow"}:
                 errors.append(f"{lab.path}: incomplete experiments")
             for anchor in set(LABS.values()):
                 if anchor not in lab.ids or ORIGIN + lab.path + "#" + anchor not in guide.links:

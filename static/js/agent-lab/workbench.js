@@ -95,8 +95,8 @@ export function promptLab(form, out) {
       }
       outputs.push(card);
     }
-    out.replaceChildren(...outputs, node("p", "用关键词规则在本地演练。可复制完整提示词到自己的模型验证。"),
-      link("eval", "用这两版跑自动评测 →"));
+    out.replaceChildren(...outputs, node("p", "用关键词规则在本地演练。进入模型实测后可带入 B 版。"),
+      link("eval", "用这两版跑自动评测 →"), node("br"), link("inference", "去模型实测 →"));
   }
   form.addEventListener("input", draw);
   return {

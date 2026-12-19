@@ -1,0 +1,8 @@
+{{ partial "agent-lab/connection.html" . }}
+<div data-demo>
+  <label>回放终点<select name="ending">
+    <option value="ok">正常收尾</option><option value="drop">写到一半断流</option><option value="limit">达到输出上限</option>
+  </select></label>
+  <p>用固定的标题片段演练。每块间隔 240 ms，块数与 Token 数分开记录。</p>
+</div>
+<label data-live hidden>写作指令<textarea name="prompt" rows="5" maxlength="1200" required>给一篇复盘水稻检索漏召回的工程笔记拟三个具体的中文标题，每行一个。保留“南昌”和“2025”这两个条件。</textarea></label>
