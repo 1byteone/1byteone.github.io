@@ -1,0 +1,47 @@
+import com.yupi.template.manager.SseEmitterManager;
+import org.junit.jupiter.api.Test;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitter;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+// Characterization tests for the public teaching demo, revision 9a7dbf1.
+// Save as src/test/java/EmitterOrderTest.java. Run mvn -Dtest=EmitterOrderTest test.
+// Spring MVC 6.2.x: trigger the registered callback directly, without a servlet.
+class EmitterOrderTest {
+    private final SseEmitterManager manager = new SseEmitterManager();
+
+    private static void finish(ResponseBodyEmitter emitter) throws ReflectiveOperationException {
+        var field = ResponseBodyEmitter.class.getDeclaredField("completionCallback");
+        field.setAccessible(true);
+        ((Runnable) field.get(emitter)).run();
+    }
+
+    @Test
+    void completionBeforeReconnectionLeavesTheNewEntry() throws Exception {
+        var first = manager.createEmitter("draft");
+        finish(first);
+        assertFalse(manager.exists("draft"));
+        manager.createEmitter("draft");
+        assertTrue(manager.exists("draft"));
+    }
+
+    @Test
+    void lateCompletionRemovesTheReplacementForTheSameTask() throws Exception {
+        var first = manager.createEmitter("draft");
+        var replacement = manager.createEmitter("draft");
+        assertNotSame(first, replacement);
+        assertTrue(manager.exists("draft"));
+        finish(first);
+        // Captures the observed failure. Expect true once cleanup checks emitter identity.
+        assertFalse(manager.exists("draft"));
+    }
+
+    @Test
+    void completionDoesNotRemoveAnotherTask() throws Exception {
+        var first = manager.createEmitter("draft");
+        manager.createEmitter("other");
+        finish(first);
+        assertFalse(manager.exists("draft"));
+        assertTrue(manager.exists("other"));
+    }
+}

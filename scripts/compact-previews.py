@@ -18,7 +18,8 @@ def shared_assets(preview):
     local_lab = {p.relative_to(preview) for p in (preview / "js/agent-lab").glob("*.js")}
     viewer = {Path("js/emil-cape-viewer.js"), Path("js/vendor/three.module.min.js"),
               Path("js/vendor/three.core.min.js")}
-    bundles = [viewer, {Path("css/agent-lab.css")}]
+    bundles = [viewer, {Path("css/agent-lab.css")}, {Path("css/portfolio.css"), Path("js/portfolio.js")},
+               {Path("media/portfolio/replay.py.txt"), Path("media/portfolio/EmitterOrderTest.java.txt")}]
     if lab == local_lab and Path("js/agent-lab/ui.js") in lab:
         bundles.append(lab)
     for font in (PUBLIC / "fonts/ai-product-studio").glob("*"):

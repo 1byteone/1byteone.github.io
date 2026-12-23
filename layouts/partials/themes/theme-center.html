@@ -37,7 +37,7 @@
       <a href="{{ "about/" | relLangURL }}">{{ if $zh }}关于{{ else }}About{{ end }}</a>
     </nav>
     <div class="tc-header-tools">
-      {{- $paths := slice "blog/" "library/" -}}
+      {{- $paths := slice "blog/" "library/" "portfolio/" -}}
       {{- if $zh }}{{ $paths = $paths | append "agent-roadmap/" "agent-lab/" }}{{ end -}}
       {{- range where .Site.RegularPages "Section" "in" (slice "blog" "projects") -}}
         {{- $paths = $paths | append (strings.TrimPrefix $.Site.Home.RelPermalink .RelPermalink) -}}

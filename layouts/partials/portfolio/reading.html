@@ -1,0 +1,8 @@
+<div class="pf-note">
+  <a lang="zh" href="{{ .home }}{{ strings.TrimPrefix .note.Site.Home.RelPermalink .note.RelPermalink }}">{{ .note.Title }} →</a>
+  {{ with .note.Params.agent_lab }}
+    {{ with index (where hugo.Data.agent_lab "id" .) 0 }}
+      <a lang="zh" href="{{ $.home }}agent-lab/#{{ .id }}">{{ cond $.zh "实验" "Lab" }} · {{ .title }} ↗</a>
+    {{ end }}
+  {{ end }}
+</div>

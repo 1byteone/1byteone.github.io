@@ -16,6 +16,8 @@ GitHub Pages 只允许 `main` 部署。中英文首页默认展示个人档案�
 
 [Agent 实战实验室 5.0](https://1byteone.github.io/agent-lab/) 收录 23 个交互实验，关联 63 篇笔记。[笔记知识库](https://1byteone.github.io/agent-lab/#knowledge)支持 BM25、向量检索、RRF 融合和段落重排，可逐篇核对原文并评测 16 道题。固定题使用离线 BGE-M3 向量，自定义提问在浏览器中根据命中词估算向量。可选本机助手支持 Ollama 双模型评测与只读 MCP 调试。[维护说明](docs/delivery/agent-lab.md)包含索引重建、评测和连接步骤。
 
+[工程作品集 2.0](https://1byteone.github.io/portfolio/) · [English](https://1byteone.github.io/en/portfolio/)。四个案例提供固定版本源码、场景对照、测试与关联实验。[设计与复测](docs/design/portfolio-2-reference-contract.md)记录了证据范围与维护方式。
+
 ## 文章发布
 
 [一份 Markdown 发布到 21 套主题](docs/delivery/shared-journal.md) 包含草稿模板、双语目录和验收命令。发布后各主题首页同步近期文章与精选项目。读者可以带着搜索条件换主题，也可以在正文中点击「换主题续读」回到相同章节。仅发布一种语言的文章或项目在另一语言目录底部提供原文链接。

@@ -1,0 +1,212 @@
+- slug: agricultural-qa-agent
+  revision: 30b9d37468999f199d86ce0eb54570e95f06aaae
+  sources:
+    - backend/retrieval/query_router.py#L75-L115
+    - backend/retrieval/rrf_fusion.py#L46-L89
+    - backend/retrieval/parent_child.py#L106-L154
+  test: backend/retrieval/test_query_router.py#L13-L51
+  focus: agent-routing
+  scenes: [mixed, symptom, compound]
+  zh:
+    name: 农业问答
+    topic: 检索路由
+    question: “天气”两个字，能决定要不要调工具吗？
+    scope: 我做 CropWise 时，得先分清农户想查虫害资料，还是想知道明天会不会下雨。两种问题可能出现在同一句话里。先看路由器选了哪条路，再判断检索结果好不好。
+    flow: [按意图选路, RRF 融合候选, 恢复父段上下文]
+    test_label: 查看路由用例
+    evidence: 路由单测
+    setup: 同一个 QueryRouter，换三种问法。下方显示实际返回值，检索和生成都没有启动。
+    traces:
+      - label: 天气与虫名
+        steps: [水稻稻飞虱的天气, 同时匹配水稻和稻飞虱，跳过工具优先分支。, 直接查作物与虫害资料。]
+        result: RAG_DIRECT
+      - label: 时间与症状
+        steps: [水稻今天有什么病, “今天”触发工具规则。“什么病”是症状问法，词典里没有匹配到具体病虫害。, 在诊断规则执行前就返回，可能偏离了提问意图。]
+        result: TOOL_FIRST
+      - label: 复合问题
+        steps: [水稻怎么施肥和灌溉, 没有天气词和病害名，“怎么”命中复合问句规则。, 交给分解检索，路由器本身没有拆出子问题。]
+        result: RAG_DECOMPOSED
+    decision: 我原先会去看哪一段资料排第一。第二个例子让我把检查点前移了。请求还没走到排序，调 RRF 权重就帮不上忙。下一轮我会把“今天有什么病”和“今天会下雨吗”放成一对，让标注者先选需要的证据。
+    check: 我在固定版本重跑了 17 项路由测试，另对照了上面三句的返回值。复查时在 backend 目录运行下方命令。原项目记录中的 46 项覆盖更多检索模块。两组数字都不能说明回答准确率。
+    command: python -m pytest -q retrieval/test_query_router.py
+  en:
+    name: CropWise
+    topic: Retrieval routing
+    question: Does the word “weather” warrant a tool call?
+    scope: I built CropWise to route field questions to a source of evidence. A grower can mention a pest and the weather in one breath. I check which path ran before judging the retrieved passages.
+    flow: [Route by intent, Fuse ranks with RRF, Restore parent context]
+    test_label: Inspect router tests
+    evidence: Router tests
+    setup: Three Chinese inputs to one QueryRouter. These are the returned routes. No search or generation ran.
+    traces:
+      - label: Pest and weather
+        steps: ["水稻稻飞虱的天气 · Weather for rice planthoppers", Both rice and a named pest match. The router skips the tool branch., Search the crop references directly.]
+        result: RAG_DIRECT
+      - label: Time and symptoms
+        steps: ["水稻今天有什么病 · What disease does the rice have today?", Today triggers a tool rule. The question has a symptom cue but no named pest or disease., The router exits before checking diagnosis. The grower may have meant something else.]
+        result: TOOL_FIRST
+      - label: Compound question
+        steps: ["水稻怎么施肥和灌溉 · How do I fertilize and irrigate rice?", The question word matches after the weather and disease checks., The router delegates decomposition. It does not split the query itself.]
+        result: RAG_DECOMPOSED
+    decision: I used to start with the top passage. In the second case the request never reaches ranking, so tuning RRF cannot help. I would pair the symptom question with “Will it rain today?” and ask reviewers which evidence each needs.
+    check: I reran 17 router tests on this revision and checked the three outputs above. Run the command from backend. The earlier 46-test run covered the wider retrieval suite. Neither run measured answer quality.
+    command: python -m pytest -q retrieval/test_query_router.py
+
+- slug: ai-passage-creator
+  revision: 9a7dbf1ff58ec68115f2c0c7310b680b2febe370
+  sources:
+    - src/main/java/com/yupi/template/controller/ArticleController.java#L62-L124
+    - src/main/java/com/yupi/template/manager/SseEmitterManager.java#L26-L82
+    - src/main/java/com/yupi/template/controller/ArticleController.java#L159-L214
+  download: EmitterOrderTest.java
+  focus: agent-sse
+  scenes: [late, early, other]
+  zh:
+    name: 灵犀写作
+    topic: 异步任务与 SSE
+    question: 重新打开稿件，为什么收不到下一条进度？
+    scope: 我把灵犀的标题和大纲拆成两次人工确认，编辑可以中途离开，再按任务编号找回稿件。完整应用私有。这里用编程导航的公开教学示例，单独检查连接的生命周期。
+    flow: [创建任务并校验访问, 订阅任务进度, HTTP 确认下一阶段]
+    evidence: 示例源码实测
+    setup: A 是旧连接，B 是新连接。只改完成回调的顺序或任务编号，观察管理器还能否找到 B。
+    traces:
+      - label: 旧回调晚到
+        steps: [A 注册到 draft。, B 用 draft 覆盖 A，表里只有 B。, A 完成后按 draft 删键。下一次发送查不到 B。]
+        result: B 映射丢失
+      - label: 先关再连
+        steps: [A 注册到 draft。, A 完成，删除 draft。, B 再注册到 draft。管理器可以查到这个键。]
+        result: B 映射保留
+      - label: 分属两篇稿
+        steps: [A 注册到 draft。, B 用另一个任务编号 other 注册。, A 完成只会清理 draft，other 仍在。]
+        result: B 映射保留
+    decision: 我会先拿同一个 taskId 查详情，区分任务停了还是进度没送到。这个例子里，ConcurrentHashMap 的单次操作都成功，出错的是旧回调仍有权删新值。我会把清理改成 remove(taskId, emitter)，再逐一检查超时、异常和主动完成路径。
+    check: 我用 JDK 21、Spring MVC 6.2.10 和 JUnit 5 跑了三个用例，直接触发已注册的完成回调。三项都符合当前行为，其中一项复现丢失。测试没有模拟网络或跨实例投递。把测试文件放进教学示例的 src/test/java 即可复查。
+    command: mvn -Dtest=EmitterOrderTest test
+  en:
+    name: LingXi
+    topic: Async tasks & SSE
+    question: Why did progress stop after I reopened a draft?
+    scope: I split title and outline approval into two decisions. An editor can leave and return to the same task. My full application is private. I isolated the connection lifecycle in the public Code Navigation teaching demo.
+    flow: [Create and authorize, Subscribe to progress, Approve via HTTP]
+    evidence: Demo unit tests
+    setup: A is the old stream and B its replacement. Change callback order or task ID and check whether the manager can still find B.
+    traces:
+      - label: Late callback
+        steps: [Register A under draft., B replaces A under draft., A completes and removes draft by key. The next send cannot find B.]
+        result: B missing
+      - label: Close first
+        steps: [Register A under draft., A completes and removes draft., B registers under draft. The manager finds the key.]
+        result: B retained
+      - label: Separate drafts
+        steps: [Register A under draft., Register B under other., A completes and removes only draft. The other key survives.]
+        result: B retained
+    decision: I would fetch the same task ID first to separate a stalled job from a lost update. Each ConcurrentHashMap operation succeeds here. The old callback can still remove a new value. I would try remove(taskId, emitter) and check every timeout, error and completion path.
+    check: I ran three JUnit 5 cases on JDK 21 and Spring MVC 6.2.10 by invoking the registered completion callback. All matched the current behavior, including the lost entry. This isolates the manager from network and multi-instance delivery. Save the test in the demo’s src/test/java directory.
+    command: mvn -Dtest=EmitterOrderTest test
+
+- slug: ecommerce-rag-search
+  revision: d8f86e687bbaeeb010f239eddf1b4b06fcc5bec6
+  sources:
+    - mall-services/mall-seckill-service/src/main/java/itcast/cloud/mall/services/seckill/consumer/StockDeductConsumer.java#L30-L46
+    - mall-services/mall-seckill-service/src/main/java/itcast/cloud/mall/services/seckill/service/impl/SeckillStockFlowServiceImpl.java#L33-L45
+    - mall-services/mall-seckill-service/src/main/java/itcast/cloud/mall/services/seckill/service/impl/SeckillStockFlowServiceImpl.java#L47-L60
+  download: replay.py
+  focus: agent-write-replay
+  scenes: [reverse, ordered, duplicate]
+  zh:
+    name: 微云商城
+    topic: 事务与消息顺序
+    question: 两次预扣都成功，库存怎么还剩 9 件？
+    scope: 四人实训里，我负责秒杀链路和一致性设计。把一次预扣从 RocketMQ 追到 MySQL，有两道判断要分开看。Redis 查这笔交易来过没有，数据库查现在的库存能否接上这条消息。
+    flow: [消费与 30 秒去重, 事务内插入流水, 条件扣减并记状态]
+    evidence: SQL 模型推演
+    setup: 同一活动、同一 SKU，库存从 10 开始。A 要把 10 改成 9，B 要把 9 改成 8。窗口内没有其他写入。
+    traces:
+      - label: B 先于 A
+        steps: [B 的事务编号第一次出现，允许进入。, B 要求库存为 9，实际为 10，流水记 2。, A 匹配 10，改为 9 并记 1。B 没有自动重放。]
+        result: 库存 9 · 一笔待核对
+      - label: A 先于 B
+        steps: [A 的事务编号第一次出现，允许进入。, A 匹配 10，改为 9 并记 1。, B 的编号不同，匹配 9，改为 8 并记 1。]
+        result: 库存 8 · 两笔成功
+      - label: A 重复到达
+        steps: [第一次收到 A，写入 30 秒去重键。, A 匹配 10，改为 9 并记 1。, 30 秒内再次收到 A，Redis 拦下，未新增流水。]
+        result: 库存 9 · 仅一笔流水
+    decision: 消费者在服务返回后打印“库存同步完成”。可 B 的条件没命中时，服务也正常返回。排查时我会先按活动、SKU 和事务编号查状态 2，再核对预扣记录。补偿前得确认是否已有后续扣减，否则一次盲目重放就可能改错库存。
+    check: 我用 SQLite 复写库存前值条件，用集合模拟窗口内的去重键，逐笔断言三种顺序。模型假定写入成功，未启动 RocketMQ、Redis 或 MySQL 集群。数据库回滚后键仍存活的情况要另做集成测试。
+    command: python replay.py
+  en:
+    name: Micro Cloud Mall
+    topic: Transaction order
+    question: Two reservations succeeded. Why are nine units left?
+    scope: I led flash-sale consistency work on a four-person training team. Following a RocketMQ delivery into MySQL reveals two separate checks. Redis asks whether the transaction was seen. The database checks whether the current stock matches the expected starting count.
+    flow: [Deduplicate for 30s, Insert a pending row, Update and log status]
+    evidence: SQL model
+    setup: One campaign and SKU. Stock starts at 10. A expects 10 → 9 and B expects 9 → 8. No concurrent writes.
+    traces:
+      - label: B before A
+        steps: [Redis accepts the new key for B., B expects 9 but finds 10. Its row gets status 2., A matches 10 and writes 9 with status 1. Nothing replays B here.]
+        result: 9 left · review B
+      - label: A before B
+        steps: [Redis accepts A., A matches 10 and writes 9 with status 1., B has its own key. It matches 9 and writes 8 with status 1.]
+        result: 8 left · both applied
+      - label: Repeated A
+        steps: [The first A claims its key for 30 seconds., A matches 10 and writes 9 with status 1., Redis rejects A inside the window. No second row is written.]
+        result: 9 left · one row
+    decision: The consumer logs completion when the service returns. A failed predicate also returns normally. I would inspect status 2 by campaign, SKU and transaction ID, then compare reservations. Replaying a deduction without checking later writes could corrupt the count.
+    check: I used SQLite for the conditional update and a set for keys inside the window. I checked all three orders assuming successful writes. This model omits the messaging cluster, Redis and MySQL. A retry after rollback with a surviving key needs an integration test.
+    command: python replay.py
+
+- slug: zznursing
+  revision: 141105adeb98827086fa6ef709247f47ba56ef55
+  sources:
+    - zzyl-nursing-platform/src/main/java/com/zzyl/nursing/service/impl/DeviceDataServiceImpl.java#L162-L181
+    - zzyl-nursing-platform/src/main/java/com/zzyl/nursing/service/impl/DeviceDataServiceImpl.java#L183-L196
+    - zzyl-nursing-platform/src/main/java/com/zzyl/nursing/service/impl/DeviceDataServiceImpl.java#L195-L198
+  test: zzyl-nursing-platform/src/main/java/com/zzyl/nursing/service/impl/HealthAssessmentServiceImpl.java#L72-L132
+  download: replay.py
+  focus: agent-device-freshness
+  scenes: [late, ordered, split]
+  zh:
+    name: 智颐护理
+    topic: 设备数据时效
+    question: 最后收到的那条，真是最新读数吗？
+    scope: 我在六人团队中负责设备同步、健康评估和鉴权相关的后端开发。设备查询要回答“什么时候测到的”。历史表按属性存记录，Redis 却用设备编号作字段，两边保存的粒度不同。
+    flow: [核对设备与事件时间, 按属性批量落库, 按设备覆盖缓存]
+    test_label: 核对评估字段来源
+    evidence: 合成数据回放
+    setup: 虚拟设备 D7，电量和信号分开上报。下面按到达顺序写入，同一字段只留下最后一批。时间均为上海时间。
+    traces:
+      - label: 旧电量迟到
+        steps: [10:01 · 信号 9, 10:02 · 电量 70, 10:00 · 电量 71 迟到，覆盖了 70。]
+        result: 缓存电量 71 · 旧值
+      - label: 按时间到达
+        steps: [10:00 · 电量 71, 10:01 · 信号 9, 10:02 · 电量 70，缓存中不再有信号。]
+        result: 缓存电量 70 · 缺信号
+      - label: 信号迟到
+        steps: [10:00 · 电量 71, 10:02 · 电量 70, 10:01 · 信号 9 迟到，替换整批电量数据。]
+        result: 缓存信号 9 · 缺电量
+    decision: 给整张设备卡只写一个“更新时间”，很容易让人以为两项读数同时采集。我的改法是按设备、服务、属性保留各自的事件时间，写入时原子比较新旧，展示时分开标注。健康评估另读上传报告，不能把模型输出当成设备读数。
+    check: 我用三条合成消息跑完六种排列，四次最后写入的事件早于 10:02。这里对比同一设备字段的覆盖顺序，不代表真实迟到率。没有接入真实设备或使用住户数据。
+    command: python replay.py
+  en:
+    name: ZhiYi Care
+    topic: Event time
+    question: Is the last arrival the latest reading?
+    scope: On a six-person team I worked on device ingestion, assessments and authentication. Staff need the observation time. History stores rows per property, while Redis replaces one field per device.
+    flow: [Resolve ID and time, Save property rows, Replace device cache]
+    test_label: Trace assessment fields
+    evidence: Synthetic replay
+    setup: Fictional device D7 reports battery and signal separately. Each arrival replaces one field. All times are local to Shanghai.
+    traces:
+      - label: Late battery
+        steps: ["10:01 · Signal 9", "10:02 · Battery 70", "10:00 · Battery 71 arrives late and replaces 70."]
+        result: Battery 71 · stale
+      - label: In order
+        steps: ["10:00 · Battery 71", "10:01 · Signal 9", "10:02 · Battery 70 replaces the signal batch."]
+        result: Battery 70 · no signal
+      - label: Late signal
+        steps: ["10:00 · Battery 71", "10:02 · Battery 70", "10:01 · Signal 9 arrives last and replaces the battery batch."]
+        result: Signal 9 · no battery
+    decision: One timestamp on the card suggests a simultaneous observation. I would key by device, service and property, compare times atomically and label each reading separately. The assessment path uses uploaded reports. Generated fields must stay separate from sensor readings.
+    check: I replayed all six permutations of three synthetic events. Four ended with an event older than 10:02. This demonstrates overwrite order, without estimating a real late-arrival rate. No resident data or live devices were used.
+    command: python replay.py

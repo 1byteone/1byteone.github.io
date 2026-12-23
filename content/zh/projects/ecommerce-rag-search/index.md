@@ -38,6 +38,8 @@ highlights:
 
 数据库里剩 10 件商品，两个请求先后把库存预扣到 9 和 8。**如果第二条消息先到，数据库最后会剩几件？** 在四人商城实训中，我负责秒杀链路和分布式一致性设计。这个问题最能解释为什么要同时看消息和库存流水。
 
+[调换消息顺序，对照库存与流水 →](../../portfolio/#ecommerce-rag-search)
+
 ## 追踪一次扣减
 
 [RocketMQ 消费者](https://github.com/1byteone/mall-micro-cloud/blob/d8f86e687bbaeeb010f239eddf1b4b06fcc5bec6/mall-services/mall-seckill-service/src/main/java/itcast/cloud/mall/services/seckill/consumer/StockDeductConsumer.java#L30-L49)解析消息，用事务编号构造 Redis 键。只有首次写入成功的消息会进入库存服务，键的有效期为 30 秒。

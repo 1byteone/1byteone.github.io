@@ -1,0 +1,16 @@
+{{- $theme := .Site.Params.site_theme -}}
+{{- $variant := .Site.Params.minimal_variant | default "minimal" -}}
+{{- if and (eq $theme "minimal") (ne $variant "minimal") }}{{ $theme = printf "minimal-%s" $variant }}{{ end -}}
+{{- $other := (index .Translations 0).Site.Home.RelPermalink -}}
+{{- partial "portfolio/page.html" (dict "page" . "theme" $theme "home" .Site.Home.RelPermalink "other" $other) -}}
+{{- if and (not .Site.Params.theme_preview) (not hugo.IsServer) -}}
+  {{- $zh := eq .Lang "zh" -}}
+  {{- range hugo.Data.theme_registry.themes -}}
+    {{- if not (in (slice "ai-lab" "matthewtrent" "termfolio") .id) }}{{ continue }}{{ end -}}
+    {{- $home := partial "theme-path.html" (dict "theme" . "zh" $zh) -}}
+    {{- $other := partial "theme-path.html" (dict "theme" . "zh" (not $zh)) -}}
+    {{- $html := partial "portfolio/page.html" (dict "page" $ "theme" .id "reader" .id "home" $home "other" $other) -}}
+    {{- $asset := resources.FromString (printf "reader-exports%sportfolio/index.html" $home) (string $html) -}}
+    {{- $publish := $asset.RelPermalink -}}
+  {{- end -}}
+{{- end -}}

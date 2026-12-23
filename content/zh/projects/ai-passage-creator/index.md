@@ -39,6 +39,8 @@ highlights:
 
 完整应用保留在私有仓库。下面用[编程导航的公开教学示例](https://github.com/1byteone/ai-passage-creator-demo)说明接口设计，用[独立的界面对照项目](https://github.com/1byteone/ai-passage-creator-ui-comparison)展示编辑操作。两份材料对应不同版本。
 
+[重排回调顺序，复查 SSE 连接丢失 →](../../portfolio/#ai-passage-creator)
+
 ## 同一批稿件，四种审阅方式
 
 {{< rich-image src="images/comparison.webp" alt="四栏并排展示相同文档在 Coss UI、Align UI、daisyUI 和 HeroUI 里的标题、状态和入口" caption="灵犀 UI 对照项目的浏览器原图。四个方案使用同一批示例稿件，可放大查看。" >}}

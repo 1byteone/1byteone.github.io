@@ -35,6 +35,8 @@ highlights:
 
 “How do I manage rice planthoppers?” and “Will it rain tomorrow?” can come from the same field. The first question needs crop references. The second needs current weather data. As the sole developer of CropWise, I separated **choosing a source of evidence** from writing the answer.
 
+[Compare three routing decisions →](../../portfolio/#agricultural-qa-agent)
+
 ## Collect details that change the search
 
 {{< rich-image src="images/crop-diagnosis.webp" alt="CropWise form for crop variety, location, growth stage, symptoms and recent weather" caption="The public Next.js frontend running locally, before submission. No model connection or grower data was used." >}}

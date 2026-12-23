@@ -38,6 +38,8 @@ highlights:
 
 A product has ten units left. Two reservations reduce that number to nine and then eight. **What does the database show if the second message arrives first?** I led the flash-sale and consistency work on a four-person training project. This example explains why I look at both the message and the inventory log.
 
+[Compare stock and ledger entries →](../../portfolio/#ecommerce-rag-search)
+
 ## Trace one deduction
 
 The [RocketMQ consumer](https://github.com/1byteone/mall-micro-cloud/blob/d8f86e687bbaeeb010f239eddf1b4b06fcc5bec6/mall-services/mall-seckill-service/src/main/java/itcast/cloud/mall/services/seckill/consumer/StockDeductConsumer.java#L30-L49) parses the payload and builds a Redis key from its transaction ID. Only the first successful insert reaches the stock service. The key expires after 30 seconds.

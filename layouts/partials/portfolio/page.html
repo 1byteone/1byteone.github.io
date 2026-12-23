@@ -1,0 +1,61 @@
+{{- $lang := .page.Lang -}}
+{{- $zh := eq $lang "zh" -}}
+{{- $me := hugo.Data.site.site.identity -}}
+{{- $preview := or .reader .page.Site.Params.theme_preview -}}
+{{- $cases := slice -}}
+{{- range hugo.Data.portfolio -}}
+  {{- if $.page.Site.GetPage (printf "/projects/%s" .slug) }}{{ $cases = $cases | append . }}{{ end -}}
+{{- end -}}
+<!doctype html>
+<html lang="{{ cond $zh "zh-Hans" "en" }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ .page.Title }} 2.0 · {{ cond $zh $me.name $me.name_en }}</title>
+  <meta name="description" content="{{ .page.Description }}">
+  <link rel="canonical" href="{{ cond $zh "/portfolio/" "/en/portfolio/" | absURL }}">
+  <link rel="alternate" hreflang="zh" href="{{ "/portfolio/" | absURL }}">
+  <link rel="alternate" hreflang="en" href="{{ "/en/portfolio/" | absURL }}">
+  <meta property="og:image" content="{{ "/media/portfolio/signal-press.webp" | absURL }}">
+  {{ if $preview }}<meta name="robots" content="noindex,follow">{{ end }}
+  <link rel="stylesheet" href="{{ "css/library.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "css/portfolio.css" | relURL }}">
+  <script defer src="{{ "js/portfolio.js" | relURL }}"></script>
+</head>
+<body class="library portfolio" data-library="{{ .theme }}" data-portfolio="2"{{ if $preview }} data-pagefind-ignore{{ end }}>
+  <a class="lib-skip" href="#cases">{{ cond $zh "跳到案例" "Skip to cases" }}</a>
+  <header class="lib-top" id="top">
+    <a class="lib-brand" href="{{ .home }}">← {{ cond $zh $me.name $me.name_en }}</a>
+    <a href="{{ .home }}library/#projects">{{ cond $zh "项目目录" "Projects" }}</a>
+    <a data-pf-language href="{{ .other }}portfolio/" hreflang="{{ cond $zh "en" "zh" }}">{{ cond $zh "EN" "中文" }}</a>
+    {{ if .reader }}{{ partial "theme-switcher.html" (dict "page" .page "reader" .reader) }}{{ else }}{{ partial "theme-switcher.html" .page }}{{ end }}
+  </header>
+  <main>
+    <div class="pf-cover">
+      <div>
+        <span class="lib-kicker">1BYTEONE &nbsp; / &nbsp; FIELDWORK &nbsp; 2.0</span>
+        <h1>{{ .page.Title }}</h1>
+        <p>{{ .page.Description }}</p>
+        <a href="#cases">{{ cond $zh "选择工程问题" "Explore the cases" }} ↓</a>
+      </div>
+      <img src="{{ "media/portfolio/signal-press.webp" | relURL }}" width="1080" height="720" fetchpriority="high"
+        alt="{{ cond $zh "稻株传感器、打孔纸带、绘图笔和包裹传送带组成的机械装置插画" "An illustrated machine connecting a rice sensor, paper tape, plotter and parcel conveyor" }}">
+    </div>
+    <nav id="cases" class="pf-index" aria-label="{{ cond $zh "工程问题" "Case studies" }}">
+      {{- range $i, $case := $cases }}
+        {{- $copy := index $case $lang }}
+        <a href="#{{ .slug }}"><small>{{ printf "%02d" (add $i 1) }} / {{ $copy.name }}</small><strong>{{ $copy.topic }}</strong></a>
+      {{- end }}
+    </nav>
+    {{ range $cases }}
+      {{ partial "portfolio/case.html" (dict "context" $ "case" .) }}
+    {{ else }}
+      <p>{{ cond $zh "案例整理中。" "No published cases yet." }}</p>
+    {{ end }}
+  </main>
+  <footer class="lib-bottom">
+    <a href="{{ .home }}library/#projects">← {{ cond $zh "项目目录" "Project index" }}</a>
+    <a href="#top">{{ cond $zh "回到顶部" "Back to top" }} ↑</a>
+  </footer>
+</body>
+</html>

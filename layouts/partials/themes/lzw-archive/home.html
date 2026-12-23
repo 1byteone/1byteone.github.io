@@ -42,7 +42,7 @@
             <h1 class="hero-name"><span class="name-line-1">{{ if $zh }}你好，{{ else }}Hello, I'm{{ end }}</span><span class="name-line-2">{{ if $zh }}我是{{ end }}<span class="ink-splash">{{ $name }}</span></span></h1>
             <div class="hero-subtitle"><span class="type-prefix">&gt;</span><span class="typewriter" id="typewriter"></span><span class="cursor-blink">▌</span></div>
             <p class="hero-manifesto">{{ if $zh }}这不是一份简历，是一份<span class="hl">工程档案</span>。{{ else }}My <span class="hl">engineering archive</span>{{ end }}<br>{{ cond $zh $identity.bio $identity.bio_en }}<br>{{ if $zh }}把每次实现、压测与故障排查，沉淀成<span class="hl-italic">可以回到现场验证的记录</span>。{{ else }}Here you will find <span class="hl-italic">implementation notes, load tests and debugging records</span>.{{ end }}</p>
-            <div class="hero-actions"><a href="#works" class="btn btn-primary"><span class="btn-arrow">↓</span><span>{{ if $zh }}进入档案{{ else }}Explore projects{{ end }}</span></a><a href="{{ "about.html" | relURL }}" class="btn btn-ghost">{{ cond $zh "查看人物志" "About me (Chinese)" }}</a><a href="{{ "library/" | relLangURL }}" class="btn btn-ghost"><span>{{ if $zh }}内容目录{{ else }}Library{{ end }}</span><span class="btn-arrow">→</span></a></div>
+            <div class="hero-actions"><a href="{{ "portfolio/" | relLangURL }}" class="btn btn-primary"><span class="btn-arrow">→</span><span>{{ cond $zh "工程作品集" "Engineering Portfolio" }}</span></a><a href="{{ "about.html" | relURL }}" class="btn btn-ghost">{{ cond $zh "查看人物志" "About me (Chinese)" }}</a><a href="{{ "library/" | relLangURL }}" class="btn btn-ghost"><span>{{ if $zh }}内容目录{{ else }}Library{{ end }}</span><span class="btn-arrow">→</span></a></div>
             <div class="hero-stats">
                 <div class="stat"><span class="stat-num" data-count="{{ len $projects }}">{{ len $projects }}</span><span class="stat-label">{{ if $zh }}个核心项目{{ else }}Projects{{ end }}</span></div>
                 <div class="stat"><span class="stat-num" data-count="{{ len $posts }}">{{ len $posts }}</span><span class="stat-label">{{ if $zh }}篇技术文章{{ else }}Articles{{ end }}</span></div>
@@ -55,7 +55,7 @@
         <div class="section-header" id="projects">
             <div class="section-line"></div>
             <h2 class="section-title"><span class="title-num">§01</span><span class="title-text">{{ if $zh }}作品索引{{ else }}Projects{{ end }}</span><span class="title-num">/ INDEX</span></h2>
-            <p class="section-subtitle">{{ if $zh }}沿着一次请求读懂实现与取舍{{ else }}Explore the source code and technical notes for each project.{{ end }}</p>
+            <p class="section-subtitle">{{ if $zh }}沿着一次请求读懂实现与取舍{{ else }}Explore each project in code.{{ end }} &nbsp; <a data-portfolio-link href="{{ "portfolio/" | relLangURL }}">{{ cond $zh "工程作品集 2.0" "Engineering Portfolio 2.0" }} →</a></p>
         </div>
         <div class="works-grid">
             {{ range $i, $page := $projects }}

@@ -251,6 +251,38 @@ def check_journal(home, language):
     print(f"{lang}: checked {len(routes)} published posts in {len(home.options)} themes plus root")
 
 
+CASES = yaml.safe_load((SOURCE / "data/portfolio.yaml").read_bytes())
+
+
+def check_portfolio(library, theme, prefix, other_prefix, language):
+    page = Page(prefix + "portfolio/")
+    if ORIGIN + page.path not in library.links or ORIGIN + other_prefix + "portfolio/" not in page.links:
+        errors.append(f"{page.path}: missing portfolio or translation link")
+    if page.current != {theme} or page.library != theme:
+        errors.append(f"{page.path}: unexpected portfolio theme")
+    for case in CASES:
+        slug = case["slug"]
+        if ORIGIN + prefix + "projects/" + slug + "/" not in page.links:
+            errors.append(f"{page.path}: missing {slug}")
+        for scene in case["scenes"]:
+            if slug + "--" + scene not in page.ids:
+                errors.append(f"{page.path}: missing {slug} scenario {scene}")
+        for source in case["sources"]:
+            if not any(link.endswith("/blob/" + case["revision"] + "/" + source) for link in page.links):
+                errors.append(f"{page.path}: missing pinned link to {source}")
+    zh = other_prefix if language else prefix
+    for note, project in PORTFOLIO_NOTES.items():
+        if project not in {case["slug"] for case in CASES}:
+            continue
+        if project not in page.ids or ORIGIN + zh + "blog/" + note + "/" not in page.links:
+            errors.append(f"{page.path}: missing {project} note {note}")
+        if note in LABS and ORIGIN + zh + "agent-lab/#" + LABS[note] not in page.links:
+            errors.append(f"{page.path}: missing experiment for {note}")
+
+
+PORTFOLIO_NOTES, _ = agent_assignments([f"blog/{doc['slug']}/" for doc in CORPUS])
+
+
 def check_catalog(home, language):
     lang = "en" if language else "zh"
     catalog = json.loads((ROOT / "catalog" / f"{lang}.json").read_text(encoding="utf-8"))
@@ -302,6 +334,7 @@ def check_catalog(home, language):
             errors.append(f"{prefix}: incorrect featured projects on homepage")
         page = Page(prefix + "library/")
         other_prefix = other_home.path if prefix == home.path else other_home.options[theme]
+        check_portfolio(page, theme, prefix, other_prefix, language)
         if ORIGIN + (other_prefix if language else prefix) + "agent-roadmap/" not in page.links:
             errors.append(f"{page.path}: missing Chinese Agent guide")
         if ORIGIN + (other_prefix if language else prefix) + "agent-lab/" not in page.links:
@@ -341,6 +374,8 @@ for language in ("", "en/"):
     for slug, (repo, image) in PROJECTS.items():
         path = "/" + language + "projects/" + slug + "/"
         project = Page(path)
+        if ORIGIN + home.path + "portfolio/#" + slug not in project.links:
+            errors.append(f"{path}: missing engineering case link")
         if ORIGIN + path not in home.links or GITHUB + repo not in project.links:
             errors.append(f"{path}: missing case study or public repository link")
         source_url = re.escape(GITHUB + repo + "/blob/") + r"[0-9a-f]{40}/"

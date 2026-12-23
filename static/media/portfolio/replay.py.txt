@@ -1,0 +1,58 @@
+"""Offline models of two code paths. Run with Python 3, no network or services.
+
+Not the Spring services. A SQLite predicate stands in for the MyBatis update.
+The set represents distinct Redis keys inside one 30-second window.
+The device model assumes known D7, successful writes, and Shanghai local times.
+"""
+from itertools import permutations
+import sqlite3
+
+
+def inventory(order):
+    db = sqlite3.connect(":memory:")
+    try:
+        db.execute("create table stock(units integer)")
+        db.execute("insert into stock values(10)")
+        db.execute("create table flow(tx text, status integer)")
+        db.commit()
+        keys = set()
+        for tx in order:
+            before, after = {"A": (10, 9), "B": (9, 8)}[tx]
+            if tx in keys:
+                continue
+            keys.add(tx)
+            with db:
+                db.execute("insert into flow values(?, 0)", (tx,))
+                changed = db.execute("update stock set units=? where units=?", (after, before)).rowcount
+                db.execute("update flow set status=? where tx=?", (1 if changed else 2, tx))
+        return db.execute("select units from stock").fetchone()[0], db.execute(
+            "select tx, status from flow order by rowid"
+        ).fetchall()
+    finally:
+        db.close()
+
+
+def snapshot(order):
+    history, cache = [], {}
+    for time, service, value in order:
+        # The service name is a label for the reader, not part of the cache key.
+        history.append((time, service, value))
+        cache["D7"] = (time, service, value)
+    return history, cache["D7"]
+
+
+if __name__ == "__main__":
+    for order, expected in {
+        "AB": (8, [("A", 1), ("B", 1)]),
+        "BA": (9, [("B", 2), ("A", 1)]),
+        "AA": (9, [("A", 1)]),
+    }.items():
+        actual = inventory(order)
+        assert actual == expected, (order, actual)
+        print(order, actual)
+
+    events = [("10:00", "battery", 71), ("10:01", "signal", 9), ("10:02", "battery", 70)]
+    for order in permutations(events):
+        rows, cached = snapshot(order)
+        assert len(rows) == 3 and cached == order[-1]
+        print([event[0] for event in order], "D7", cached, "late:", cached[0] < max(rows)[0])

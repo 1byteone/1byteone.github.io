@@ -101,6 +101,57 @@ def check_player(browser, origin, language):
     context.close()
 
 
+def check_engineering(browser, origin):
+    """Exercise real fragment navigation, keyboard, touch and static fallbacks."""
+    page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(origin + "/portfolio/")
+    expect(page.locator("[data-portfolio='2']")).to_be_visible()
+    assert page.locator(".pf-cover img").evaluate("img => img.naturalWidth > 0")
+    links = page.locator(".pf-index a")
+    assert links.count() >= 4
+    for link in links.all():
+        link.tap()
+        expect(link).to_have_attribute("aria-current", "true")
+        case = page.locator("[data-case]:visible")
+        expect(case).to_have_id(link.get_attribute("href")[1:])
+        expect(case.locator(".pf-flow a")).to_have_count(3)
+        choices = case.locator(".pf-choices a")
+        expect(choices).to_have_count(3)
+        for choice in choices.all():
+            choice.press("Enter")
+            trace = case.locator(".pf-trace:visible")
+            expect(trace).to_have_id(choice.get_attribute("href")[1:])
+            expect(trace.locator("li")).to_have_count(3)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator('.pf-index a[href="#zznursing"]').tap()
+    page.locator('a[href="#zznursing--ordered"]').tap()
+    page.locator('a[href="#zznursing--split"]').tap()
+    page.go_back()
+    expect(page.locator(".pf-trace:visible")).to_have_id("zznursing--ordered")
+    page.locator(".lib-bottom a[href='#top']").tap()
+    page.locator("[data-pf-language]").tap()
+    expect(page).to_have_url(origin + "/en/portfolio/#zznursing--ordered")
+    expect(page.locator(".pf-trace:visible strong")).to_contain_text("70")
+    manager = page.locator("[data-theme-manager]")
+    manager.locator("summary").tap()
+    manager.locator('[data-theme-visit][data-theme-id="ai-pixel-world"]').first.tap()
+    expect(page).to_have_url(origin + "/themes/ai-pixel-world/en/portfolio/#zznursing--ordered")
+    case = page.locator("[data-case]:visible")
+    expect(case.locator(".pf-note a").first).to_have_attribute("href", "/themes/ai-pixel-world/blog/agent-device-freshness/")
+    case.locator(".pf-intro a").tap()
+    page.locator("a[href$='portfolio/#zznursing']").first.tap()
+    expect(page.locator("[data-case]:visible")).to_have_id("zznursing")
+    assert not errors, errors
+    page.close()
+    static = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 740})
+    static.goto(origin + "/themes/engineer-terminal/termfolio/portfolio/")
+    assert static.locator(".pf-trace:visible").count() >= 12
+    assert static.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    static.close()
+
+
 def check_content(browser, origin):
     page = browser.new_page(viewport={"width": 320, "height": 740}, reduced_motion="reduce")
     page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(origin + "/") else r.abort())
@@ -151,6 +202,7 @@ if __name__ == "__main__":
             chrome = pw.chromium.launch(channel="chrome")
             for prefix in ("", "en/"):
                 check_player(chrome, base, prefix)
+            check_engineering(chrome, base)
             check_content(chrome, base)
             chrome.close()
             print("Portfolio, translated article and on-demand playback passed")

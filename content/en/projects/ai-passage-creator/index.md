@@ -39,6 +39,8 @@ A writer who discovers a bad angle after the first draft has to start over. I de
 
 The complete application is private. The [public teaching example from Code Navigation](https://github.com/1byteone/ai-passage-creator-demo) illustrates the API. A [separate UI comparison](https://github.com/1byteone/ai-passage-creator-ui-comparison) records the editing experience. The two projects represent different versions.
 
+[Replay the SSE callback order →](../../portfolio/#ai-passage-creator)
+
 ## Reviewing the same documents four ways
 
 {{< rich-image src="images/comparison.webp" alt="Coss UI, Align UI, daisyUI and HeroUI show the same document titles, statuses and actions side by side" caption="Original browser capture from the UI comparison repository. Each column uses the same sample documents. Open the image for detail." >}}

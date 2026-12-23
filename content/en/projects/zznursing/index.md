@@ -34,6 +34,8 @@ highlights:
 
 Staff reviewing a sensor reading need its observation time. Staff reviewing a report need to trace its inputs. In a team of six, I worked on device ingestion, assessments and authentication. The two paths below distinguish **observations from generated fields**.
 
+[Replay the device updates →](../../portfolio/#zznursing)
+
 ## How one message becomes several records
 
 {{< rich-image src="images/device-flow.png" alt="Original project sequence diagram from IoT platform through message handler and device service to database" caption="Device ingestion design from the public repository’s docs/graph directory. The explanation below follows the current service implementation." >}}

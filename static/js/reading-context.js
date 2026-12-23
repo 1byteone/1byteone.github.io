@@ -38,7 +38,7 @@ function bindReadingContext() {
 
   const index = path === "blog/";
   const library = path === "library/";
-  const fragmentPage = path === "agent-roadmap/" || path === "agent-lab/";
+  const fragmentPage = path === "portfolio/" || path === "agent-roadmap/" || path === "agent-lab/";
   const zh = document.documentElement.lang.startsWith("zh") || Boolean(nextLink);
   const resume = /^#resume=(\d{1,5})\.(\d{1,4})\.(\d{1,4})$/;
   function state() {

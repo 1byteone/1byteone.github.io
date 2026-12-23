@@ -1,0 +1,85 @@
+{{- $ctx := .context -}}
+{{- $case := .case -}}
+{{- $zh := eq $ctx.page.Lang "zh" -}}
+{{- $copy := index $case $ctx.page.Lang -}}
+{{- $project := $ctx.page.Site.GetPage (printf "/projects/%s" $case.slug) -}}
+{{- $github := index (where $project.Params.links "type" "github") 0 -}}
+{{- $blob := printf "%s/blob/%s/" $github.url $case.revision -}}
+{{- $zhSite := cond $zh $ctx.page.Site (index $ctx.page.Translations 0).Site -}}
+{{- $notes := (where (where $zhSite.RegularPages "Section" "blog") "Params.agent_project" $case.slug).ByDate.Reverse -}}
+{{- $featured := where $notes "File.ContentBaseName" $case.focus -}}
+{{- $zhHome := cond $zh $ctx.home $ctx.other -}}
+<article id="{{ $case.slug }}" data-case aria-labelledby="{{ $case.slug }}-question">
+  <header class="pf-intro">
+    <div>
+      <strong>{{ $project.Title }}</strong>
+      <p>{{ $project.Params.role }}{{ if gt $project.Params.team_size 1 }} · {{ if $zh }}{{ $project.Params.team_size }} 人团队{{ else }}Team of {{ $project.Params.team_size }}{{ end }}{{ end }}</p>
+      <a href="{{ $ctx.home }}projects/{{ $case.slug }}/">{{ cond $zh "阅读完整项目" "Full project" }} →</a>
+    </div>
+    <div>
+      <h2 id="{{ $case.slug }}-question">{{ $copy.question }}</h2>
+      <p>{{ $copy.scope }}</p>
+    </div>
+  </header>
+  <div class="pf-heading">
+    <h3>{{ cond $zh "沿源码看架构" "Trace the architecture" }}</h3>
+    <a href="{{ $github.url }}/tree/{{ $case.revision }}">GitHub / {{ substr $case.revision 0 7 }} ↗</a>
+  </div>
+  <ol class="pf-flow">
+    {{ range $i, $label := $copy.flow }}
+      {{ $src := index $case.sources $i }}
+      <li><a href="{{ $blob }}{{ $src }}">
+        <strong>{{ $label }} ↗</strong>
+        <small>{{ replace (path.Base $src) "#L" " · L" }}</small>
+      </a></li>
+    {{ end }}
+  </ol>
+  <div class="pf-work">
+    <div class="pf-heading">
+      <h3>{{ cond $zh "换个条件看结果" "Compare outcomes" }}</h3>
+      <span>{{ $copy.evidence }}</span>
+    </div>
+    <p>{{ $copy.setup }}</p>
+    <nav class="pf-choices" aria-label="{{ $copy.topic }} · {{ cond $zh "选择情景" "Choose scenario" }}">
+      {{ range $i, $scene := $copy.traces }}
+        <a href="#{{ $case.slug }}--{{ index $case.scenes $i }}">{{ .label }}</a>
+      {{ end }}
+    </nav>
+    <div aria-live="polite" aria-atomic="true">
+      {{ range $i, $scene := $copy.traces }}
+        <section class="pf-trace" id="{{ $case.slug }}--{{ index $case.scenes $i }}" aria-label="{{ .label }}">
+          <h4>{{ .label }}</h4>
+          <ol>{{ range .steps }}<li>{{ . }}</li>{{ end }}</ol>
+          <p><span>{{ cond $zh "结果" "Result" }}</span> <strong>{{ .result }}</strong></p>
+        </section>
+      {{ end }}
+    </div>
+  </div>
+  <div class="pf-review">
+    <div>
+      <h3>{{ cond $zh "我会怎么改" "What I would change" }}</h3>
+      <p>{{ $copy.decision }}</p>
+    </div>
+    <div>
+      <h3>{{ cond $zh "如何复查" "Reproduce the check" }}</h3>
+      <p>{{ $copy.check }}</p>
+      <code>{{ $copy.command }}</code>
+      {{ with $case.test }}<a href="{{ $blob }}{{ . }}">{{ $copy.test_label }} ↗</a>{{ end }}
+      {{ with $case.download }}<a download="{{ . }}" href="{{ printf "/media/portfolio/%s.txt" . }}">{{ cond $zh "下载" "Download" }} {{ . }} ↓</a>{{ end }}
+    </div>
+  </div>
+  {{ with $notes }}
+    <div class="pf-reading">
+      <h3>{{ cond $zh "继续动手" "Notes & labs in Chinese" }}</h3>
+      {{ $first := index ($featured | default $notes) 0 }}
+      {{ partial "portfolio/reading.html" (dict "note" $first "home" $zhHome "zh" $zh) }}
+      {{ with complement (slice $first) $notes }}
+        <details>
+          <summary>{{ if $zh }}另有 {{ len . }} 篇相关笔记{{ else }}{{ len . }} more notes{{ end }}</summary>
+          {{ range . }}{{ partial "portfolio/reading.html" (dict "note" . "home" $zhHome "zh" $zh) }}{{ end }}
+        </details>
+      {{ end }}
+    </div>
+  {{ end }}
+  <a class="pf-return" href="#cases">{{ cond $zh "换个项目" "Choose another case" }} ↑</a>
+</article>

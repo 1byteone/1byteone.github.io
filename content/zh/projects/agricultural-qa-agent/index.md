@@ -35,6 +35,8 @@ highlights:
 
 “水稻稻飞虱怎么防治”和“明天会下雨吗”都可能来自同一块稻田。前者需要查专业资料，后者需要当天的天气数据。我独立开发 CropWise 时，先把**选择证据来源**从生成回答的步骤里拆了出来。
 
+[换三种问法，看路由走向哪里 →](../../portfolio/#agricultural-qa-agent)
+
 ## 先收集能改变检索结果的线索
 
 {{< rich-image src="images/crop-diagnosis.webp" alt="CropWise 作物诊断表单，输入作物、地区、生育期、症状部位和近期天气" caption="本机运行公开版 Next.js 前端的作物诊断页。画面为提交前的表单，未连接模型或提交农户数据。" >}}
