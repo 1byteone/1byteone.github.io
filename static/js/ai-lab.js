@@ -128,19 +128,13 @@
   searchDialog?.addEventListener('click', (event) => {
     if (event.target === searchDialog) closeSearch();
   });
-  let searchIndex = [];
-  try {
-    const node = document.querySelector('[data-lab-search-index]');
-    searchIndex = node ? JSON.parse(node.textContent || '[]') : [];
-  } catch (_) {
-    searchIndex = [];
-  }
+  const searchIndex = /* hugo:index */ null;
   globalSearch?.addEventListener('input', () => {
     if (!searchResults) return;
     const query = globalSearch.value.trim().toLocaleLowerCase();
     searchResults.replaceChildren();
     if (query.length < 2) return;
-    const matches = searchIndex.filter((item) => `${item.title} ${item.summary} ${item.category}`.toLocaleLowerCase().includes(query)).slice(0, 8);
+    const matches = (searchIndex || []).filter((item) => `${item.title} ${item.summary} ${item.category}`.toLocaleLowerCase().includes(query)).slice(0, 8);
     if (!matches.length) {
       const empty = document.createElement('p');
       empty.className = 'al-ref-search-empty';

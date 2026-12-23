@@ -19,6 +19,19 @@
   const managers = Array.from(document.querySelectorAll("[data-theme-manager]"));
   if (!managers.length) return;
 
+  // Home and theme-center also expose the directory in the original HTML.
+  const directory = /* hugo:index */ null;
+  for (const manager of managers) {
+    const source = manager.querySelector(".theme-manager-option-source");
+    if (!directory || !source || source.querySelector("[data-theme-option]")) continue;
+    for (const entry of directory) {
+      const option = document.createElement("span");
+      option.dataset.themeOption = "";
+      Object.assign(option.dataset, entry);
+      source.append(option);
+    }
+  }
+
   // The manager can live at the top of the document (Minimal family) or
   // inside a right-aligned header (the other themes). Keep the fixed panel
   // inside the viewport in both cases instead of anchoring it to a narrow
@@ -222,8 +235,15 @@
       const favorites = readList(favoritesKey);
       const id = favorite.dataset.themeId;
       const next = favorites.includes(id) ? favorites.filter((item) => item !== id) : [id, ...favorites];
+      const manager = favorite.closest("[data-theme-manager]");
+      const restoreFocus = manager && document.activeElement === favorite;
       writeList(favoritesKey, next);
       renderManagers();
+      if (restoreFocus) {
+        const replacement = Array.from(manager.querySelectorAll("[data-theme-favorite]"))
+          .find((button) => button.dataset.themeId === id);
+        (replacement || manager.querySelector("[data-theme-quick-search]"))?.focus();
+      }
     }
 
     const button = event.target?.closest?.("[data-theme-set-default]");
@@ -244,7 +264,8 @@
 
   document.addEventListener("click", (event) => {
     managers.forEach((manager) => {
-      if (!manager.contains(event.target)) manager.open = false;
+      // A favorite click replaces its own button before reaching this listener.
+      if (!event.composedPath().includes(manager)) manager.open = false;
     });
   });
 

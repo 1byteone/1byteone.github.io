@@ -23,7 +23,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js" crossorigin="anonymous"></script>
   {{ end }}
   <link rel="alternate" hreflang="{{ if hasPrefix .Lang "zh" }}en{{ else }}zh-Hans{{ end }}" href="{{ with .Translations }}{{ (index . 0).RelPermalink }}{{ else }}{{ .RelPermalink }}{{ end }}">
-  <script defer src="{{ "js/ai-lab.js?v=20261106-scroll-story-1" | relURL }}"></script>
+  {{ partialCached "ai-lab/search-script.html" . .Lang }}
   {{- $allowedStatuses := slice "planned" "running" "completed" "failed" "archived" "published" -}}
   {{- range site.RegularPages -}}
     {{- if and (eq .Section "ai-lab") (not .Params.lab_page) -}}

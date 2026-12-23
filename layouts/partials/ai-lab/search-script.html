@@ -1,0 +1,12 @@
+{{- $zh := hasPrefix .Lang "zh" -}}
+{{- $categories := hugo.Data.ai_lab.categories -}}
+{{- $searchItems := slice -}}
+{{- range sort (where (where site.RegularPages "Section" "ai-lab") "Lang" .Lang) "Date" "desc" -}}
+  {{- if and (not .Params.lab_page) .Params.lab_category -}}
+    {{- $category := index (where $categories "id" .Params.lab_category) 0 -}}
+    {{- $label := $category.label -}}{{- if $zh -}}{{- $label = $category.label_zh -}}{{- end -}}
+    {{- $summary := .Params.summary | default .Description | plainify -}}
+    {{- $searchItems = $searchItems | append (dict "title" .Title "summary" $summary "category" $label "date" (.Date.Format "2006.01.02") "url" .RelPermalink) -}}
+  {{- end -}}
+{{- end -}}
+{{ partial "indexed-script.html" (dict "name" "ai-lab" "lang" .Lang "items" $searchItems) }}

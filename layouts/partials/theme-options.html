@@ -1,0 +1,12 @@
+{{- $zh := hasPrefix .Lang "zh" -}}
+{{- $items := slice -}}
+{{- range hugo.Data.theme_registry.themes -}}
+  {{- if or (eq .id "ai-engineering") (not .available) (not .default_selectable) }}{{ continue }}{{ end -}}
+  {{- $id := .id -}}
+  {{- if and (eq .family "minimal") (ne .id "minimal") }}{{ $id = printf "minimal-%s" .variant }}{{ end -}}
+  {{- $label := cond $zh (default .label .label_zh) .label -}}
+  {{- $description := cond $zh (default .description .description_zh) .description -}}
+  {{- $path := partial "theme-path.html" (dict "theme" . "zh" $zh) -}}
+  {{- $items = $items | append (dict "themeId" $id "themeLabel" $label "themeDescription" $description "themePath" $path) -}}
+{{- end -}}
+{{- return $items -}}

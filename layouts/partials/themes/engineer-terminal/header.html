@@ -33,7 +33,4 @@
     <div class="et-command-palette-results" data-palette-results role="listbox" aria-label="{{ if $zh }}搜索结果{{ else }}Search results{{ end }}"></div>
     <p class="et-command-palette-hint">{{ if $zh }}↑↓ 选择 · Enter 打开 · Esc 关闭{{ else }}↑↓ select · Enter open · Esc close{{ end }}</p>
   </section>
-  <div class="et-command-palette-source" hidden>
-    {{ range first 100 .Site.RegularPages }}<a data-palette-entry href="{{ .RelPermalink }}" data-palette-title="{{ .Title | htmlEscape }}" data-palette-section="{{ .Section | htmlEscape }}" data-palette-summary="{{ .Summary | plainify | htmlEscape }}">{{ .Title }}</a>{{ end }}
-  </div>
 </div>

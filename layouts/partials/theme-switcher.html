@@ -8,7 +8,8 @@
 {{- if or (in (slice "blog" "library" "portfolio" "agent-roadmap" "agent-lab") .Section) (and .IsPage (eq .Section "projects")) -}}
   {{- $contentPath = strings.TrimPrefix .Site.Home.RelPermalink .RelPermalink -}}
 {{- end -}}
-{{- $themes := .Site.Data.theme_registry.themes -}}
+{{- $themes := hugo.Data.theme_registry.themes -}}
+{{- $options := partialCached "theme-options.html" . .Lang -}}
 {{- $catalog := where $themes "id" "ne" "ai-engineering" -}}
 {{- $activeTheme := lower (default "ai-terminal" (index .Site.Params "site_theme")) -}}
 {{- $activeVariant := lower (default "minimal" (index .Site.Params "minimal_variant")) -}}
@@ -89,22 +90,16 @@
       <button class="theme-manager-set-default" type="button" data-theme-set-default data-theme-id="{{ $activeID }}" data-theme-label="{{ $activeLabel }}" data-theme-path="{{ $activePath }}" data-label-default="{{ if $zh }}默认{{ else }}Default{{ end }}" data-label-set="{{ if $zh }}设为默认{{ else }}Set default{{ end }}" aria-pressed="false">{{ if $zh }}设为默认{{ else }}Set default{{ end }}</button>
     </div>
     <div class="theme-manager-option-source" hidden>
-      {{- range $catalog -}}
-        {{- if and .available .default_selectable -}}
-          {{- $label := .label -}}
-          {{- $description := .description -}}
-          {{- if and $zh .label_zh -}}{{- $label = .label_zh -}}{{- end -}}
-          {{- if and $zh .description_zh -}}{{- $description = .description_zh -}}{{- end -}}
-          {{- $path := partial "theme-path.html" (dict "theme" . "zh" $zh) -}}
-          {{- $selectionID := .id -}}
-          {{- if and (eq .id "minimal") (eq $activeVariant "minimal") -}}{{- $selectionID = "minimal" -}}{{- else if and (eq .family "minimal") (ne .id "minimal") -}}{{- $selectionID = printf "minimal-%s" .variant -}}{{- end -}}
-          <span data-theme-option data-theme-id="{{ $selectionID }}" data-theme-label="{{ $label }}" data-theme-description="{{ $description }}" data-theme-path="{{ $path }}"></span>
+      {{- /* Home discovery and inline reading links must work before deferred JS. */ -}}
+      {{- if or .IsHome (eq .Section "theme-center") -}}
+        {{- range $options -}}
+          <span data-theme-option data-theme-id="{{ .themeId }}" data-theme-label="{{ .themeLabel }}" data-theme-description="{{ .themeDescription }}" data-theme-path="{{ .themePath }}"></span>
         {{- end -}}
       {{- end -}}
     </div>
   </div>
 </details>
-<script defer src="{{ "js/theme-manager.js" | relURL }}"></script>
+{{ partialCached "indexed-script.html" (dict "name" "theme-manager" "lang" .Lang "items" $options) "theme-manager" .Lang }}
 {{ if or $contentPath (eq .Section "theme-center") }}
   <link rel="stylesheet" href="{{ "css/reading-context.css" | relURL }}">
   {{ if and (eq $contentPath "blog/") (in (slice "ai-minimal-tech" "ai-editorial" "ai-pixel-world") $activeID) }}

@@ -1,0 +1,10 @@
+{{- /* Compile the index into its existing deferred consumer. Content changes
+       invalidate the same URL as code changes, with no second request. */ -}}
+{{- $source := readFile (printf "static/js/%s.js" .name) -}}
+{{- $slot := "/* hugo:index */ null" -}}
+{{- if ne (strings.Count $slot $source) 1 -}}
+  {{- errorf "Expected one index slot in %s.js" .name -}}
+{{- end -}}
+{{- $bundle := replace $source $slot (string (jsonify .items)) -}}
+{{- $asset := resources.FromString (printf "js/%s.%s.js" .name .lang) $bundle | fingerprint -}}
+<script defer src="{{ $asset.RelPermalink }}"></script>

@@ -77,16 +77,8 @@
   const searchDialog = document.querySelector('[data-aps-search-dialog]');
   const searchInput = document.querySelector('[data-aps-search-input]');
   const searchResults = document.querySelector('[data-aps-search-results]');
-  const searchSource = document.querySelector('[data-aps-search-source]');
   const searchTriggers = Array.from(document.querySelectorAll('[data-aps-search-open]'));
-  const searchItems = searchSource
-    ? Array.from(searchSource.querySelectorAll('a')).map((link) => ({
-      href: link.href,
-      title: link.dataset.title || link.textContent.trim(),
-      section: link.dataset.section || '',
-      summary: link.dataset.summary || ''
-    }))
-    : [];
+  const searchItems = /* hugo:index */ null || [];
   let searchReturnFocus = null;
   let selectedSearchIndex = -1;
 

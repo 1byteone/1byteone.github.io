@@ -199,7 +199,7 @@
     const paletteResults = palette.querySelector("[data-palette-results]");
     const paletteOpenButton = document.querySelector("[data-palette-open]");
     const paletteDialog = palette.querySelector(".et-command-palette-dialog");
-    const paletteEntries = Array.from(palette.querySelectorAll("[data-palette-entry]")).map((link) => ({
+    const paletteEntries = /* hugo:index */ null || Array.from(palette.querySelectorAll("[data-palette-entry]")).map((link) => ({
       title: link.dataset.paletteTitle || link.textContent.trim(),
       section: link.dataset.paletteSection || "archive",
       summary: link.dataset.paletteSummary || "",

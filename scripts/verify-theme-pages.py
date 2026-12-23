@@ -1,4 +1,5 @@
 """Smoke-test the actual Pages artifact after preview compaction."""
+import hashlib
 import json
 import re
 from html.parser import HTMLParser
@@ -523,13 +524,31 @@ private_repo = re.compile(rb'github\.com/1byteone/ai-passage-creator(?:\.git)?(?
 for manifest in (ROOT / "catalog").glob("*.json"):
     if private_repo.search(manifest.read_bytes()):
         errors.append(f"{manifest}: private project URL")
+# Search data used to live in the page. Validate its replacement after
+# compaction, including articles outside the representative Page() samples.
+indexed = re.compile(rb'<script\b[^>]*?\bsrc=["\x27]?(/[^\s"\x27<>]*?js/(?:theme-manager|ai-lab|'
+                     rb'engineer-terminal|ai-product-studio)\.(?:zh|en)\.([a-f0-9]{64})\.js)')
+bundles = {}
 for page in ROOT.rglob("*.html"):
     markup = page.read_bytes()
+    for path, digest in indexed.findall(markup):
+        bundles[path.decode("utf-8")] = digest.decode("ascii")
     if re.search(rb"/projects/(?:ai-passage-creator|zznursing)/featured\.", markup):
         errors.append(f"{page}: concept art contains simulated product metrics")
     if private_repo.search(markup):
         errors.append(f"{page}: private project URL")
     if re.search(rb'href=["\x27]?/en/themes/', markup):
         errors.append(f"{page}: language before preview prefix")
+for path, digest in bundles.items():
+    script = require(path, "theme and search index")
+    if script.is_file():
+        data = script.read_bytes()
+        if hashlib.sha256(data).hexdigest() != digest:
+            errors.append(f"{path}: script changed after fingerprinting")
+        if private_repo.search(data):
+            errors.append(f"{path}: private project URL")
+if not bundles:
+    errors.append("Missing indexed scripts")
+print(f"Checked {len(bundles)} theme and search bundles")
 if errors:
     raise SystemExit("\n".join(sorted(set(errors))[:50]))

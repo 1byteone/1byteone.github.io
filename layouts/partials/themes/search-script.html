@@ -1,0 +1,8 @@
+{{- /* Keep the two palettes' original limits and filtering order. */ -}}
+{{- $terminal := eq .name "engineer-terminal" -}}
+{{- $items := slice -}}
+{{- range first (cond $terminal 100 150) .page.Site.RegularPages -}}
+  {{- if and (not $terminal) .Params.theme_preview_only }}{{ continue }}{{ end -}}
+  {{- $items = $items | append (dict "title" .Title "section" .Section "summary" (.Summary | plainify | htmlUnescape) "href" .RelPermalink) -}}
+{{- end -}}
+{{ partial "indexed-script.html" (dict "name" .name "lang" .page.Lang "items" $items) }}

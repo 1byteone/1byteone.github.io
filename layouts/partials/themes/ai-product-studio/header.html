@@ -58,8 +58,3 @@
   <div class="aps-search-results" data-aps-search-results aria-live="polite"></div>
   <p class="aps-search-help">{{ if $zh }}↑↓ 选择 · Enter 打开 · Esc 关闭{{ else }}↑↓ select · Enter open · Esc close{{ end }}</p>
 </dialog>
-<div class="aps-search-source" data-aps-search-source hidden>
-  {{- range first 150 .Site.RegularPages -}}
-    {{- if not .Params.theme_preview_only -}}<a href="{{ .RelPermalink }}" data-title="{{ .Title | htmlEscape }}" data-section="{{ .Section | htmlEscape }}" data-summary="{{ .Summary | plainify | htmlEscape }}">{{ .Title }}</a>{{- end -}}
-  {{- end -}}
-</div>

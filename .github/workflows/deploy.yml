@@ -78,6 +78,7 @@ jobs:
       - name: Check Agent calculations and content studio
         run: |
           python3 scripts/validation/test_compact_previews.py
+          python3 -B scripts/validation/test_compact_rss.py
           node --test scripts/validation/agent-*.test.mjs
           python3 -m venv "$RUNNER_TEMP/studio-checks"
           "$RUNNER_TEMP/studio-checks/bin/python" -m pip install -r scripts/studio/requirements.txt
@@ -154,6 +155,9 @@ jobs:
           set -euo pipefail
           cp -R public/reader-exports/. public/
           mv public/reader-exports "$RUNNER_TEMP/journal-exports"
+
+      - name: Compact full-text RSS and verify XML equivalence
+        run: python3 scripts/compact_rss.py
 
       - name: Verify Minimal family previews
         run: |
@@ -282,6 +286,7 @@ jobs:
           python3 -m pip install 'playwright>=1.51,<2'
           google-chrome --version || python3 -m playwright install --with-deps chrome
           python3 scripts/validation/check-portfolio.py
+          python3 scripts/validation/check-indexed-scripts.py
           python3 scripts/validation/check-pixel-world.py
           python3 scripts/validation/check-journal.py
 
@@ -291,9 +296,8 @@ jobs:
       - name: Check final artifact size
         run: |
           total_bytes=$(find public -type f -printf '%s\n' | awk '{ total += $1 } END { print total + 0 }')
-          # The Pages action compresses this tree before upload; keep a
-          # conservative raw-tree ceiling below the service artifact limit.
-          max_bytes=$((1200 * 1024 * 1024))
+          # Budget the expanded tree conservatively in decimal bytes, including Pagefind.
+          max_bytes=1000000000
           if [ "$total_bytes" -ge "$max_bytes" ]; then
             echo "Pages artifact is too large: ${total_bytes} bytes" >&2
             exit 1
