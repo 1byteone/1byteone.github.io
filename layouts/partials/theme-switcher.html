@@ -32,12 +32,17 @@
 {{- if or $reader (eq $activeID "ai-lab") }}{{ $libraryHome = $activePath }}{{ end -}}
 <link rel="stylesheet" href="{{ "css/theme-manager.css" | relURL }}">
 {{- $hasUpdates := or .IsHome (and (eq .Section "ai-lab") (eq .RelPermalink ("ai-lab/" | relLangURL))) -}}
+{{- $earlyLinks := in (slice "blog/" "library/" "portfolio/" "agent-roadmap/" "agent-lab/") $contentPath -}}
 <details class="theme-manager" data-theme-manager{{ with $contentPath }} data-theme-content="{{ . }}"{{ end }} data-theme-current="{{ $activeID }}" data-theme-fallback="{{ $activeID }}" data-theme-ui-lang="{{ if $zh }}zh{{ else }}en{{ end }}"{{ if and .IsHome (not .Site.Params.theme_preview) (not hugo.IsServer) }} data-theme-root-home data-theme-lang="{{ if $zh }}zh{{ else }}en{{ end }}"{{ end }}>
   <summary class="theme-manager-trigger" aria-label="{{ if $zh }}主题切换{{ if $hasUpdates }}与内容更新{{ end }}，当前为{{ $activeLabel }}{{ else }}Theme switcher{{ if $hasUpdates }} and updates{{ end }}, current theme: {{ $activeLabel }}{{ end }}">
     <span class="theme-manager-trigger-icon" aria-hidden="true">◈</span>
     <span class="theme-manager-trigger-copy"><span>{{ if $hasUpdates }}{{ cond $zh "主题与更新" "Themes & updates" }}{{ else }}{{ cond $zh "主题" "Theme" }}{{ end }}</span><strong data-theme-current-label>{{ $activeLabel }}</strong></span>
     <span class="theme-manager-trigger-chevron" aria-hidden="true">⌄</span>
   </summary>
+  {{- if $earlyLinks -}}
+    {{/* Bind before the first clickable link. A slow stylesheet can stall the parser after the menu. */}}
+    <script data-reading-links>{{ readFile "static/js/reading-context.js" | safeJS }}</script>
+  {{- end -}}
   <div class="theme-manager-panel">
     <header class="theme-manager-heading">
       <div><span class="theme-manager-eyebrow">{{ if $zh }}快捷切换{{ else }}QUICK SWITCH{{ end }}</span><strong>{{ if $zh }}浏览外观主题{{ else }}Browse visual themes{{ end }}</strong></div>
@@ -105,10 +110,10 @@
   {{ if and (eq $contentPath "blog/") (in (slice "ai-minimal-tech" "ai-editorial" "ai-pixel-world") $activeID) }}
     <script defer src="{{ "js/journal.js" | relURL }}"></script>
   {{ end }}
-  {{ if or (in (slice "blog/" "library/" "portfolio/" "agent-roadmap/" "agent-lab/") $contentPath) (eq .Section "theme-center") }}
-    {{/* These links work before deferred scripts load. Use the same URL rules as the reader. */}}
+  {{ if eq .Section "theme-center" }}
+    {{/* The catalog needs the static theme roots above to validate its destinations. */}}
     <script data-reading-links>{{ readFile "static/js/reading-context.js" | safeJS }}</script>
-  {{ else }}
+  {{ else if not $earlyLinks }}
     <script defer src="{{ "js/reading-context.js" | relURL }}"></script>
   {{ end }}
 {{ end }}

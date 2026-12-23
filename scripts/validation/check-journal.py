@@ -177,9 +177,20 @@ def check_early_links(browser, origin):
                and r.request.resource_type in ("document", "stylesheet") else r.abort())
     for lang in ("", "en/"):
         root = origin + "/" + lang
-        page.goto(origin + "/themes/engineer-terminal/termfolio/" + lang + "library/#projects")
+        # A slow reader stylesheet must not leave a clickable link without its fragment.
+        pending = []
+        stylesheet = "**/css/reading-context.css"
+        page.route(stylesheet, lambda route: pending.append(route), times=1)
+        with page.expect_request(stylesheet):
+            page.goto(origin + "/themes/engineer-terminal/termfolio/" + lang + "library/#projects", wait_until="commit")
         manager = page.locator("[data-theme-manager]").first
-        manager.locator("summary").click()
+        try:
+            manager.locator("summary").click()
+            expect(manager.locator(".theme-manager-center-link")).to_have_attribute("href", re.compile("#projects$"))
+            assert len(pending) == 1
+        finally:
+            for route in pending:
+                route.continue_()
         cards = open_theme_center(page, manager, root + "theme-center/", "library/", "#projects")
         options = manager.locator("[data-theme-option]").evaluate_all("els => els.map(e => e.dataset.themePath)")
         for path, suffix in (("library/", "#projects"), ("blog/", "?tag=RAG&page=2#q=RAG"),

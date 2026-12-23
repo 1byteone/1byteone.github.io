@@ -90,7 +90,8 @@ function bindReadingContext() {
   }
   const targets = "[data-theme-visit], .theme-manager-center-link, [data-reading-center], [data-continue-reading]";
   const update = () => document.querySelectorAll(targets).forEach(transfer);
-  if (center && document.readyState === "loading") {
+  // The inline reader can run before the menu links and catalog cards are parsed.
+  if (document.readyState === "loading") {
     document.addEventListener("readystatechange", update, { once: true, signal });
   }
   document.addEventListener("reading:change", update, { signal });
