@@ -298,9 +298,13 @@ def check(browser, origin):
     archive.on("pageerror", lambda error: errors.append(str(error)))
     archive.clock.set_fixed_time("2030-01-01T01:00:00Z")
     archive.goto(origin + "/themes/engineer-terminal/termfolio/blog/#q=RAG")
-    # The list restores the search from the URL after React has mounted.
-    expect(archive.locator("#search-posts")).to_have_value("RAG")
+    # Next can briefly keep a hidden copy while hydrating. Check the control
+    # available to a reader, and ensure the duplicate is gone after mount.
+    search = archive.get_by_role("searchbox", name="搜索文章", exact=True)
+    expect(search).to_have_count(1)
+    expect(search).to_have_value("RAG")
     archive.wait_for_load_state("networkidle")
+    expect(archive.locator("#search-posts")).to_have_count(1)
     archive.close()
     assert not errors, errors
     context = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce",
