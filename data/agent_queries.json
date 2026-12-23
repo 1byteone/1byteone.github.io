@@ -1,0 +1,18 @@
+[
+  {"q":"临时设置取消后要沿用哪版偏好","grades":{"agent-memory-scope":2}},
+  {"q":"稿件转交给别人以后旧的缓存还看得到吗","grades":{"agent-cache-scope":2}},
+  {"q":"一个部门一直提交任务别人要等多久","grades":{"agent-fair-queue":2}},
+  {"q":"写作助手并行出图的名额该怎么分","grades":{"agent-image-capacity":2}},
+  {"q":"设备数据晚到会覆盖最新的电量吗","grades":{"agent-device-freshness":2}},
+  {"q":"封面迁移完成后怎样发现不一致","grades":{"agent-cover-migration":2}},
+  {"q":"脚本算到一半用完执行预算怎么办","grades":{"agent-wasm-fuel":2}},
+  {"q":"MCP 空游标为什么还要翻页？","grades":{"agent-empty-cursor":2}},
+  {"q":"同一篇被搜到两次，融合时要算几票？","grades":{"agent-rrf":2}},
+  {"q":"标题生成收到 429，剩下的时间还够重试吗？","grades":{"agent-retry-window":2}},
+  {"q":"工具返回零和传感器没上报，界面都能写成 0 吗？","grades":{"agent-tool-contract":2,"agent-weather-fallback":2}},
+  {"q":"改种玉米以后，旧的记忆和水稻手册引用怎么撤掉？","grades":{"agent-checkpoint-fork":2,"agent-memory":2,"agent-memory-rebuild":1}},
+  {"q":"库存已经扣了，回执没保存，重启再跑会不会重复扣？","grades":{"agent-write-replay":2,"agent-resume-receipt":1}},
+  {"q":"新进程接手稿件，怎样挡住旧进程迟到的写入？","grades":{"agent-worker-handover":2,"agent-cancel-worker":1}},
+  {"q":"猎户座大星云距离地球有多少光年？","grades":{}},
+  {"q":"在哪个窗口能办理护照换发手续？","grades":{}}
+]

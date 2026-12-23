@@ -2,70 +2,123 @@ import { node, table } from "./render.js";
 import { connect } from "./console.js";
 import { consume } from "./runtime.js";
 import { buildIndex, evidencePrompt, citationCheck, comparePrompt, suite, ruleAnswer, grade, breakdown } from "./knowledge.js";
+import { readVectors, retrieve, evaluate, methods } from "./hybrid.js";
+import { renderSearch, renderMetrics } from "./retrieval-view.js";
 
-let index;
-async function corpus(signal) {
+let index, docs, vectors;
+async function load(signal, cases) {
+  const options = { signal, credentials: "omit", redirect: "error", cache: "no-cache" };
   if (!index) {
     try {
-      const result = await fetch("/catalog/agent-corpus.json", { signal, credentials: "omit", redirect: "error" });
+      const result = await fetch("/catalog/agent-corpus.json", options);
       if (!result.ok) throw new Error();
       const data = await result.json();
       signal.throwIfAborted();
       index = buildIndex(data);
-    } catch (e) {
+      docs = data;
+    } catch {
       signal.throwIfAborted();
       throw new Error("未能读取本站笔记，请检查网络后重试。");
     }
   }
-  return index;
+  if (!vectors) {
+    let reason = "向量文件加载失败";
+    try {
+      const response = await fetch("/catalog/agent-vectors.bin", options);
+      if (!response.ok) throw new Error();
+      const buffer = await response.arrayBuffer();
+      reason = crypto.subtle ? "索引过期或损坏" : "当前环境无法校验索引";
+      const search = await readVectors(buffer, docs, cases.map(row => row.q));
+      signal.throwIfAborted();
+      vectors = search;
+    } catch {
+      signal.throwIfAborted();
+      return reason;
+    }
+  }
 }
 
 export function knowledge(form, out, submit) {
-  const { query, limit, mode, model } = form.elements;
+  const { query, limit, mode, model, sample, strategy, depth, constant, threshold } = form.elements;
+  const cases = Array.from(sample.options).slice(1).map(o => ({ q: o.value, grades: JSON.parse(o.dataset.grades) }));
+  const settings = () => ({ k: +limit.value, depth: +depth.value, constant: +constant.value, threshold: +threshold.value });
   function ready() {
     const live = mode.value === "live";
+    const selected = cases.find(row => row.q === query.value.trim());
+    sample.value = selected?.q ?? "";
     submit.textContent = live ? "检索并生成" : "检索笔记";
-    out.replaceChildren(node("h3", live ? "检索原文 → 本机生成" : "在公开笔记中查找证据"),
-      node("p", live ? "只发送问题与每篇命中段落的前 280 个字符。不自动发送到外部服务。"
-        : "输入两字以上的关键词或英文术语。可以试试以下问题。"));
+    out.replaceChildren(node("h3", selected ? "固定题 · BGE-M3" : "自定义 · 段落向量估算"),
+      node("p", selected ? "问题和笔记已离线编码。检索时下载公开语料与向量，在浏览器里计算四份排名。"
+        : "输入两个以上连续汉字或英文术语。用含有这些词的段落向量加权估算，无法识别完全没有共同用词的提问。"));
+    if (live) {
+      out.append(node("p", "仅向本机助手发送问题和所选策略的引用，每段最多 280 个字符。"));
+      return;
+    }
     const samples = node("div");
-    samples.className = "lab-actions";
-    for (const text of ["MCP 空游标", "重复投递", "上下文压缩", "RRF 融合"]) {
-      const button = node("button", text);
+    samples.className = "ir-examples";
+    for (const [i, title] of [[3, "配图并发"], [6, "脚本预算"], [10, "零值与缺报"]]) {
+      const button = node("button", title);
       button.type = "button";
-      button.addEventListener("click", () => { query.value = text; query.focus(); });
+      button.addEventListener("click", () => replay(cases[i].q));
       samples.append(button);
     }
-    out.append(samples);
+    out.append(samples, node("h4", "检索策略怎么选？"),
+      node("p", "BM25 看关键词，向量看标题和开头。RRF 合并两份名次，重排再到候选文章中逐段找证据。"),
+      node("p", "选「评测题集」可以比较 Recall、MRR 和 NDCG，查看每道题是哪一步漏掉的。"));
+  }
+  function replay(q) {
+    query.value = q;
+    sample.value = q;
+    submit.focus({ preventScroll: true });
+    form.requestSubmit(submit);
+    out.scrollIntoView({ block: "start" });
   }
   const session = connect(form, out, submit, ready);
-  for (const input of [limit, model, query]) input.addEventListener("input", ready);
+  sample.addEventListener("change", () => {
+    query.value = sample.value;
+    if (!query.value) query.focus();
+    ready();
+  });
+  for (const input of [limit, model, query, strategy, depth, constant, threshold]) input.addEventListener("input", ready);
+  async function benchmark({ signal, status, body }) {
+    const options = settings();
+    status.textContent = "正在校验语料和向量…";
+    const warning = await load(signal, cases);
+    signal.throwIfAborted();
+    if (warning) throw new Error(warning + "，无法比较四种策略。请重试或单独检索。");
+    const results = [];
+    for (const { q, grades } of cases) {
+      status.textContent = "评测进度 · " + (results.length + 1) + " / " + cases.length;
+      await new Promise(resolve => setTimeout(resolve, 0));
+      signal.throwIfAborted();
+      const { rankings } = retrieve(index, vectors, q, options);
+      const scores = Object.fromEntries(Object.keys(methods).map(key =>
+        [key, evaluate(rankings[key], grades, options.k)]));
+      results.push({ q, grades, scores });
+    }
+    status.textContent = "四种策略 · 同题对照";
+    renderMetrics(body, results, options.k, docs, replay);
+  }
   async function run({ request, signal, status, body, live, progress }) {
     const question = query.value.trim();
     if (!question) throw new Error("请填写检索问题。");
     if (live && !model.value) throw new Error("请先读取并选择本机模型。");
-    status.textContent = "正在检索笔记…";
-    const store = await corpus(signal);
+    status.textContent = "正在加载笔记与检索向量…";
+    const warning = await load(signal, cases);
     signal.throwIfAborted();
-    const hits = store.search(question, +limit.value);
-    const heading = store.size + " 篇 · " + store.paragraphs + " 段 · 命中 " + hits.length + " 篇";
-    status.textContent = heading;
-    if (!hits.length) {
-      body.append(node("p", "没有匹配的正文。试着换用文章里的关键词。本次没有调用模型。"));
-      return;
-    }
+    const options = settings();
+    const result = retrieve(index, vectors, question, options);
+    status.textContent = index.size + " 篇笔记 · " + index.paragraphs + " 段正文";
     const response = node("div");
     body.append(response);
-    const home = document.body.dataset.labHome;
-    hits.forEach(({ slug, title, score, matches, paragraph }, i) => {
-      const block = node("div");
-      block.className = "evidence";
-      const link = node("a", "[" + (i + 1) + "] " + title);
-      link.href = home + "blog/" + slug + "/";
-      block.append(link, node("p", paragraph), node("small", "相关分 " + score.toFixed(2) + "　·　" + matches.join(" / ")));
-      body.append(block);
-    });
-    if (!live) return;
+    const negative = cases.some(row => row.q === question && !Object.keys(row.grades).length);
+    const message = warning && warning + "，仅显示 BM25。重新检索会重试。";
+    const hits = renderSearch(body, result, strategy, options, live, message, negative);
+    if (warning && live && strategy.value !== "bm25") {
+      response.append(node("p", "所选策略不可用，已跳过本机生成。"));
+      return "partial";
+    }
+    if (!hits.length || !live) return warning ? "partial" : "ok";
     const prompt = evidencePrompt(question, hits);
     const details = node("details");
     details.append(node("summary", "核对发送给本机的原文"), node("pre", prompt));
@@ -89,7 +142,8 @@ export function knowledge(form, out, submit) {
       throw e;
     }
   }
-  return { reset: session.reset, deactivate: session.abort, run: () => session.run(run) };
+  return { reset: session.reset, deactivate: session.abort, run: () => session.run(run),
+    all: () => session.run(benchmark, 90000, "retrievalEval") };
 }
 
 export function compare(form, out, submit) {

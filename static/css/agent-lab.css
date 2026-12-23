@@ -7,6 +7,7 @@
 .lab-hero img { display: block; width: 100%; height: auto; }
 .lab h1 { font: 700 clamp(1.75rem, 3.5vw, 2.85rem)/1.25 var(--display); text-wrap: balance; margin: .6rem 0 1rem; }
 .lab-hero p { color: var(--muted); line-height: 1.85; margin: 0; max-width: 25em; }
+.lab .lab-feature { display: inline-block; padding: .8rem 0; font-weight: 650; color: var(--accent); }
 .lab-nav { display: grid; grid-template-columns: repeat(4, 1fr); border-block: 2px solid var(--ink); }
 .lab .lab-nav a {
   display: flex; align-items: center; justify-content: center; gap: .8rem; min-height: 56px;
@@ -180,6 +181,59 @@
 .evidence h4 { margin: 0; }
 .evidence p { line-height: 1.85; color: var(--ink); margin-block: .65rem; }
 .evidence small, .dag-map small { font: .8rem/1.45 var(--mono); color: var(--muted); }
+/* Retrieval notebook. All colours inherit the selected reader palette. */
+#knowledge .lab-pair { grid-template-columns: repeat(2, minmax(0,1fr)); }
+#knowledge .lab-result { scroll-margin-top: 1rem; }
+#knowledge .lab-result p { line-height: 1.8; }
+#knowledge .lab-result h3 { font-family: var(--display); font-size: 1.45rem; }
+#knowledge .lab-result summary { min-height: 44px; box-sizing: border-box; }
+#knowledge .ir-settings { border-block: 1px solid var(--line); margin-bottom: 1rem; }
+#knowledge .ir-settings summary { color: var(--accent); font-size: .94rem; }
+.ir-examples, .ir-source { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.ir-examples { margin: 1.15rem 0 1.5rem; }
+.ir-examples button, .ir-toggle button { font-size: .9rem; }
+.ir-toggle { margin-top: 0; }
+.rank-flow { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .35rem; }
+.rank-flow button { padding-inline: .15rem; font-size: .9rem; }
+.rank-flow strong { display: block; font: 650 1rem/1.75 var(--mono); }
+.ir-chart { padding: .9rem; background: var(--paper); }
+.ir-chart select { min-width: 0; }
+.ir-chart > div > div {
+  display: grid; grid-template-columns: 4em minmax(0,1fr) 5em; align-items: center;
+  gap: .5rem; padding: .3rem 0; font: .86rem/1.5 var(--mono);
+}
+.ir-chart strong { text-align: right; }
+.ir-chart span:nth-child(2) { background: var(--soft); }
+.ir-chart i { display: block; height: .6rem; background: var(--muted); }
+.ir-chart div:nth-child(n+3) i { background: var(--accent); }
+.ir-chart small { display: block; margin-top: .65rem; color: var(--muted); }
+#knowledge button[aria-pressed=true] { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+#knowledge .rank-flow button:disabled { opacity: 1; }
+.ir-source { justify-content: space-between; }
+.ir-source a { padding-block: .7rem; font-size: .84rem; }
+#knowledge .evidence > a { font-size: 1.05rem; line-height: 1.6; }
+#knowledge .evidence > small { display: block; margin: .25rem 0; }
+#knowledge .evidence p { margin: .75rem 0 0; }
+#knowledge :is(th,td):not(:first-child) { text-align: center; font: .87rem/1.6 var(--mono); }
+#knowledge .ir-metrics td:first-child { font-weight: 650; }
+.ir-ranks { table-layout: fixed; }
+.ir-ranks tr > :first-child { width: 46%; }
+.ir-ranks td:first-child { font-size: .88rem; }
+.ir-ranks td button {
+  width: 100%; border: none; padding: .2rem 0; background: none; text-align: left;
+  color: var(--accent); font-weight: 600; line-height: 1.65;
+}
+.lab-result .ir-ranks details { margin: 0; }
+.ir-ranks summary { font-size: .83rem; }
+@media (max-width: 940px) {
+  #knowledge :is(th,td) { padding-inline: .1rem; }
+  #knowledge :is(th,td):not(:first-child) { font-size: .8rem; }
+  .ir-ranks tr > :first-child { width: 43%; }
+}
+@media (max-width: 370px) {
+  #knowledge :is(th,td):not(:first-child) { font-size: .72rem; }
+  #knowledge .lab-work > * { padding-inline: .7rem; }
+}
 #compare table { table-layout: fixed; overflow-wrap: anywhere; }
 #compare th:first-child { width: 26%; }
 #compare .lab-result > table th:nth-child(2) { width: 48%; }

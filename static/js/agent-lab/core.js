@@ -3,11 +3,11 @@ export const records = {
   A: ["南昌", 2024], B: ["南昌", 2025], C: ["九江", 2025], D: ["南昌", null],
 };
 
-export function fuse(lists) {
+export function fuse(lists, constant = 60) {
   const scores = new Map();
   for (const list of lists) {
     list.forEach((id, index) => {
-      scores.set(id, (scores.get(id) ?? 0) + 0.5 / (60 + index + 1));
+      scores.set(id, (scores.get(id) ?? 0) + 0.5 / (constant + index + 1));
     });
   }
   return Array.from(scores, ([id, score]) => ({ id, score }))

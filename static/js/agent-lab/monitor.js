@@ -1,6 +1,7 @@
 import { node, table } from "./render.js";
 
 const labels = {
+  retrievalEval: "检索评测",
   "memory-scope": "偏好继承", "cache-scope": "缓存隔离", "fair-queue": "公平排队",
   "image-capacity": "配图调度", "device-freshness": "设备时效", "cover-migration": "封面迁移", "wasm-fuel": "执行预算",
   inference: "模型实测", stream: "流式输出", mcp: "工具调用", discover: "工具发现", models: "模型列表",

@@ -7,6 +7,10 @@
   {{- $corpus := partial "agent-lab/corpus.html" . -}}
   {{- $asset := resources.FromString "catalog/agent-corpus.json" ($corpus | jsonify) -}}
   {{- $published := $asset.RelPermalink -}}
+  {{- with resources.Get "data/agent-vectors.bin" -}}
+    {{- $vectors := resources.Copy "catalog/agent-vectors.bin" . -}}
+    {{- $export := $vectors.RelPermalink -}}
+  {{- end -}}
 {{- end -}}
 {{- if and (not .Site.Params.theme_preview) (not hugo.IsServer) -}}
   {{- $links := resources.FromString "catalog/agent-lab.json" ($model.links | jsonify) -}}

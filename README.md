@@ -14,7 +14,7 @@ GitHub Pages 只允许 `main` 部署。中英文首页默认展示个人档案�
 
 [维护指南](docs/delivery/content-hub.md)说明各类内容的数据源和主题同步范围。查看[内容目录](https://1byteone.github.io/library/)或[英文目录](https://1byteone.github.io/en/library/)。项目和文章详情可保留语言切换主题。
 
-[Agent 实战实验室 4.1](https://1byteone.github.io/agent-lab/) 收录 23 个交互实验，关联 63 篇笔记。可在[笔记知识库](https://1byteone.github.io/agent-lab/#knowledge)检索 63 篇公开原文，拖动节点重排检索流程，查看本页运行记录。默认在浏览器里计算，首次检索按需读取本站语料。可选本机助手支持 Ollama 双模型评测与只读 MCP 调试。[维护说明](docs/delivery/agent-lab.md)包含连接步骤、运行边界和测试方法。
+[Agent 实战实验室 5.0](https://1byteone.github.io/agent-lab/) 收录 23 个交互实验，关联 63 篇笔记。[笔记知识库](https://1byteone.github.io/agent-lab/#knowledge)支持 BM25、向量检索、RRF 融合和段落重排，可逐篇核对原文并评测 16 道题。固定题使用离线 BGE-M3 向量，自定义提问在浏览器中根据命中词估算向量。可选本机助手支持 Ollama 双模型评测与只读 MCP 调试。[维护说明](docs/delivery/agent-lab.md)包含索引重建、评测和连接步骤。
 
 ## 文章发布
 

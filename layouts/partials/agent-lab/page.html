@@ -26,9 +26,10 @@
   <main>
     <div class="lab-hero">
       <div>
-        <span class="lib-kicker">FIELD LAB &nbsp; / &nbsp; 4.1</span>
+        <span class="lib-kicker">FIELD LAB &nbsp; / &nbsp; 5.0</span>
         <h1>{{ .page.Title }}</h1>
-        <p>{{ len .model.experiments }} 个实验，从一次不该命中的缓存，到一张时间对不上的设备卡片。改一个条件，看看哪一步开始出错。</p>
+        <p>{{ len .model.experiments }} 个实验。查一段笔记，看看它为什么排第一。也可以试试缓存隔离、任务调度和故障恢复。</p>
+        <a class="lab-feature" href="#knowledge">试试混合检索与评测 →</a>
       </div>
       <img src="{{ "media/agent-lab/signal-room.webp" | relURL }}" width="1902" height="827" alt="海岸铁路信号室的窗台上，放大镜压着稻叶索引卡，旁边是雨量计、电报机和信封" fetchpriority="high">
     </div>
@@ -55,6 +56,7 @@
             {{ end }}
             <div class="lab-actions">
               <button type="submit">{{ .action }}</button>
+              {{ if eq .id "knowledge" }}<button type="button" data-demo data-all>评测题集</button>{{ end }}
               {{ if eq .id "tools" }}<button type="button" data-all>跑 10 组样例</button>{{ end }}
               {{ if eq .id "agents" }}<button type="button" data-all>运行到底</button>{{ end }}
               {{ if eq .id "trace" }}<button type="button" data-all>看终点</button>{{ end }}

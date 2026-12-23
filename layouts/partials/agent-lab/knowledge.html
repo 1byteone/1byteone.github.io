@@ -1,4 +1,43 @@
+<label>你的问题
+  <input name="query" type="text" required maxlength="180" value="{{ (index hugo.Data.agent_queries 7).q }}">
+</label>
+<label>换一道题
+  <select name="sample">
+    <option value="">自定义问题</option>
+    {{ range $i, $case := hugo.Data.agent_queries }}
+      <option value="{{ $case.q }}" data-grades="{{ $case.grades | jsonify }}"{{ if eq $i 7 }} selected{{ end }}>{{ printf "%02d" (add $i 1) }} · {{ $case.q }}</option>
+    {{ end }}
+  </select>
+</label>
+<div class="lab-pair">
+  <label>引用策略
+    <select name="strategy">
+      <option value="rerank">语义重排</option>
+      <option value="rrf">RRF 融合</option>
+      <option value="dense">向量</option>
+      <option value="bm25">BM25</option>
+    </select>
+  </label>
+  <label>引用数 K
+    <select name="limit">
+      <option value="1">1 篇</option><option value="2">2 篇</option>
+      <option value="3" selected>3 篇</option><option value="4">4 篇</option>
+    </select>
+  </label>
+</div>
+<details class="ir-settings">
+  <summary>候选范围与重排参数</summary>
+  <div class="lab-pair">
+    <label>每路候选数
+      <select name="depth"><option>4</option><option selected>10</option><option>20</option><option>40</option></select>
+    </label>
+    <label>RRF 常数
+      <select name="constant"><option>1</option><option>10</option><option selected>60</option></select>
+    </label>
+  </div>
+  <label>余弦下限 · 向量召回和段落重排
+    <select name="threshold"><option>0.30</option><option selected>0.40</option><option>0.50</option><option>0.60</option><option>0.70</option></select>
+  </label>
+  <p>重排只读融合榜前 N 篇，N 等于每路候选数。提高下限会减少弱匹配，也可能漏掉答案。</p>
+</details>
 {{ partial "agent-lab/connection.html" . }}
-<label>你的问题<input name="query" type="text" required maxlength="180" value="MCP 空游标为什么还要翻页？"></label>
-<label>最多引用<select name="limit"><option value="2">2 篇</option><option value="3" selected>3 篇</option><option value="4">4 篇</option></select></label>
-<p>首次检索会加载已发布笔记的公开段落。关键词按 BM25 评分，无需向量库。问题只在当前页面和你选择的本机模型中处理。</p>

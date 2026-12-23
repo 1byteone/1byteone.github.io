@@ -11,6 +11,11 @@ export function terms(value) {
 }
 
 const stop = new Set(["什么", "怎么", "为什", "如何", "是否", "能不", "可以", "需要", "时候", "一个", "怎样"]);
+export function queryTerms(question) {
+  const clean = question.replace(/为什么|如何|怎么|什么|是否|还要|处理|[的了吗呢]/g, " ");
+  return [...new Set(terms(clean.trim() || question))].filter(t => !stop.has(t));
+}
+
 export function buildIndex(docs) {
   if (!Array.isArray(docs) || !docs.length) throw new Error("知识库为空。");
   const rows = [];
@@ -22,21 +27,20 @@ export function buildIndex(docs) {
         || !paragraphs.length || typeof title !== "string") throw new Error("知识库条目不完整。");
     seen.add(slug);
     const heading = new Set(terms(title));
-    for (const paragraph of paragraphs) {
+    for (const [offset, paragraph] of paragraphs.entries()) {
       const tokens = terms(paragraph);
       if (!tokens.length) continue;
       const counts = new Map();
       for (const term of tokens) counts.set(term, (counts.get(term) ?? 0) + 1);
       for (const term of counts.keys()) df.set(term, (df.get(term) ?? 0) + 1);
       total += tokens.length;
-      rows.push({ slug, title, paragraph, counts, heading, length: tokens.length });
+      rows.push({ slug, title, paragraph, offset, counts, heading, length: tokens.length });
     }
   }
   if (!rows.length) throw new Error("没有可索引的正文。");
   const average = total / rows.length;
   function search(question, limit = 3) {
-    const clean = question.replace(/为什么|如何|怎么|什么|是否|还要|处理|[的了吗呢]/g, " ");
-    const query = [...new Set(terms(clean.trim() || question))].filter(t => !stop.has(t));
+    const query = queryTerms(question);
     if (!query.length) return [];
     const best = new Map();
     for (const row of rows) {
@@ -51,7 +55,7 @@ export function buildIndex(docs) {
         score += idf * tf * 2.2 / (tf + 1.2 * (0.25 + 0.75 * length / average)) * (heading.has(word) ? 1.4 : 1);
       }
       if (!score || score <= (best.get(slug)?.score ?? 0)) continue;
-      best.set(slug, { slug, title, paragraph, matches, score });
+      best.set(slug, { slug, title, paragraph, offset: row.offset, matches, score });
     }
     const ranked = [...best.values()].sort((a, b) => b.score - a.score);
     const coverage = Math.max(0, ...ranked.map(row => row.matches.length));
