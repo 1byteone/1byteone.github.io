@@ -256,6 +256,13 @@ CASES = yaml.safe_load((SOURCE / "data/portfolio.yaml").read_bytes())
 
 def check_portfolio(library, theme, prefix, other_prefix, language):
     page = Page(prefix + "portfolio/")
+    for asset in ("evidence.json", "portfolio-service.zip"):
+        target = "/media/portfolio/" + asset
+        if ORIGIN + target not in page.links:
+            errors.append(f"{page.path}: missing service download {target}")
+        require(target, page.path)
+    if "service" not in page.ids or not {"pf-fork", "pf-bench", "pf-report"} <= page.classes:
+        errors.append(f"{page.path}: incomplete architecture or report")
     if ORIGIN + page.path not in library.links or ORIGIN + other_prefix + "portfolio/" not in page.links:
         errors.append(f"{page.path}: missing portfolio or translation link")
     if page.current != {theme} or page.library != theme:

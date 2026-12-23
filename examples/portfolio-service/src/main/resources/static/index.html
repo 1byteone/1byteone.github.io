@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工程作品集 · Local replay</title>
+<style>
+  * { box-sizing: border-box }
+  body { background:#f3ebdb; color:#2a231e; margin:6vh auto; width:min(92%,54rem); font:1rem/1.7 system-ui,sans-serif }
+  header { border-block:1px solid; padding:1rem 0; font:600 .9rem monospace; color:#97350c }
+  h1 { font-family:Georgia,"Songti SC",serif; line-height:1.25 }
+  form { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; margin:1.6rem 0 }
+  input,select,button { padding:.6rem; font:inherit; border:1px solid; color:inherit; background:#fffaf0; max-width:100%; min-height:44px }
+  input { width:9em }
+  button { background:#903508; color:white; padding-inline:1.25rem; cursor:pointer }
+  button:disabled { opacity:.65 }
+  pre { background:#28251f; color:#faf0d6; padding:1.25rem; min-height:15rem; white-space:pre-wrap; overflow-wrap:anywhere }
+  :focus-visible { outline:3px solid #a3390c; outline-offset:3px }
+</style>
+<header>1BYTEONE / 2.1 &nbsp; · &nbsp; 127.0.0.1</header>
+<h1>本机服务回放 · Local replay</h1>
+<p>Spring MVC / H2 &nbsp; · &nbsp; 合成数据，所有请求仅发往本机。<br>
+Synthetic data. Run a request and inspect the actual response below.</p>
+<form>
+  <select aria-label="案例 / Case" id="route">
+    <option value="rank">01　检索排序 / RRF</option>
+    <option value="stream">02　重连 / SSE</option>
+    <option value="stock">03　库存 / Stock</option>
+    <option value="device">04　属性 / Device D7</option>
+  </select>
+  <label>参数 / Input <input id="parameter" required maxlength="8" value="60"></label>
+  <button>运行 / Run</button>
+</form>
+<p id="hint"></p>
+<pre role="status" aria-live="polite">等待请求 / Ready</pre>
+<script>
+const form = document.querySelector("form"), route = document.querySelector("#route");
+const input = form.querySelector("input"), log = document.querySelector("pre");
+const examples = {
+  rank: ["60", "k = 1…100　·　A (1,10) vs B (3,4)"],
+  stream: ["", "同一任务两次订阅 / A → B → POST → B receives outline"],
+  stock: ["BA", "A: 10 → 9　B: 9 → 8　·　1–8 × A/B　·　1 applied / 2 conflict / skip duplicate"],
+  device: ["321", "1 = 71%　2 = signal 9　3 = 70%　·　排列 / permute 123"]
+};
+route.onchange = () => {
+  const [value, hint] = examples[route.value];
+  input.value = value;
+  input.disabled = !value;
+  document.querySelector("#hint").textContent = hint;
+  log.textContent = "等待请求 / Ready";
+};
+route.onchange();
+async function post(path, body) {
+  const response = await fetch("/api/" + path, {
+    method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body),
+    signal:AbortSignal.timeout(8000)
+  });
+  const data = await response.json();
+  log.textContent += "\nHTTP " + response.status + "\n" + JSON.stringify(data, null, 2);
+  if (!response.ok) throw Error(data.code);
+}
+async function reconnect() {
+  const id = crypto.randomUUID();
+  const streams = [];
+  function wait(stream, name) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(Error("SSE timeout")), 8000);
+      stream.addEventListener(name, event => {
+        clearTimeout(timer);
+        log.textContent += "\n" + name + " " + event.data;
+        resolve();
+      }, {once:true});
+    });
+  }
+  try {
+    const first = new EventSource("/api/stream/" + id);
+    streams.push(first);
+    first.onerror = () => first.close();
+    await wait(first, "ready");
+    const second = new EventSource("/api/stream/" + id);
+    streams.push(second);
+    second.onerror = () => second.close();
+    await wait(second, "ready");
+    await Promise.all([wait(second, "progress"), post("notify/" + id)]);
+  } finally {
+    streams.forEach(stream => stream.close());
+  }
+}
+form.onsubmit = async event => {
+  event.preventDefault();
+  route.disabled = form.querySelector("button").disabled = true;
+  log.textContent = "/api/" + route.value;
+  try {
+    if (route.value === "stream") await reconnect();
+    else await post(route.value, route.value === "rank" ? {k:Number(input.value)} : {order:input.value});
+  } catch (error) {
+    log.textContent += "\n失败 / Failed: " + error.message;
+  } finally {
+    route.disabled = form.querySelector("button").disabled = false;
+  }
+};
+</script>
+</html>

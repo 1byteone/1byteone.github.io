@@ -62,6 +62,18 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: examples/portfolio-service/pom.xml
+
+      - name: Test portfolio HTTP, H2 and SSE contracts and verify published evidence
+        run: |
+          mvn -B -ntp -f examples/portfolio-service/pom.xml clean verify
+          python3 scripts/validation/portfolio-package.py
+
 
       - name: Check Agent calculations and content studio
         run: |

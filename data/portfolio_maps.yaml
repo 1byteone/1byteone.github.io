@@ -1,0 +1,76 @@
+agricultural-qa-agent:
+  run: rank
+  modules: [QueryRouter, RRF, Parent context]
+  zh:
+    map: 三个可分别验证的检索模块。先检查路由，再看候选排序与上下文。
+    nodes:
+      - ["问题文本 → 路由枚举", "什么时候先调工具？", "工具词命中且没有同时识别出作物和病虫害时，直接返回 TOOL_FIRST。此时调排序参数解释不了路由结果。"]
+      - ["多路名次 → 文档得分", "同一段资料算几次？", "优先用内容哈希认出同一文档。缺少哈希时，取标题、来源和正文前 200 字。每路名次贡献累加，保留原始相关度较高的版本。"]
+      - ["子段 parent_id → 父段原文", "找不到父段怎么办？", "查不到父段时，原命中仍保留，但不会补上 parent_context。我会单独统计这类命中，避免把上下文残缺误判为召回失败。"]
+    title: 两路检索，谁排第一？
+    hint: A 在两路排第 1、10，B 排第 3、4。每路贡献 0.5 ÷ (k + 名次)。把 k 从 60 拉到 1，看单路第一名能占多大优势。
+  en:
+    map: Three retrieval modules to inspect separately. Check routing before ranking and context.
+    nodes:
+      - ["Question → route", "When do tools win?", "A tool keyword triggers TOOL_FIRST unless the router finds both a crop and a pest. Rank tuning cannot change this decision."]
+      - ["Rank lists → scores", "What counts as one hit?", "The identity key uses a content hash or the title plus source and first 200 characters. Rank contributions add up. The stronger original hit supplies the text."]
+      - ["Child parent_id → passage", "Missing parent?", "The hit stays in the list without parent_context. I would count these gaps separately to distinguish a missing passage from a failed search."]
+    title: Which candidate wins?
+    hint: A ranks 1st and 10th. B ranks 3rd and 4th. Each list contributes 0.5 ÷ (k + rank). Move k from 60 to 1 to see what a single top rank buys.
+ai-passage-creator:
+  run: stream
+  modules: [Controller, SseEmitter, HTTP POST]
+  zh:
+    map: 公开教学示例的两条通道。SSE 推送进度，编辑通过 HTTP 提交选择，两边共用 taskId。
+    nodes:
+      - ["用户与配额 → taskId", "离开页面后怎么找回？", "创建接口返回任务编号。重开页面时，可按编号查详情。订阅进度前也要先用当前用户查询任务，验证访问权限。"]
+      - ["taskId → 当前推送连接", "为什么重连后会静默？", "B 接手同一个键后，A 的完成、超时或异常回调仍按键删除。下一次推送就找不到 B。任务本身可能仍在继续。"]
+      - ["标题或大纲 → 下一阶段", "连接恢复会推进写作吗？", "确认标题和确认大纲是两个独立请求，分别触发后续异步阶段。重连后应先核对当前阶段，再决定是否提交。"]
+    title: 旧连接何时退出？
+    hint: 同一任务先后建立 A、B。比较公开示例按键清理和本机演示按连接实例清理的结果。
+  en:
+    map: Two channels in the public teaching example. SSE carries progress. HTTP carries decisions. Both use the same task ID.
+    nodes:
+      - ["User and quota → task ID", "How do I resume?", "The create call returns an ID. Fetch the task by that ID on return. The subscription endpoint checks access by loading the task for the current user."]
+      - ["Task ID → live stream", "Why can B go quiet?", "B replaces A under the same key. A late completion or error can remove that key. The next update loses its destination even if the job is running."]
+      - ["Approval → next stage", "Does reconnect advance it?", "Title and outline approvals start separate async phases. I would check the current phase before submitting either decision again."]
+    title: When does stream A close?
+    hint: A and B share a task ID. Compare the teaching example that deletes by key with the local service that checks ownership.
+ecommerce-rag-search:
+  run: stock
+  modules: [RocketMQ · Redis, MySQL · INSERT, MySQL · UPDATE]
+  zh:
+    map: 消费端先查重。进入数据库后，流水插入、扣减和状态更新在同一笔事务内。
+    nodes:
+      - ["事务编号 → 30 秒占位", "重复消息能穿过去吗？", "窗口内相同编号拿不到占位，消费者直接返回。超过 30 秒，要另查持久化记录才能判断是否执行过。"]
+      - ["活动、SKU 与前值 → 状态 0", "插入流水就算成功吗？", "状态 0 只表示待同步。服务随后才拿活动、SKU 和消息里的库存前值去匹配数据库。"]
+      - ["命中行数 → 状态 1 或 2", "条件没命中会回滚吗？", "更新返回 false 时，服务写入状态 2 后正常返回。若只统计消费异常，就漏掉了这批需要核对的流水。"]
+    title: 自己排一次消息顺序
+    hint: 输入 1 至 8 个 A 或 B。A 扣 10 → 9，B 扣 9 → 8。试试 BAB，最后一条 B 还在去重窗口内。
+  en:
+    map: The consumer checks duplicates before a single database transaction records the delivery and applies the stock change.
+    nodes:
+      - ["Transaction ID → 30s key", "Can a duplicate pass?", "Repeats inside the window return early. After expiry I would check the durable ledger before assuming a message is new."]
+      - ["SKU and precondition → 0", "Does insert mean success?", "Status 0 means pending. Only the next operation checks campaign and SKU against the expected stock level."]
+      - ["Affected rows → 1 or 2", "Does a miss roll back?", "A predicate miss records status 2 and returns normally. Counting consumer exceptions would miss these entries."]
+    title: Replay your own sequence
+    hint: Enter 1–8 letters A or B. A takes 10 → 9 and B takes 9 → 8. Try BAB while the last B is still inside the deduplication window.
+zznursing:
+  run: device
+  modules: [Device ID, SQL · History, Redis · Hash]
+  zh:
+    map: 一次设备上报，两种存储粒度。历史按属性写入，设备卡读取的缓存按整批替换。
+    nodes:
+      - ["设备标识与 UTC → 上海时间", "哪些消息不会入库？", "查不到设备就结束。服务批次不含属性时跳过该批。设备的上报时间会转换成上海时间。"]
+      - ["服务批次 → 多条属性记录", "电量和信号能分别查吗？", "每个属性各写一行，保存属性编号、数值和上报时间。排查电量时，可以单独核对电量那几行。"]
+      - ["设备编号 → 最后一批属性", "时间晚的读数一定在吗？", "写缓存时按设备编号覆盖整批，没有比较事件时间。迟到的电量既会改旧数值，也可能把信号挤出缓存。"]
+    title: 哪一条读数该留在设备卡上？
+    hint: ① 电量 71（10:00）　② 信号 9（10:01）　③ 电量 70（10:02）。变更到达顺序，比较整批覆盖与按属性保留最新值。
+  en:
+    map: One upload feeds two storage layouts. History keeps property rows. The cache replaces a whole batch per device.
+    nodes:
+      - ["Device and UTC → local time", "Which events get skipped?", "Unknown devices stop the operation. Empty property batches are skipped. The device event time is converted to Shanghai time."]
+      - ["Batch → property rows", "Can I trace just battery?", "Each property gets its own ID and value with the observation time. I can isolate battery rows without mixing in signal changes."]
+      - ["Device ID → latest arrival", "Can older readings win?", "A hash write replaces the whole batch without comparing timestamps. Late battery data can displace both a newer value and the signal."]
+    title: What stays on the device card?
+    hint: ① Battery 71 at 10:00. ② Signal 9 at 10:01. ③ Battery 70 at 10:02. Compare the last arrival with the newest event per property.

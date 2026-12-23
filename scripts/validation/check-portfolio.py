@@ -107,7 +107,7 @@ def check_engineering(browser, origin):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(origin + "/portfolio/")
-    expect(page.locator("[data-portfolio='2']")).to_be_visible()
+    expect(page.locator("[data-portfolio='2.1']")).to_be_visible()
     assert page.locator(".pf-cover img").evaluate("img => img.naturalWidth > 0")
     links = page.locator(".pf-index a")
     assert links.count() >= 4
@@ -117,6 +117,39 @@ def check_engineering(browser, origin):
         case = page.locator("[data-case]:visible")
         expect(case).to_have_id(link.get_attribute("href")[1:])
         expect(case.locator(".pf-flow a")).to_have_count(3)
+        expect(case.locator(".pf-fork")).to_have_count(3)
+        fork = case.locator(".pf-fork").nth(1)
+        fork.locator("summary").press("Enter")
+        expect(fork.locator("p")).to_be_visible()
+        fork.locator("summary").tap()
+        expect(fork.locator("p")).to_be_hidden()
+        bench = case.locator(".pf-bench")
+        result = bench.locator("output")
+        control = bench.locator("[name=value]")
+        initial = result.text_content()
+        assert initial
+        run = bench.get_attribute("data-run")
+        if run == "rank":
+            control.press("Home")
+            expect(result).to_contain_text("A 排在前面")
+        elif run == "stream":
+            expect(result).to_contain_text("B 映射丢失")
+            control.select_option("early")
+            expect(result).not_to_contain_text("丢失")
+        elif run == "stock":
+            control.fill("Z")
+            expect(control).to_have_attribute("aria-invalid", "true")
+            control.fill("aab")
+            expect(result).to_contain_text("库存 8")
+            expect(result).to_contain_text("跳过")
+        elif run == "device":
+            control.select_option("132")
+            expect(result).to_contain_text("整批 · 信号 9")
+            expect(result).to_contain_text("电量 70")
+        else:
+            raise AssertionError(run)
+        bench.locator("button").tap()
+        expect(result).to_have_text(initial)
         choices = case.locator(".pf-choices a")
         expect(choices).to_have_count(3)
         for choice in choices.all():
@@ -130,6 +163,13 @@ def check_engineering(browser, origin):
     page.locator('a[href="#zznursing--split"]').tap()
     page.go_back()
     expect(page.locator(".pf-trace:visible")).to_have_id("zznursing--ordered")
+    page.locator(".pf-bench:visible a").tap()
+    expect(page.locator("#service")).to_be_focused()
+    expect(page.locator("#service tbody tr")).to_have_count(4)
+    expect(page.locator("#service a[download]")).to_have_count(2)
+    page.locator("#service summary").tap()
+    expect(page.locator("#service li").first).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.locator(".lib-bottom a[href='#top']").tap()
     page.locator("[data-pf-language]").tap()
     expect(page).to_have_url(origin + "/en/portfolio/#zznursing--ordered")
@@ -148,6 +188,10 @@ def check_engineering(browser, origin):
     static = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 740})
     static.goto(origin + "/themes/engineer-terminal/termfolio/portfolio/")
     assert static.locator(".pf-trace:visible").count() >= 12
+    assert static.locator(".pf-bench:visible").count() == 0
+    expect(static.locator("#service .pf-download")).to_be_visible()
+    static.locator(".pf-fork summary").first.click()
+    expect(static.locator(".pf-fork p").first).to_be_visible()
     assert static.evaluate("document.documentElement.scrollWidth <= innerWidth")
     static.close()
 

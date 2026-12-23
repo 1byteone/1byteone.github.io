@@ -11,7 +11,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ .page.Title }} 2.0 · {{ cond $zh $me.name $me.name_en }}</title>
+  <title>{{ .page.Title }} 2.1 · {{ cond $zh $me.name $me.name_en }}</title>
   <meta name="description" content="{{ .page.Description }}">
   <link rel="canonical" href="{{ cond $zh "/portfolio/" "/en/portfolio/" | absURL }}">
   <link rel="alternate" hreflang="zh" href="{{ "/portfolio/" | absURL }}">
@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="{{ "css/portfolio.css" | relURL }}">
   <script defer src="{{ "js/portfolio.js" | relURL }}"></script>
 </head>
-<body class="library portfolio" data-library="{{ .theme }}" data-portfolio="2"{{ if $preview }} data-pagefind-ignore{{ end }}>
+<body class="library portfolio" data-library="{{ .theme }}" data-portfolio="2.1"{{ if $preview }} data-pagefind-ignore{{ end }}>
   <a class="lib-skip" href="#cases">{{ cond $zh "跳到案例" "Skip to cases" }}</a>
   <header class="lib-top" id="top">
     <a class="lib-brand" href="{{ .home }}">← {{ cond $zh $me.name $me.name_en }}</a>
@@ -33,10 +33,11 @@
   <main>
     <div class="pf-cover">
       <div>
-        <span class="lib-kicker">1BYTEONE &nbsp; / &nbsp; FIELDWORK &nbsp; 2.0</span>
+        <span class="lib-kicker">1BYTEONE &nbsp; / &nbsp; FIELDWORK &nbsp; 2.1</span>
         <h1>{{ .page.Title }}</h1>
         <p>{{ .page.Description }}</p>
         <a href="#cases">{{ cond $zh "选择工程问题" "Explore the cases" }} ↓</a>
+        <a class="pf-jump" href="#service">{{ cond $zh "运行服务与实测报告" "Run & inspect tests" }} ↓</a>
       </div>
       <img src="{{ "media/portfolio/signal-press.webp" | relURL }}" width="1080" height="720" fetchpriority="high"
         alt="{{ cond $zh "稻株传感器、打孔纸带、绘图笔和包裹传送带组成的机械装置插画" "An illustrated machine connecting a rice sensor, paper tape, plotter and parcel conveyor" }}">
@@ -52,6 +53,7 @@
     {{ else }}
       <p>{{ cond $zh "案例整理中。" "No published cases yet." }}</p>
     {{ end }}
+    {{ partial "portfolio/report.html" (dict "zh" $zh) }}
   </main>
   <footer class="lib-bottom">
     <a href="{{ .home }}library/#projects">← {{ cond $zh "项目目录" "Project index" }}</a>

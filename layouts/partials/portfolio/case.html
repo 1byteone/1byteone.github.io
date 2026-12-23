@@ -2,6 +2,8 @@
 {{- $case := .case -}}
 {{- $zh := eq $ctx.page.Lang "zh" -}}
 {{- $copy := index $case $ctx.page.Lang -}}
+{{- $map := index hugo.Data.portfolio_maps $case.slug -}}
+{{- $diagram := index $map $ctx.page.Lang -}}
 {{- $project := $ctx.page.Site.GetPage (printf "/projects/%s" $case.slug) -}}
 {{- $github := index (where $project.Params.links "type" "github") 0 -}}
 {{- $blob := printf "%s/blob/%s/" $github.url $case.revision -}}
@@ -22,16 +24,26 @@
     </div>
   </header>
   <div class="pf-heading">
-    <h3>{{ cond $zh "沿源码看架构" "Trace the architecture" }}</h3>
+    <h3>{{ cond $zh "架构全景" "Architecture map" }}</h3>
     <a href="{{ $github.url }}/tree/{{ $case.revision }}">GitHub / {{ substr $case.revision 0 7 }} ↗</a>
   </div>
-  <ol class="pf-flow">
+  <p class="pf-map-caption">{{ $diagram.map }}</p>
+  <ol class="pf-flow" aria-label="{{ $copy.topic }}">
     {{ range $i, $label := $copy.flow }}
       {{ $src := index $case.sources $i }}
-      <li><a href="{{ $blob }}{{ $src }}">
+      {{ $node := index $diagram.nodes $i }}
+      <li>
+        <span class="pf-module">{{ printf "%02d" (add 1 $i) }} / {{ index $map.modules $i }}</span>
+        <a href="{{ $blob }}{{ $src }}">
         <strong>{{ $label }} ↗</strong>
+        <span>{{ index $node 0 }}</span>
         <small>{{ replace (path.Base $src) "#L" " · L" }}</small>
-      </a></li>
+        </a>
+        <details class="pf-fork">
+          <summary>{{ index $node 1 }}</summary>
+          <p>{{ index $node 2 }}</p>
+        </details>
+      </li>
     {{ end }}
   </ol>
   <div class="pf-work">
@@ -55,6 +67,7 @@
       {{ end }}
     </div>
   </div>
+  {{ partial "portfolio/bench.html" (dict "zh" $zh "copy" $diagram "run" $map.run) }}
   <div class="pf-review">
     <div>
       <h3>{{ cond $zh "我会怎么改" "What I would change" }}</h3>

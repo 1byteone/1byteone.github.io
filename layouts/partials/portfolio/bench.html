@@ -1,0 +1,39 @@
+{{- $zh := .zh -}}
+<section class="pf-bench" data-run="{{ .run }}" hidden aria-labelledby="run-{{ .run }}">
+  <div>
+    <div class="pf-heading">
+      <h3 id="run-{{ .run }}">{{ .copy.title }}</h3>
+      <span>{{ cond $zh "浏览器演算" "Browser calculation" }}</span>
+    </div>
+    <p>{{ .copy.hint }}</p>
+    <form autocomplete="off">
+      {{ if eq .run "rank" }}
+        <label>k = <b>60</b><input type="range" min="1" max="100" value="60" name="value" aria-label="{{ cond $zh "平滑常数 k" "Smoothing constant k" }}"></label>
+      {{ else if eq .run "stream" }}
+        <label>{{ cond $zh "A 的回调" "A closes" }}
+          <select name="value">
+            <option value="late">{{ cond $zh "B 注册之后" "After B registers" }}</option>
+            <option value="early">{{ cond $zh "B 注册之前" "Before B registers" }}</option>
+          </select>
+        </label>
+      {{ else if eq .run "stock" }}
+        <label>{{ cond $zh "投递顺序" "Deliveries" }}
+          <input name="value" value="BA" maxlength="8" required pattern="[aAbB]{1,8}" spellcheck="false" autocapitalize="characters">
+        </label>
+      {{ else }}
+        <label>{{ cond $zh "到达顺序" "Arrival order" }}
+          <select name="value">
+            {{ range slice "321" "312" "231" "213" "132" "123" }}
+              <option value="{{ . }}">{{ substr . 0 1 }} → {{ substr . 1 1 }} → {{ substr . 2 1 }}</option>
+            {{ end }}
+          </select>
+        </label>
+      {{ end }}
+      <button type="reset">{{ cond $zh "复位" "Reset" }}</button>
+    </form>
+  </div>
+  <div class="pf-readout">
+    <output aria-live="polite" aria-atomic="true"><strong></strong><span></span></output>
+    <a href="#service">{{ cond $zh "用本机服务复查" "Check with the local service" }} ↓</a>
+  </div>
+</section>

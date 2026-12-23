@@ -1,0 +1,48 @@
+{{- $zh := .zh -}}
+{{- $report := transform.Unmarshal (readFile "static/media/portfolio/evidence.json") -}}
+{{- $rows := slice
+  (slice "rank" "检索融合 · k = 60" "RRF · k = 60")
+  (slice "stream" "SSE 重连与推送" "SSE reconnect + push")
+  (slice "stock" "库存扣减 · BA" "Stock · BA")
+  (slice "device" "设备事件 · 321" "Device · 321") -}}
+<section class="pf-report" id="service" tabindex="-1" aria-labelledby="service-title">
+  <span class="lib-kicker">LOCAL / SPRING BOOT 3 · H2</span>
+  <h2 id="service-title">{{ cond $zh "把四个案例跑在本机" "Run all four cases locally" }}</h2>
+  <p>{{ cond $zh "我把四个判断拆成了一个独立的 Spring Boot 服务。页面里的参数只在浏览器计算。下载后可以看真实 HTTP 响应、两条 SSE 连接和 H2 事务。所有输入都是合成样例，演示不连接原项目或线上数据库。" "I isolated these four decisions in one Spring Boot service. The controls above run entirely in your browser. Download the example to inspect real HTTP, SSE and H2 transactions with synthetic data. It runs independently of the original systems." }}</p>
+  <div class="pf-install">
+    <div>
+      <a class="pf-download" download href="/media/portfolio/portfolio-service.zip">{{ cond $zh "下载演示源码" "Download source" }} · ZIP ↓</a>
+      <p>{{ cond $zh "安装 JDK 21 和 Maven 3.9+。解压后进入 portfolio-service，首次构建需下载依赖。" "Use JDK 21 and Maven 3.9+. Extract the ZIP and open portfolio-service. The first build downloads dependencies." }}</p>
+    </div>
+    <div>
+      <pre><code>mvn clean verify
+java -jar target/portfolio-service-2.1.jar</code></pre>
+      <button data-copy-command type="button" hidden>{{ cond $zh "复制两条命令" "Copy commands" }}</button>
+      <span role="status"></span>
+      <p>{{ cond $zh "启动后打开" "Then visit" }} <code>http://127.0.0.1:18211/</code></p>
+    </div>
+  </div>
+  <div class="pf-heading">
+    <h3>{{ if $zh }}本机实测 · {{ len $report.tests }} 项测试通过{{ else }}Local results · {{ len $report.tests }} tests passed{{ end }}</h3>
+    <span>{{ substr $report.utc 0 10 }} UTC</span>
+  </div>
+  <p>{{ cond $zh "测试覆盖了重连后接收消息、库存回滚与并发隔离、六种到达顺序、排序变化和非法请求。下表计时包含客户端读取与校验。" "Tests cover receiving an update after reconnect, rollback and isolation, six arrival orders, ranking changes and invalid requests. Times include reading and checking the response." }}</p>
+  <table>
+    <caption>{{ $report.os }} · JDK {{ $report.java }} · Python {{ $report.python }} · {{ if $zh }}并发 {{ $report.concurrency }}，每组预热 {{ $report.warmup }} 次，采样 {{ $report.count }} 次{{ else }}Concurrency {{ $report.concurrency }}, {{ $report.warmup }} warmups and {{ $report.count }} samples per case{{ end }}</caption>
+    <thead><tr><th scope="col">{{ cond $zh "操作" "Operation" }}</th><th scope="col">p50 (ms)</th><th scope="col">p95 (ms)</th><th scope="col">{{ cond $zh "错误" "Errors" }}</th></tr></thead>
+    <tbody>
+    {{ range $rows }}
+      {{ $run := index $report.runs (index . 0) }}
+      <tr><th scope="row">{{ index . (cond $zh 1 2) }}</th><td>{{ printf "%.2f" $run.p50 }}</td><td>{{ printf "%.2f" $run.p95 }}</td><td>{{ $run.errors }}</td></tr>
+    {{ end }}
+    </tbody>
+  </table>
+  <p>{{ cond $zh "SSE 一次采样含两次订阅、等待旧连接关闭、发送通知和校验新连接收到的消息。其余各测一次 JSON 请求。这里只测本机回环，不推算生产吞吐量或模型延迟。" "Each SSE sample includes two subscriptions, closing the first stream, publishing an update and checking delivery on the second. Other samples cover one JSON request each. Loopback timings cannot predict production capacity or model latency." }}</p>
+  <details>
+    <summary>{{ cond $zh "复核测试与采样方法" "Review tests and sampling" }}</summary>
+    <p>{{ cond $zh "构建成功后运行 python measure.py（Python 3.10+）。脚本自行启动临时端口，输出 target/evidence.json。把有效样本从小到大排，第 50 和第 95 个就是本表的 p50 和 p95。库存用一次请求内的集合模拟去重窗口，H2 在一个事务内回放并清理本次数据。" "After building, run python measure.py with Python 3.10+. It launches a temporary server and writes target/evidence.json. Sort the 100 valid samples and take positions 50 and 95. Stock deduplication uses a per-request set. H2 replays and clears each fixture in one transaction." }}</p>
+    <ul>{{ range $report.tests }}<li><code>{{ . }}</code></li>{{ end }}</ul>
+  </details>
+  <a download href="/media/portfolio/evidence.json">{{ cond $zh "下载原始样本与测试清单" "Raw samples and test list" }} · JSON ↓</a>
+  <a href="#cases">{{ cond $zh "回到案例" "Back to cases" }} ↑</a>
+</section>

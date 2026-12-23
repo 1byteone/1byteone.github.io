@@ -51,7 +51,7 @@
               <a class="lib-roadmap" href="{{ cond $zh $home $.other }}agent-roadmap/" hreflang="zh">{{ cond $zh "Agent 工程专题 · 按学习路线阅读" "Agent engineering guide (in Chinese)" }} →</a>
             {{ end }}
             {{ if eq .id "projects" }}
-              <a class="lib-roadmap" data-portfolio-link href="{{ $home }}portfolio/">{{ cond $zh "工程作品集 2.0 · 架构、取舍与测试" "Engineering Portfolio 2.0 · Architecture and tests" }} →</a>
+              <a class="lib-roadmap" data-portfolio-link href="{{ $home }}portfolio/">{{ cond $zh "工程作品集 2.1 · 架构、取舍与测试" "Engineering Portfolio 2.1 · Architecture and tests" }} →</a>
             {{ end }}
             {{ if eq .id "labs" }}
               <a class="lib-roadmap" href="{{ cond $zh $home $.other }}agent-lab/" hreflang="zh">{{ cond $zh (printf "Agent 实战实验室 · %d 个交互实验" (len hugo.Data.agent_lab)) "Agent practice lab (in Chinese)" }} →</a>
