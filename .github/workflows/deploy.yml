@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -83,6 +84,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/studio-checks"
           "$RUNNER_TEMP/studio-checks/bin/python" -m pip install -r scripts/studio/requirements.txt
           "$RUNNER_TEMP/studio-checks/bin/python" scripts/studio/test_studio.py
+          "$RUNNER_TEMP/studio-checks/bin/python" -B scripts/validation/test_pages.py
 
       # 配置 GitHub Pages
       - name: Setup Pages
@@ -158,6 +160,13 @@ jobs:
 
       - name: Compact full-text RSS and verify XML equivalence
         run: python3 scripts/compact_rss.py
+
+      - name: Stage a verified copy before route, browser and search checks
+        run: |
+          set -euo pipefail
+          input="$(mktemp -d "$RUNNER_TEMP/pages-input.XXXXXXXX")"
+          mv public "$input/site"
+          python3 -B scripts/stage_pages.py "$input/site" public "$RUNNER_TEMP/pages-capacity/assets.json"
 
       - name: Verify Minimal family previews
         run: |
@@ -287,6 +296,7 @@ jobs:
           google-chrome --version || python3 -m playwright install --with-deps chrome
           python3 scripts/validation/check-portfolio.py
           python3 scripts/validation/check-indexed-scripts.py
+          python3 scripts/validation/check-staged-media.py
           python3 scripts/validation/check-pixel-world.py
           python3 scripts/validation/check-journal.py
 
@@ -294,17 +304,17 @@ jobs:
         run: npm run pagefind
 
       - name: Check final artifact size
+        id: size
         run: |
           total_bytes=$(find public -type f -printf '%s\n' | awk '{ total += $1 } END { print total + 0 }')
           # Budget the expanded tree conservatively in decimal bytes, including Pagefind.
           max_bytes=1000000000
+          echo "bytes=$total_bytes" >> "$GITHUB_OUTPUT"
           if [ "$total_bytes" -ge "$max_bytes" ]; then
             echo "Pages artifact is too large: ${total_bytes} bytes" >&2
             exit 1
           fi
           echo "Pages artifact size: ${total_bytes} bytes"
-          echo "## Pages artifact" >> "$GITHUB_STEP_SUMMARY"
-          echo "Built $total_bytes bytes. Remaining space under the repository limit is $((max_bytes - total_bytes)) bytes." >> "$GITHUB_STEP_SUMMARY"
 
       # 上传构建产物
       - name: Upload artifact
@@ -313,7 +323,23 @@ jobs:
         with:
           path: ./public
 
+      - name: Compare final site with last successful main deployment
+        if: ${{ !cancelled() && steps.size.outputs.bytes != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_BYTES: ${{ steps.size.outputs.bytes }}
+        run: |
+          "$RUNNER_TEMP/studio-checks/bin/python" -B scripts/pages_capacity.py public \
+            "$RUNNER_TEMP/pages-capacity" --expected "$EXPECTED_BYTES" --actions
 
+      - name: Archive Pages capacity and file audit
+        if: ${{ !cancelled() && steps.size.outputs.bytes != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pages-capacity
+          path: ${{ runner.temp }}/pages-capacity/
+          if-no-files-found: error
+          retention-days: 90
 
   deploy:
     if: github.ref == 'refs/heads/main'

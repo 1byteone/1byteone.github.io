@@ -94,6 +94,8 @@ Minimal 子主题共享文章、项目和联系方式。[极简技术博客](htt
 
 推送到 `main` 会触发 [GitHub Pages 工作流](.github/workflows/deploy.yml)。手动运行时也只有 `main` 可以上传发布包并部署。开发分支的推送不会改变线上首页。
 
+工作流摘要会列出最终展开目录、上传包、Pagefind、主题占用和增量。下载独立的 `pages-capacity` 产物可查看逐文件排除记录与 SHA-256。详见[发布容量与素材审查](docs/delivery/pages-capacity.md)。
+
 主站提供[主题中心](https://1byteone.github.io/theme-center/)和 AI 实验室。工作流还构建 18 个 Hugo 预览、Matthew Trent 镜像和 Termfolio 静态站点。Termfolio 的 Agnes 等服务端 API 仍需 Next.js 服务支持。
 
 完整发布包生成后，先安装工作室依赖（含 PyYAML），再运行 `python scripts/verify-theme-pages.py` 可检查双语默认首页、六个历史锚点、主题入口、封面、博客返回链接和镜像资源。校验还会按笔记页头核对学习路线顺序、实验双向链接和项目案例。仅构建 Hugo 主站时缺少独立预览，无法执行完整验收。
