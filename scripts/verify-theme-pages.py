@@ -116,7 +116,7 @@ class Page(HTMLParser):
                 require(image, self.path)
         if tag == "link" and attrs.get("rel") not in ("stylesheet", "icon", "preload", "modulepreload"):
             return
-        for name in ("src", "poster", "href"):
+        for name in ("src", "poster", "href", "data-work-image", "data-texture", "data-corpus-url"):
             raw = attrs.get(name, "")
             if not raw or raw.startswith("#"):
                 continue
@@ -127,6 +127,8 @@ class Page(HTMLParser):
 
 # Browsers request this fallback on pages without a theme-specific icon.
 require("/favicon.ico", "site icon")
+for cover in ("wuha", "tkzdg", "xh"):
+    require(f"/assets/alxian/images/{cover}.jpg", "Alxian local playlist")
 
 PROJECTS = {
     "ai-passage-creator": ("ai-passage-creator-demo", "comparison.webp"),
@@ -444,7 +446,11 @@ for language in ("", "en/"):
             errors.append(f"{page.path}: incorrect studio template")
         if ORIGIN + studio not in page.links or ORIGIN + studio + target not in page.links:
             errors.append(f"{page.path}: missing studio return or content link")
+    gallery = "/themes/engineer-terminal/emil-pixel-terminal/" + language
+    for suffix in ("about/", "hobby/art/", "hobby/capes/", "hobby/minecraft-ui/", "hobby/other/"):
+        Page(gallery + suffix)
     pixel = "/themes/ai-pixel-world/" + language
+    Page(pixel + "ai-lab/playground/")
     if home.options.get("ai-pixel-world") != pixel:
         errors.append(f"{home.path}: incorrect Pixel Lab route")
     desk = Page(pixel)

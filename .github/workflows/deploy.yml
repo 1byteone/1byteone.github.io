@@ -40,7 +40,7 @@ jobs:
 
       # 拉取源码
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
           fetch-depth: 0
@@ -48,13 +48,13 @@ jobs:
 
       # 安装 Go 环境
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "stable"
 
       # 安装 Node.js
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
           cache: npm
@@ -62,7 +62,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '21'
@@ -77,6 +77,7 @@ jobs:
 
       - name: Check Agent calculations and content studio
         run: |
+          python3 scripts/validation/test_compact_previews.py
           node --test scripts/validation/agent-*.test.mjs
           python3 -m venv "$RUNNER_TEMP/studio-checks"
           "$RUNNER_TEMP/studio-checks/bin/python" -m pip install -r scripts/studio/requirements.txt
@@ -85,7 +86,7 @@ jobs:
       # 配置 GitHub Pages
       - name: Setup Pages
         id: pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
 
       # Hugo 构建
@@ -298,11 +299,13 @@ jobs:
             exit 1
           fi
           echo "Pages artifact size: ${total_bytes} bytes"
+          echo "## Pages artifact" >> "$GITHUB_STEP_SUMMARY"
+          echo "Built $total_bytes bytes. Remaining space under the repository limit is $((max_bytes - total_bytes)) bytes." >> "$GITHUB_STEP_SUMMARY"
 
       # 上传构建产物
       - name: Upload artifact
         if: github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: ./public
 
@@ -322,4 +325,4 @@ jobs:
       # 部署到 GitHub Pages
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

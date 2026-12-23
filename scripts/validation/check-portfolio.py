@@ -65,6 +65,7 @@ def check_player(browser, origin, language):
 
     context.route("**/*", intercept)
     page.goto(origin + "/themes/alxian/" + language)
+    expect(page.locator("[data-asset-root]").first).to_have_attribute("data-asset-root", "/assets/alxian/")
     play = page.locator("[data-music]")
     expect(play).to_have_attribute("aria-pressed", "false")
     expect(page.locator("[data-track-index]")).to_have_count(10)
@@ -99,6 +100,34 @@ def check_player(browser, origin, language):
     play.click()
     assert events.count("chart") == 4 and not errors, (events, errors)
     context.close()
+
+
+def check_shared_assets(browser, origin, language):
+    """Exercise runtime URLs that are not ordinary img[src] links."""
+    page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    base = origin + "/themes/engineer-terminal/emil-pixel-terminal/" + language
+    page.goto(base + "about/")
+    avatar = page.locator('img[src="/images/engineer-terminal-avatar.png"]').first
+    expect(avatar).to_be_visible()
+    assert avatar.evaluate("img => img.decode().then(() => img.naturalWidth)") == 1024
+    expect(page.locator('a[href="/uploads/resume.pdf"]').first).to_be_visible()
+    page.goto(base + "hobby/art/")
+    cards = page.locator('[data-ep-work-item][data-work-image^="/images/emil-pixel-terminal/"]')
+    assert cards.count() > 1
+    preview = page.locator("[data-ep-work-preview]")
+    page.keyboard.press("ArrowRight")
+    expect(cards.nth(1)).to_have_attribute("aria-pressed", "true")
+    expect(preview).to_have_attribute("src", cards.nth(1).get_attribute("data-work-image"))
+    assert preview.evaluate("img => img.decode().then(() => img.naturalWidth > 0)")
+    cards.first.tap()
+    expect(cards.first).to_have_attribute("aria-pressed", "true")
+    expect(preview).to_have_attribute("src", cards.first.get_attribute("data-work-image"))
+    page.goto(origin + "/themes/ai-pixel-world/" + language + "ai-lab/playground/")
+    expect(page.locator("[data-corpus-url]")).to_have_attribute("data-corpus-url", "/data/ai-lab/playground-corpus.json")
+    assert not errors, errors
+    page.close()
 
 
 def check_engineering(browser, origin):
@@ -246,6 +275,7 @@ if __name__ == "__main__":
             chrome = pw.chromium.launch(channel="chrome")
             for prefix in ("", "en/"):
                 check_player(chrome, base, prefix)
+                check_shared_assets(chrome, base, prefix)
             check_engineering(chrome, base)
             check_content(chrome, base)
             chrome.close()

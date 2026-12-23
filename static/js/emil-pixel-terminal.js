@@ -392,10 +392,12 @@
       if (reducedMotion) drawArt(menu[state.selected]?.dataset.epTarget || "work");
       return;
     }
+    if (event.key.toLowerCase() === "m") document.querySelector("[data-ep-sound]")?.click();
+    // Other pages own their own keyboard controls, including the work gallery.
+    if (!menu.length) return;
     if (event.key === "ArrowDown" || event.key === "ArrowRight") { event.preventDefault(); select(state.selected + 1); }
     if (event.key === "ArrowUp" || event.key === "ArrowLeft") { event.preventDefault(); select(state.selected - 1); }
     if (event.key === "Enter") { event.preventDefault(); select(state.selected, true); }
-    if (event.key.toLowerCase() === "m") document.querySelector("[data-ep-sound]")?.click();
   });
   document.querySelector("[data-ep-sound]")?.addEventListener("click", (event) => {
     state.sound = !state.sound;
