@@ -6,6 +6,10 @@ date: "2026-04-23"
 authors: ["me"]
 listing_image: "images/studio-610506e4d5364823462d752c31e07b51.webp"
 cover_alt: "橙色抄网捞起几条银鱼，大群鱼从网外游过"
+agent_chapter: operations
+agent_order: 40
+agent_lab: trace
+agent_project: ai-passage-creator
 ---
 
 有一张我不太敢放在值班页上的图，分子是标记为错误的调用链数量，分母是搜到的全部调用链数量。图的名字却叫“写作失败率”。

@@ -6,6 +6,10 @@ date: "2026-09-18"
 authors: ["me"]
 listing_image: "images/studio-275e7549e2b8fde9726b28f950c0928b.webp"
 cover_alt: "放大镜下是金色稻穗，旁边的玉米棒压着稻穗图样"
+agent_chapter: rag
+agent_order: 70
+agent_lab: rag
+agent_project: agricultural-qa-agent
 ---
 
 这次读 CropWise 的评测代码，我给自己出了一道故意答错的题。

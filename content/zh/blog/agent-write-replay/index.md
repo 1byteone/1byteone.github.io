@@ -6,6 +6,10 @@ date: "2026-09-04"
 authors: ["me"]
 listing_image: "images/studio-b47adcf9389ae700a30712239b7433e1.webp"
 cover_alt: "两张 A 订单进入出货闸机，重复票据被拦住，库存显示 9，出口只有一个包裹"
+agent_chapter: tools
+agent_order: 80
+agent_lab: recovery
+agent_project: ecommerce-rag-search
 ---
 
 我愿意给只读的天气查询一次重试机会。把工具换成“扣一件库存”，看到超时，我想先知道上一次执行到了哪里。

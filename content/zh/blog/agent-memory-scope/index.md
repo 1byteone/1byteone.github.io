@@ -6,6 +6,10 @@ date: "2026-06-29"
 authors: ["me"]
 listing_image: "images/studio-28cde099a798ad6decb6bfcf25e74272.webp"
 cover_alt: "并列的 7 号和 8 号稿件中，只有 7 号夹着可拆下的正式装饰和蜡封"
+agent_chapter: basics
+agent_order: 80
+agent_lab: memory-scope
+agent_project: ai-passage-creator
 ---
 
 我想让写作助手记得我喜欢短句。碰到一份交付说明，又希望它写得正式一些。如果第二天打开一篇随笔，开头变成“为进一步落实”，我会立刻去找关闭记忆的开关。

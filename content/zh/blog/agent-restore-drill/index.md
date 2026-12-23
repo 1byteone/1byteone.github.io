@@ -6,6 +6,10 @@ date: "2026-07-13"
 authors: ["me"]
 listing_image: "images/studio-db92fe0ea2a11ef8d3ccb36185b661b8.webp"
 cover_alt: "档案员拿着帆船画片，图册空位旁的样图却是一座灯塔"
+agent_chapter: delivery
+agent_order: 110
+agent_lab: dag
+agent_project: ai-passage-creator
 ---
 
 我给自己留了一道恢复演练题。七号稿，标题和正文都在，封面能打开，文件大小也跟备份时一样。现在可以还给编辑了吗？

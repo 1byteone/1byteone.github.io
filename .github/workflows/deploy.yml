@@ -63,6 +63,13 @@ jobs:
         run: npm ci
 
 
+      - name: Check Agent calculations and content studio
+        run: |
+          node --test scripts/validation/agent-*.test.mjs
+          python3 -m venv "$RUNNER_TEMP/studio-checks"
+          "$RUNNER_TEMP/studio-checks/bin/python" -m pip install -r scripts/studio/requirements.txt
+          "$RUNNER_TEMP/studio-checks/bin/python" scripts/studio/test_studio.py
+
       # 配置 GitHub Pages
       - name: Setup Pages
         id: pages
@@ -250,7 +257,8 @@ jobs:
           test -s public/lzw-archive.js
 
       - name: Verify bilingual catalog and shared media
-        run: python3 scripts/verify-theme-pages.py
+        run: |
+          "$RUNNER_TEMP/studio-checks/bin/python" scripts/verify-theme-pages.py
 
       - name: Check portfolio and Pixel Lab in Chrome
         timeout-minutes: 8

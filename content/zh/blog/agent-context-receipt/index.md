@@ -6,6 +6,10 @@ date: "2026-05-07"
 authors: ["me"]
 listing_image: "images/studio-d655bf64a261ba1793118316584181e7.webp"
 cover_alt: "两个地块的样本袋放在裁纸刀旁，写着「仅限」的纸条从说明上被裁掉"
+agent_chapter: rag
+agent_order: 50
+agent_lab: inference
+agent_project: agricultural-qa-agent
 ---
 
 我写了一句完全摘自原文的话，读完还是觉得不能发。

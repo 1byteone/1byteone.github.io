@@ -6,6 +6,10 @@ date: "2026-03-31"
 authors: ["me"]
 listing_image: "images/studio-22cb3cd03f7502e09c4d75d9de381af1.webp"
 cover_alt: "排序器截取了前两张卡片，红书签标出的 2025 年江畔资料排在第三"
+agent_chapter: rag
+agent_order: 20
+agent_lab: rag
+agent_project: agricultural-qa-agent
 ---
 
 “去年南昌的水稻田间记录，有没有原文？”

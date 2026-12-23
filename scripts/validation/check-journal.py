@@ -119,6 +119,26 @@ def check_agent_lab(page, origin):
     expect(page.locator("#monitor .run-log")).to_contain_text("DAG 画布 · 失败")
     page.locator("#monitor [data-clear]").tap()
     expect(page.locator("#monitor .lab-result")).to_contain_text("还没有运行记录")
+    for scene, setting, value, expected in (
+        ("memory-scope", "policy", "snapshot", "撤销后 · 平实"),
+        ("cache-scope", "scope", "version", "读错 0 / 4"),
+        ("fair-queue", "count", "4", "乙部少等 3 秒"),
+        ("image-capacity", "slots", "3", "8、8、8 秒"),
+        ("device-freshness", "strategy", "time", "6 / 6 通过"),
+        ("cover-migration", "repair", "fresh", "分歧 0 份"),
+        ("wasm-fuel", "count", "41", "合计 82 件"),
+    ):
+        page.locator(f'.lab-nav a[href="#{scene}"]').tap()
+        bench = page.locator(f"#{scene}")
+        control = bench.locator(f"[name={setting}]")
+        if scene == "wasm-fuel":
+            control.fill(value)
+        else:
+            control.select_option(value)
+        bench.locator("[type=submit]").tap()
+        expect(bench.locator(".lab-result")).to_contain_text(expected)
+        bench.locator("[type=reset]").tap()
+        expect(bench.locator(".lab-result")).not_to_contain_text(expected)
     page.locator('.lab-nav a[href="#recovery"]').tap()
     page.locator("[data-theme-manager] summary").tap()
     cards = open_theme_center(page, page.locator("[data-theme-manager]"), origin + "/theme-center/",
@@ -254,6 +274,17 @@ def check_reading_state(page, origin, lang):
 def check(browser, origin):
     check_early_links(browser, origin)
     errors = []
+    # A static export can be read weeks later and outside the build timezone.
+    archive = browser.new_page(timezone_id="America/Los_Angeles")
+    archive.route("**/*", lambda r: r.continue_() if r.request.url.startswith(origin + "/") else r.abort())
+    archive.on("pageerror", lambda error: errors.append(str(error)))
+    archive.clock.set_fixed_time("2030-01-01T01:00:00Z")
+    archive.goto(origin + "/themes/engineer-terminal/termfolio/blog/#q=RAG")
+    # The list restores the search from the URL after React has mounted.
+    expect(archive.locator("#search-posts")).to_have_value("RAG")
+    archive.wait_for_load_state("networkidle")
+    archive.close()
+    assert not errors, errors
     context = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce",
                                   has_touch=True, permissions=["clipboard-read", "clipboard-write"])
     context.route("**/*", lambda r: r.continue_() if r.request.url.startswith(origin + "/") else r.abort())

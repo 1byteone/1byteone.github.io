@@ -6,6 +6,10 @@ date: "2026-03-13"
 authors: ["me"]
 listing_image: "images/studio-ecf34d10aa2e0baa0ef90ab34c0c3b0e.webp"
 cover_alt: "两只档案抽屉的封面都有太阳形镂空，三角签下是麦田，圆签下是工厂"
+agent_chapter: architecture
+agent_order: 90
+agent_lab: cache-scope
+agent_project: ai-passage-creator
 ---
 
 给写作助手加一个“看看我还有哪些稿子没审”的入口，第一次打开查数据库，第二次直接读缓存。做需求拆解时，我差点把验收条件写成“同样的问题第二次不查库”。

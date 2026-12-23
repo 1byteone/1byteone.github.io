@@ -6,6 +6,10 @@ date: "2026-06-11"
 authors: ["me"]
 listing_image: "images/studio-e5cec9f01d0404dc2ec05f362691ca49.webp"
 cover_alt: "工坊里的印刷工都在忙，柜台前的红衣接待员也动手压印稿纸"
+agent_chapter: operations
+agent_order: 50
+agent_lab: monitor
+agent_project: ai-passage-creator
 ---
 
 假如我负责给灵犀写作的创建接口做压测，有一件事得提前说清楚。我们测的是拿到任务号有多快，还是拿到三条标题有多快？

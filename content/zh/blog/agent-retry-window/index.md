@@ -6,6 +6,10 @@ date: "2026-08-13"
 authors: ["me"]
 listing_image: "images/studio-b707ae593d6501c20c7291d19b08a601.webp"
 cover_alt: "山间缆车在红白栏杆前停下，旁边的沙漏只剩少许细沙"
+agent_chapter: operations
+agent_order: 80
+agent_lab: monitor
+agent_project: ai-passage-creator
 ---
 
 我给一次标题生成留了三秒钟。上游回了 429，带回来一个 `Retry-After: 2`。乍看还富余一秒，直到我在纸上把收到响应的时刻也标出来。

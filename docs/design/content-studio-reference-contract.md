@@ -35,3 +35,11 @@
 | 私有草稿 | #restore | 二次确认、冲突、恢复、撤回 | 源文件、HEAD、暂存区及其他条目不变 | 按版本号恢复，保留被替换草稿 | 版本冲突和恢复测试 |
 
 桌面 1440×900，平板 768×1024，小横屏 664×524，手机 390×844。保留明显的键盘焦点、文本标签、原生对话框和减少动态效果偏好。草稿不进入公开目录，预览不执行正文中的脚本。
+
+## P2.3 · 专题与实验
+
+| source selector | local selector | state | measurement | interaction | evidence |
+| --- | --- | --- | --- | --- | --- |
+| 中文 Agent 文章页头 | #routePanel、#agentSettings | 待编排、已关联、失效引用 | 单篇只生成一份 Markdown 和引用的上传文件 | 搜索、选择、排序、复位、保存并重开 | 草稿测试、浏览器发布清单和 Hugo 隔离预览 |
+| agent_roadmap、agent_lab | #recordFields | 编排、冲突、历史恢复 | 单次修改限定一个稳定 ID | 编辑字段，预览定位，逐项复核差异 | 临时 Git 仓库和专题预览 |
+| 文章、实验、项目 | .bench、.lab-notes | 参数重放、复位、错误、无脚本 | 23 个实验，63 篇笔记 | 触屏选项、运行记录、同主题回跳 | agent-fieldwork.test.mjs、check-journal.py、verify-theme-pages.py |

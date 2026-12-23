@@ -6,6 +6,10 @@ date: "2026-03-24"
 authors: ["me"]
 listing_image: "images/studio-7cf36d8fca30a6423eabd14b679afc81.webp"
 cover_alt: "田间调查员举起一片黄叶，对照水稻和玉米的图卡，先确认作物"
+agent_chapter: basics
+agent_order: 10
+agent_lab: prompt
+agent_project: agricultural-qa-agent
 ---
 
 “叶子黄了。”

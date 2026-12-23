@@ -1,20 +1,26 @@
 {{- $experiments := slice -}}
 {{- $links := newScratch -}}
+{{- $buckets := newScratch -}}
 {{- $ids := slice -}}
 {{- range hugo.Data.agent_lab -}}
-  {{- $lab := . -}}
   {{- if in $ids .id }}{{ errorf "Duplicate Agent lab %s" .id }}{{ end -}}
+  {{- if not (where hugo.Data.agent_roadmap "id" .chapter) }}{{ errorf "Unknown chapter %s" .chapter }}{{ end -}}
   {{- $ids = $ids | append .id -}}
-  {{- $posts := slice -}}
-  {{- range .notes -}}
-    {{- if $links.Get . }}{{ errorf "Duplicate Agent lab article %s" . }}{{ end -}}
-    {{- with $.Site.GetPage (printf "/blog/%s" .) -}}
-      {{- $links.Set .File.ContentBaseName $lab.id -}}
-      {{- $posts = $posts | append . -}}
-    {{- else -}}
-      {{- warnf "Skipping unpublished Agent lab article %s" . -}}
-    {{- end -}}
+{{- end -}}
+{{- range (where .Site.RegularPages "Section" "blog").ByDate.Reverse -}}
+  {{- $slug := .File.ContentBaseName -}}
+  {{- if not (hasPrefix $slug "agent-") }}{{ continue }}{{ end -}}
+  {{- $post := . -}}
+  {{- with .Params.agent_project -}}
+    {{- if not ($.Site.GetPage (printf "/projects/%s" .)) }}{{ errorf "Unknown Agent project %s for %s" . $slug }}{{ end -}}
   {{- end -}}
-  {{- $experiments = $experiments | append (merge $lab (dict "posts" $posts)) -}}
+  {{- with .Params.agent_lab -}}
+    {{- if not (in $ids .) }}{{ errorf "Unknown Agent lab %s for %s" . $slug }}{{ end -}}
+    {{- $links.Set $slug . -}}
+    {{- $buckets.Add . (slice $post) -}}
+  {{- end -}}
+{{- end -}}
+{{- range hugo.Data.agent_lab -}}
+  {{- $experiments = $experiments | append (merge . (dict "posts" ($buckets.Get .id | default (slice)))) -}}
 {{- end -}}
 {{- return (dict "experiments" $experiments "links" $links.Values) -}}

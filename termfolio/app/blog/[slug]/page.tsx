@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import ReadingLink from "@/components/reading-link"
-import { experiment, translation } from "@/lib/catalog"
+import { catalog, experiment, translation } from "@/lib/catalog"
 import Image from "next/image"
 import { notFound } from "next/navigation"
 import MinimalNav from "@/components/minimal-nav"
@@ -77,6 +77,7 @@ export default async function BlogPostPage({
 
   const allPosts = await getAllPosts(language)
   const lab = experiment(post.slug)
+  const project = post.agentProject && catalog("zh")?.projects.find(item => item.path === `projects/${post.agentProject}/`)
   const translated = process.env.TERMFOLIO_STATIC_EXPORT === "1"
     ? translation(slug) : null
   const relatedPosts = allPosts.filter((candidate) => candidate.id !== post.id && candidate.tags.some((tag: string) => post.tags.includes(tag))).slice(0, 2)
@@ -97,6 +98,9 @@ export default async function BlogPostPage({
               <ReadingLink path={`blog/${encodeURIComponent(post.slug)}/`} />
               {post.slug.startsWith("agent-") && (
                 <a className="text-sm underline" href={`${process.env.TERMFOLIO_BASE_PATH || ""}/agent-roadmap/#${encodeURIComponent(post.slug)}`}>Agent 工程专题</a>
+              )}
+              {project && (
+                <a className="ml-3 text-sm underline" href={`${process.env.TERMFOLIO_BASE_PATH || ""}/${project.path}`}>项目案例 · {project.title} →</a>
               )}
               {lab && (
                 <a className="ml-3 text-sm underline" href={`${process.env.TERMFOLIO_BASE_PATH || ""}/agent-lab/#${lab}`}>动手复现本篇实验 →</a>

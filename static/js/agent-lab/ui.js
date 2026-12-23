@@ -6,6 +6,7 @@ import { generation, debuggerLab } from "./console.js";
 import { flow } from "./flow.js";
 import { knowledge, compare } from "./research.js";
 import { dag } from "./dag.js";
+import { fieldwork } from "./fieldwork.js";
 import { monitor } from "./monitor.js";
 
 const ids = array => array.join("、") || "空";
@@ -158,7 +159,9 @@ function recovery(form, out, submit) {
 }
 
 const experiments = { rag, tools, agents, recovery, trace, prompt: promptLab, cost, eval: evaluation,
-  inference: generation, stream: generation, mcp: debuggerLab, flow, knowledge, compare, dag, monitor };
+  inference: generation, stream: generation, mcp: debuggerLab, flow, knowledge, compare, dag, monitor,
+  "memory-scope": fieldwork, "cache-scope": fieldwork, "fair-queue": fieldwork,
+  "image-capacity": fieldwork, "device-freshness": fieldwork, "cover-migration": fieldwork, "wasm-fuel": fieldwork };
 const views = new Map();
 const benches = [...document.querySelectorAll(".bench")];
 const nav = document.querySelector(".lab-nav");
@@ -181,6 +184,10 @@ for (const bench of benches) {
 }
 
 function selectBench() {
+  if (location.hash === "#experiments" && nav.querySelector("[aria-current]")) {
+    nav.scrollIntoView({ block: "start" });
+    return;
+  }
   const target = benches.find(section => section.id === location.hash.slice(1));
   for (const bench of benches) {
     bench.hidden = bench !== (target ?? benches[0]);
@@ -191,7 +198,10 @@ function selectBench() {
     else link.removeAttribute("aria-current");
   }
   views.get((target ?? benches[0]).id).activate?.();
-  if (target) nav.scrollIntoView({ block: "start" });
+  if (target) {
+    // On a phone the menu alone can occupy a full screen.
+    (nav.offsetHeight > innerHeight * 0.45 ? target : nav).scrollIntoView({ block: "start" });
+  }
 }
 
 window.addEventListener("pagehide", () => {

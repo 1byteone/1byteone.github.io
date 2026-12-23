@@ -6,6 +6,10 @@ date: "2026-11-26"
 authors: ["me"]
 listing_image: "images/studio-16ae3b8077ec25f62e99c6a085f97da9.webp"
 cover_alt: "橙色列车的车厢都在海湾左侧高架桥上，岔道右侧的轨道仍然空着"
+agent_chapter: delivery
+agent_order: 70
+agent_lab: dag
+agent_project: ai-passage-creator
 ---
 
 先看第 37 号桶。

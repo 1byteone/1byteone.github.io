@@ -6,6 +6,9 @@ date: "2026-12-07"
 authors: ["me"]
 listing_image: "images/studio-279947f3938c11073aae626d3fcc73e1.webp"
 cover_alt: "放大镜和书两张封面都通过检查，红笔圈出封面指纹的差异"
+agent_chapter: delivery
+agent_order: 90
+agent_lab: eval
 ---
 
 放大镜，还是一本摊开的书？

@@ -6,6 +6,9 @@ date: "2026-12-18"
 authors: ["me"]
 listing_image: "images/studio-4c325e9d101053c62d27c6716ed84446.webp"
 cover_alt: "档案抽屉里排列着海图卡片，台灯只照亮了前几张，后面的卡片仍在阴影里"
+agent_chapter: rag
+agent_order: 10
+agent_lab: knowledge
 ---
 
 我拿自己写过的 SSE 连接清理笔记，试了试博客里的检索对照。按标题能搜到文章。切到第五题“客户端断开后如何释放资源”，语义检索的前三条里没有它。

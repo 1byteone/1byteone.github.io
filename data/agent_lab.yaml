@@ -6,7 +6,6 @@
   question: 去年南昌的水稻记录，怎么一条也没找到？
   intro: 提问时间固定在 2026 年 3 月。两路召回都有结果，符合「南昌、2025 年」的 B 却只排第三。试试把年份换成 2023，或给检索多留一个位置。
   takeaway: 先截两条再筛，A 和 C 都要丢掉。先按地区和年份筛每一路，再融合，B 才能留下。年份未知的 D 不能算作去年。
-  notes: [agent-rewrite-filters, agent-rrf, agent-citation, agent-eval-gate]
 - id: tools
   action: 调用工具
   chapter: tools
@@ -15,7 +14,6 @@
   question: 天气工具返回 0，能写进日报吗？
   intro: 虚构地区 A、B 只接受 2026 年 12 月 18 日和 19 日。改一改 JSON，把 rain 从 0 换成 false 或 66，观察哪一步拦住了这条预报。
   takeaway: 0 是有效概率，应该显示为 0%。布尔值和越界数字都得拦下。地区不清要追问用户，返回错区则该检查服务。
-  notes: [agent-tool-contract, agent-weather-fallback, agent-mcp-arguments, agent-tool-context]
 - id: agents
   action: 执行下一步
   chapter: agents
@@ -24,7 +22,6 @@
   question: 两个 Agent 交回四条证据，为什么只用上两页？
   intro: 写一篇检索复盘。档案助手翻笔记，检索助手找实验记录。两边各交两条，写作者只留三个位置。换个完成顺序，看哪一页会消失。
   takeaway: 两个分支引用了同一版的 p7。先合并页码、保留来源，再按页码取三条，p8 和 p9 就都能交给写作者。
-  notes: [agent-parallel-evidence, agent-merge-conflict, agent-pending-writes, agent-a2a-artifacts]
 - id: recovery
   action: 发送通知
   chapter: architecture
@@ -33,7 +30,6 @@
   question: 通知已送达，重启后编辑会再收一封吗？
   intro: 稿件 T7 第 4 版大纲已确认。给通知流程选一个宕机点，发送后再重启。对照收件箱和本地检查点，看看服务端究竟收了几封。
   takeaway: 远端已提交、本地没存回执时，重试可能重复投递。用稿件版本标识同一动作，收件端按键唯一写入并回查，重试才会拿回原回执。
-  notes: [agent-resume-receipt, agent-dispatch-gap, agent-worker-handover, agent-write-replay]
 - id: trace
   chapter: operations
   title: 执行链路
@@ -42,7 +38,6 @@
   question: 45 毫秒就来了消息，为什么编辑还不能选标题？
   intro: 四位编辑同时点了生成。拖动时间尺，看谁先收到进度、谁先拿到标题，试着找出一次失败和一次没有回音的请求。这里用的是笔记里的合成事件。
   takeaway: C 在 45 ms 就收到了消息，350 ms 时失败。B 比 A 晚 160 ms 收到消息，却早 750 ms 可以选标题。观察到最后，只有 2 / 4 拿到了标题。
-  notes: [agent-latency, agent-async-observation, agent-sse, agent-trace-sampling]
 - id: prompt
   chapter: basics
   title: Prompt 对照
@@ -51,7 +46,6 @@
   question: 「下雨」写进提示词，番茄诊断怎么跑去查天气了？
   intro: 把同一句话填进两份路由提示词。试着在 B 的第一行加上「诊断：下雨后」，再用八道题看看这次修改影响了谁。
   takeaway: 宽泛的「下雨」会抢走描述雨后症状的提问。更具体的诊断规则排在前面能救回这条样本。若用户同时问诊和问雨，单一路由仍会漏掉一个意图。
-  notes: [agent-routing, agent-intake, agent-skill-routing, agent-eval]
 - id: cost
   chapter: operations
   title: Token 成本
@@ -60,7 +54,6 @@
   question: 缓存命中了九千个 Token，究竟省了多少？
   intro: 编辑让助手重写大纲的第二节。假定第一轮写入前缀，以后每轮完整命中，输入输出长度固定。试试只生成一轮，再算两轮交一稿。单价用笔记里的虚拟点数。
   takeaway: 默认首轮 16.65 点，复用一轮 6.30 点，合计 22.95 点。相对两轮都不缓存节约 5.85 点。只有一轮时多花 2.25 点。算验收成本时，返工也得算进去。
-  notes: [agent-cache-bill, agent-accepted-cost, agent-budget-reservation, agent-loop-budget]
 - id: eval
   chapter: delivery
   title: 自动评测
@@ -69,7 +62,6 @@
   question: 多答对了两道题，为什么还得拦下这一版？
   intro: 同一份题单，两套路由。先找本来能答对、改完却出错的题。点题号回到 Prompt 对照，修改后再跑一遍。
   takeaway: 默认候选改对三道问雨题，改错一道番茄诊断题。总分达标，保护回归题的检查仍会拦下它。修正 D1 后别忘了加一道混合意图题。
-  notes: [agent-eval-diff, agent-eval-trials, agent-grader-calibration, agent-publishing-harness]
 - id: inference
   chapter: basics
   title: 模型实测
@@ -78,7 +70,6 @@
   question: 同一份路由规则，模型会照单执行吗？
   intro: 把「下雨后番茄怎么了」交给路由器。先看关键词命中了哪一行，再用自己电脑上的模型读同一段提示词。试着把「诊断：下雨后」提到第一行。
   takeaway: 这道题关心番茄症状。输出不在四个动作里时，先检查返回格式。模型遵循了规则，也可能跟预期的「诊断」有出入。
-  notes: [agent-spring-window, agent-context-receipt, agent-readiness]
 - id: stream
   chapter: operations
   title: 流式输出
@@ -87,7 +78,6 @@
   question: 标题写到一半，编辑能拿它交稿吗？
   intro: 观察首段文字和最后一条完成信号。试一次中途停止，再试一次断流。即使屏幕上已有完整的一行，也要等生成端报告这次是怎样结束的。
   takeaway: 已经展示的文字可以留下。用户停止、连接断开和长度截断都要单独标记，不把它们当成完成，也别自动拼上另一轮输出。
-  notes: [agent-gateway-stream, agent-cancel-worker, agent-title-validation]
 - id: mcp
   chapter: tools
   title: MCP 调试
@@ -96,7 +86,6 @@
   question: 工具目录翻到空游标，还要再发一次请求吗？
   intro: 第一页只有稿件大纲，第二页才有天气。展开协议记录，检查第二次 tools/list 带了什么，再选一个工具看参数和回包。
   takeaway: 空字符串也是游标。只有响应省略 nextCursor 才表示读完了。找到工具后，还要核对稿件版本、章节或天气所属地区。
-  notes: [agent-empty-cursor, agent-review-revision, agent-shadow-effects]
 - id: flow
   chapter: agents
   title: 工作流编排
@@ -105,7 +94,6 @@
   question: 把过滤节点往前挪一格，稿件里会多出哪条引用？
   intro: 两路田间记录和检索实验相同。编排一条从召回到交稿的短流程，给空结果留一条路。中断后从出错的节点继续，检查哪些步骤被重复执行了。
   takeaway: 南昌 2025 年的 B 排在第三。把过滤放在截断前，两条预算也能留住它。改了检索条件就要重新取证，旧进度只能用于同一份流程。
-  notes: [agent-checkpoint-fork, agent-graph-resume, agent-replay]
 - id: knowledge
   chapter: rag
   title: 笔记知识库
@@ -114,7 +102,6 @@
   question: 工具明明存在，为什么翻完第一页就找不到了？
   intro: 搜一下「MCP 空游标」，从原文里找答案。换成「上下文压缩」再试。每篇只取最相关的一段，点标题可以回到当前主题下的原文。
   takeaway: 先检查答案所在的笔记是否入库，再看它排到了第几位。生成结果有引用编号，也得对照原文核实结论。
-  notes: [agent-index-coverage, agent-memory, agent-memory-rebuild]
 - id: compare
   chapter: delivery
   title: 双模型评测
@@ -123,7 +110,6 @@
   question: 同一道雨后诊断题，两个模型会交出什么答案？
   intro: 先用两套关键词规则找出分歧，再给两个本机模型发同样的题目与指令。只接受单个动作，解释一大段也算格式错误。
   takeaway: 算正确率时要把格式错误和请求失败的题也留在分母里。只测一道题就能发现问题，判断哪个模型更好还得检查样本分布。
-  notes: [agent-canary-mix, agent-stock-denominator, agent-rollout]
 - id: dag
   chapter: agents
   title: DAG 画布
@@ -132,13 +118,67 @@
   question: 两路召回交给谁合并，才能保住南昌那条记录？
   intro: 拖动节点整理画布，点两个节点修改连线。试试先过滤再截断的预设，观察每条边传给下游的记录。移动位置不会偷偷改变执行顺序。
   takeaway: 同一张图可以有多种摆法。执行器按依赖关系调度，汇合处等齐上游才计算。连成环或丢了输入时，应在运行前拦住整张图。
-  notes: [agent-confirm, agent-sticky-rollout, agent-restore-drill]
 - id: monitor
   chapter: operations
   title: 运行监控
   action: 导出记录
   project: 本次会话
   question: 刚才那次运行，时间花在哪儿了？
-  intro: 查看本页的模型、工具、检索、评测和画布操作。试试停止一次流式输出，再回来区分主动取消、请求失败和正常结束。
+  intro: 查看本页的模型、工具、检索、评测、画布操作和七项工程演练。试试停止一次流式输出，再回来区分主动取消、请求失败和正常结束。
   takeaway: 页面计时包含传输和等待。首段时间只统计收到正文的流，不能当作模型纯推理时间。运行完成也不代表答案正确。
-  notes: [agent-meter-tags, agent-caller-runs, agent-retry-window]
+- id: memory-scope
+  chapter: basics
+  title: 偏好继承
+  project: 灵犀写作
+  action: 重放偏好
+  question: 七号稿要正式，八号稿也得跟着改吗？
+  intro: 给七号稿单独选一种语气，再修改作者默认偏好。撤销单稿要求，比较实时继承和打开时的快照。
+  takeaway: 只改七号稿时，八号稿仍然平实。默认改为简短后，撤销覆盖让七号稿也变得简短。
+- id: cache-scope
+  chapter: architecture
+  title: 缓存隔离
+  project: 灵犀写作
+  action: 回放查询
+  question: 两个工作区都有七号编辑，第一页能共用吗？
+  intro: 甲 7 先读麦田，乙 7 和甲 8 再读同一页。最后把麦田转出去，甲 7 又来查。每次只换一个缓存条件，核对读者能看见哪篇稿。
+  takeaway: 工作区和读者都入键，能分清麦田、工厂和茶园。转出稿件后还要更新访问版本，才能避开旧副本。
+- id: fair-queue
+  chapter: operations
+  title: 公平排队
+  project: 灵犀写作
+  action: 安排稿件
+  question: 甲部连交八篇，乙部的第一篇几点开工？
+  intro: 两家编辑部的稿件都在零时刻排好。只有一个执行位置，先处理甲部。改一改第一篇的耗时，比较轮流取稿后谁多等了一秒。
+  takeaway: 甲部八篇短稿时，乙部从等八秒变成一秒，甲部第二篇却从一秒变成两秒。正在执行的长稿不会被抢占。
+- id: image-capacity
+  chapter: operations
+  title: 配图调度
+  project: 灵犀写作
+  action: 推演队列
+  question: 同样六张图，为什么交稿时间翻倍？
+  intro: 每张图用两秒。同一稿件里，同来源串行，不同来源并行。多篇同时到达时，额外假设来源 A 有共享名额，每轮做完一张再排队。
+  takeaway: 单篇平均分组用四秒，四张集中在 A 用八秒。三篇都按 4、1、1 分配，A 只有两个名额时，交稿时刻是 10、12、12 秒。
+- id: device-freshness
+  chapter: tools
+  title: 设备时效
+  project: 智颐养老
+  action: 重放消息
+  question: 十点零二分的设备卡片，信号也是刚测的吗？
+  intro: D7 的三次采集依次为电量 71、信号 9、电量 70，间隔一分钟。改变到达顺序，核对每一项的读数和采集时间。
+  takeaway: 按设备整体覆盖，六种顺序都丢字段。分属性后按到达顺序覆盖只通过三种。按采集时间选值通过六种，信号仍早一分钟。
+- id: cover-migration
+  chapter: delivery
+  title: 封面迁移
+  project: 灵犀写作
+  action: 复核封面
+  question: 素材编号全部填满，读到的怎么还是灯塔？
+  intro: 七号稿用灯塔，八号稿用港口。两份稿都已回填编号。让旧版编辑只改七号稿的地址，再决定新旧两列如何对账。
+  takeaway: 只补空值会跳过已填的旧编号。停掉旧写入后，以最新地址为准重新核对，写入前再次比对地址，才会读到帆船。
+- id: wasm-fuel
+  chapter: tools
+  title: 执行预算
+  project: 微云商城
+  action: 核算预算
+  question: 五百格 fuel，能算完四十二行库存吗？
+  intro: 按笔记里固定循环的实测消耗推算，每批先用 5 格，每行加 12 格，每行库存两件。改变行数或预算，观察中断时的结果。这里不执行外部脚本。
+  takeaway: 五百格能完成四十一行，还剩三格。第四十二行耗尽预算时合计留空，不能写成零库存。

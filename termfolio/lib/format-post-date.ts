@@ -8,6 +8,7 @@ export function formatPostDate(value: string, locale: Locale = "en") {
   }
 
   return date.toLocaleDateString(locale === "ar" ? "ar-SA" : "zh-CN", {
+    timeZone: "UTC",
     year: "numeric",
     month: "short",
     day: "numeric",

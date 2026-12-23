@@ -6,6 +6,9 @@ date: "2026-11-24"
 authors: ["me"]
 listing_image: "images/studio-daaf7ec77029a8a75ab79413f9d03805.webp"
 cover_alt: "总额 100 的金库已预留 70，另一笔 50 的申请被挡杆拦下"
+agent_chapter: agents
+agent_order: 80
+agent_lab: cost
 ---
 
 一份资料综述要做两件事，读长文和核引用。前一项计划最多花 70 点，后一项最多花 50 点。账户里还剩 100 点，两边各查一次余额，都有理由开工。

@@ -6,6 +6,10 @@ date: "2026-10-21"
 authors: ["me"]
 listing_image: "images/studio-d2be650e5d004748e459ff2ffdb7c5bf.webp"
 cover_alt: "线轴与织梭交接处，红色追踪线断开，下面的白线仍然连通"
+agent_chapter: operations
+agent_order: 20
+agent_lab: trace
+agent_project: ai-passage-creator
 ---
 
 排查写稿慢，我习惯先找任务号。搜得到一串日志，能看见创建时间，也能看见标题生成时间。麻烦的是中间那段。接口明明已经返回了，这次模型调用要算在哪个请求下面？

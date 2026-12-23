@@ -6,6 +6,10 @@ date: "2026-06-23"
 authors: ["me"]
 listing_image: "images/studio-d619cb3bf6d66118ff905e8cc892f817.webp"
 cover_alt: "田间记录卡已经进了分拣机，一只手示意停止，旁边是红色暂停杆"
+agent_chapter: basics
+agent_order: 30
+agent_lab: prompt
+agent_project: agricultural-qa-agent
 ---
 
 我给一个小工具起名叫“整理田间记录”。写第一版触发规则花了几秒，句子里有“田间记录”就算命中。

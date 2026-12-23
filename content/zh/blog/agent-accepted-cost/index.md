@@ -6,6 +6,10 @@ date: "2026-06-25"
 authors: ["me"]
 listing_image: "images/studio-64fbd20da436ce95ee23ff489acec099.webp"
 cover_alt: "桌上摆着装框的海葵版画和硬币，印刷机旁堆满揉皱的试印稿"
+agent_chapter: delivery
+agent_order: 40
+agent_lab: cost
+agent_project: ai-passage-creator
 ---
 
 一轮标题收十点，换个模型只收六点。我在表格里把六填进去，旁边自动算出绿色的「节省 40%」。

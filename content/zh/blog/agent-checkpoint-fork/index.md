@@ -6,6 +6,10 @@ date: "2026-08-25"
 authors: ["me"]
 listing_image: "images/studio-0e732ba0e3edaeec4079ceb10e1ce0eb.webp"
 cover_alt: "标着红旗的黄铜水闸把水渠分往左侧的稻田和右侧的玉米地"
+agent_chapter: agents
+agent_order: 50
+agent_lab: flow
+agent_project: agricultural-qa-agent
 ---
 
 `P7/玉米/R1`。

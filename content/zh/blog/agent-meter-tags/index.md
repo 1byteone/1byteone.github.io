@@ -6,6 +6,10 @@ date: "2026-03-16"
 authors: ["me"]
 listing_image: "images/studio-8cdd3600763eaf95d61bf7ce20c47735.webp"
 cover_alt: "海岸信号站的三只黄铜仪表后方，垂着密密麻麻的纸签"
+agent_chapter: operations
+agent_order: 30
+agent_lab: monitor
+agent_project: ai-passage-creator
 ---
 
 假如编辑发来一句“刚才那篇卡住了”，我希望从监控图上点一下，就能看到是哪篇。

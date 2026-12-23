@@ -22,6 +22,7 @@ export interface Post {
   coverImage?: string
   coverAlt?: string
   coverCredit?: string
+  agentProject?: string
   tags: string[]
   readingTime: number
   views: number
@@ -174,6 +175,7 @@ function parsePost(filePath: string, language: ContentLanguage): ParsedPost {
     content,
     coverImage,
     studioCover,
+    agentProject: slug.startsWith("agent-") ? data.agent_project : undefined,
     coverAlt: studioCover ? data.cover_alt : undefined,
     coverCredit: studioCover ? data.cover_credit : undefined,
     tags,

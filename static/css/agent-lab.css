@@ -20,7 +20,8 @@
 .lab .lab-nav [aria-current]:hover { background: var(--accent); color: var(--paper); }
 .lab-local, .lab-work p, .lab-result ol, .lab-hint p { font-size: .91rem; color: var(--muted); }
 .bench { padding-top: 1.5rem; scroll-margin-top: 7rem; }
-.bench h2 { font: 700 clamp(1.6rem, 3vw, 2.2rem)/1.4 var(--display); margin: .4rem 0; }
+.lab-back { float: right; padding: .35rem 0 .6rem .8rem; font-size: .88rem; }
+.bench h2 { clear: both; font: 700 clamp(1.6rem, 3vw, 2.2rem)/1.4 var(--display); margin: .4rem 0; }
 .bench > p { max-width: 50em; margin: .55rem 0 1.6rem; }
 .lab-work { display: grid; grid-template-columns: 38% minmax(0, 1fr); border: 1px solid var(--line); }
 .lab-work > * { padding: clamp(1rem, 2.5vw, 2rem); min-width: 0; }
@@ -33,6 +34,12 @@
 }
 .lab-work :is(select,textarea) { display: block; width: 100%; margin-top: .3rem; font-size: 1rem; }
 .lab-work textarea { resize: vertical; font: 1rem/1.55 var(--mono); cursor: text; overflow-wrap: anywhere; }
+.lab-work input[type=number] {
+  display: block; margin-top: .35rem; width: 100%; min-height: 44px; box-sizing: border-box;
+  border: 1px solid var(--line); border-radius: 3px; padding: .55rem .7rem;
+  background: var(--paper); color: var(--ink); font: 1rem var(--mono);
+}
+.lab-work input:invalid { border-color: var(--accent); }
 .lab-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .85rem; }
 .lab-work .lab-check { display: flex; align-items: center; gap: .5rem; min-height: 44px; cursor: pointer; }
 .lab-check input { accent-color: var(--accent); width: 1.15rem; height: 1.15rem; margin: 0; }

@@ -6,6 +6,10 @@ date: "2026-08-09"
 authors: ["me"]
 listing_image: "images/studio-9e461114a851983d21d9810a6e95b6da.webp"
 cover_alt: "相邻的木格里并排放着两只信封，一张邮票画灯塔，另一张画帆船"
+agent_chapter: delivery
+agent_order: 100
+agent_lab: cover-migration
+agent_project: ai-passage-creator
 ---
 
 我在迁移脚本最后写了一句 `count(asset)`。两行稿件，两个素材编号，进度条可以走满了。

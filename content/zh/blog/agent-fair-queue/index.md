@@ -6,6 +6,10 @@ date: "2026-04-08"
 authors: ["me"]
 listing_image: "images/studio-5bbdd14a4f6955b3b4cc068a6414317d.webp"
 cover_alt: "一串牛皮纸包裹和一只绿色包裹从两条滑道靠近黄铜分拣器"
+agent_chapter: operations
+agent_order: 60
+agent_lab: fair-queue
+agent_project: ai-passage-creator
 ---
 
 假设编辑部甲一口气交来八个选题，乙只交了一篇。系统按到达顺序做，甲没插过队，乙也没被拒绝。等乙的编辑看到第一个标题，甲已经拿到八份。

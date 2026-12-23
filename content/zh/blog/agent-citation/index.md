@@ -6,6 +6,10 @@ date: "2026-04-28"
 authors: ["me"]
 listing_image: "images/studio-3a423d2b5ee618a4e5a902e60454d07e.webp"
 cover_alt: "水稻和玉米两册手册各自拴着一张图案相同的叶片书签"
+agent_chapter: rag
+agent_order: 40
+agent_lab: rag
+agent_project: agricultural-qa-agent
 ---
 
 我造了两本短得不能再短的手册。甲本写着“华东版、仅供示例、附表甲”，乙本写着“华南版、仅供示例、附表乙”。每句话各占一行。它们没有任何专业知识，正好用来检查引用。

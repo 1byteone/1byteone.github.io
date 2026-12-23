@@ -6,6 +6,10 @@ date: "2026-04-12"
 authors: ["me"]
 listing_image: "images/studio-966dfeb35bfbc733e8f888752d849eed.webp"
 cover_alt: "四格记忆窗里还留着数字 7 和日历，带问号的稻田照片已从窗口滑落"
+agent_chapter: basics
+agent_order: 70
+agent_lab: inference
+agent_project: agricultural-qa-agent
 ---
 
 七号。哪一天？周三。

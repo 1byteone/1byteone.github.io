@@ -6,6 +6,10 @@ date: "2026-03-28"
 authors: ["me"]
 listing_image: "images/studio-2c83b253d9a7f1357a89549fb51a7d14.webp"
 cover_alt: "橙色审批章盖在单桅帆船图纸上，叠在上方的双桅新图还没有签章"
+agent_chapter: agents
+agent_order: 70
+agent_lab: mcp
+agent_project: ai-passage-creator
 ---
 
 看封面上的两张图纸。下面那张单桅船已经盖过章。把双桅船的新图纸压在上面，旧章还露在外面。现在可以照着新图开工了吗？

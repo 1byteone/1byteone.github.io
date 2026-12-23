@@ -6,6 +6,9 @@ date: "2026-05-11"
 authors: ["me"]
 listing_image: "images/studio-afbf08088382fc0d77d40ac50e34e801.webp"
 cover_alt: "地图上的位置标记不变，划掉的稻穗卡换成玉米卡，叶片线索留在一旁"
+agent_chapter: basics
+agent_order: 60
+agent_lab: knowledge
 ---
 
 我给对话框想了一道有点别扭的测试题。

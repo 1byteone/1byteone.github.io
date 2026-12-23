@@ -47,6 +47,11 @@
     </header>
     {{ if and $zh .IsPage (eq .Section "blog") (hasPrefix .File.ContentBaseName "agent-") }}
       <a class="agent-route-link" href="{{ $libraryHome }}agent-roadmap/#{{ .File.ContentBaseName }}">← 在 Agent 工程专题中查看本篇</a>
+      {{ with .Params.agent_project }}
+        {{ with $page.Site.GetPage (printf "/projects/%s" .) }}
+          <a class="agent-route-link" href="{{ $libraryHome }}projects/{{ .File.ContentBaseName }}/">项目案例 · {{ .Title }} →</a>
+        {{ end }}
+      {{ end }}
       {{ $labs := partialCached "agent-lab/model.html" . .Lang }}
       {{ with index $labs.links .File.ContentBaseName }}
         <a class="agent-route-link" href="{{ $libraryHome }}agent-lab/#{{ . }}">动手复现本篇实验 →</a>

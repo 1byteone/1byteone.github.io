@@ -6,7 +6,7 @@ import re
 import yaml
 
 from common import Problem, checked, digest, require, safe
-from content import fields, parse, read, write
+from content import AGENT_KEYS, AGENT_PREFIX, fields, parse, read, write
 from publishing import git
 from records import Record
 
@@ -51,7 +51,10 @@ class History:
         tip = git(repo, "rev-parse", "--verify", "refs/heads/main")
         is_shared = key.startswith("shared/")
         record = Record(repo, key) if is_shared else None
-        cache_key = (tip, key, path, record.linked if record else None)
+        # Before 2.3 the association belonged to a different file. Restoring old
+        # prose should not silently detach a note from the current curriculum.
+        current = self.store.source_form(key) if key.startswith(AGENT_PREFIX) else {}
+        cache_key = (tip, key, path, record.linked if record else None, current.get("base"))
         if cache_key in self.cache:
             return self.cache[cache_key]
         log = git(repo, "log", "--first-parent", "--no-renames", "--diff-filter=AM", "-n", "100",
@@ -74,6 +77,8 @@ class History:
                 else:
                     meta, _, body = parse(raw.encode())
                     values = page_values(key, dict(meta, body=body, date=str(meta["date"])[:10]))
+                    if current and not any(k in meta for k in AGENT_KEYS):
+                        values.update({k: current[k] for k in AGENT_KEYS})
                 # A file commit may change a different entry or only a private field.
                 if values == last:
                     continue

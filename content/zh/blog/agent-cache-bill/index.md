@@ -6,6 +6,10 @@ date: "2026-10-31"
 authors: ["me"]
 listing_image: "images/studio-9325f0a9b2089096dab2e3847251c512.webp"
 cover_alt: "橙色游标卡尺夹住长胶片里两帧相同的山景，重复部分仍在整条底片之内"
+agent_chapter: operations
+agent_order: 100
+agent_lab: cost
+agent_project: ai-passage-creator
 ---
 
 我在纸上算出来 15.30 点。把缓存关掉重算，14.40 点。

@@ -15,7 +15,7 @@ from urllib.parse import unquote, urlsplit
 from bs4 import BeautifulSoup
 
 from common import Problem, checked, require, safe
-from content import Store, render
+from content import Store, agent_options, render
 from media import Catalog
 from history import History
 from publishing import Preview, fingerprint, git, publish
@@ -43,7 +43,7 @@ class Studio:
 
     def call(self, action, d):
         if action == "library":
-            return dict(rows=self.store.library(), icons=ICONS, categories=CATEGORIES, workspace=self.store.workspace,
+            return dict(rows=self.store.library(), agent=agent_options(self.store.repo), icons=ICONS, categories=CATEGORIES, workspace=self.store.workspace,
                         branch=git(self.store.repo, "branch", "--show-current"),
                         head=git(self.store.repo, "rev-parse", "HEAD"),
                         themes={k: t["label_zh"] for k, t in self.preview.themes.items()})
@@ -104,7 +104,10 @@ def snapshot(view):
         if node.name not in ("a", "area", "form"):
             node["disabled"] = ""
     if view.focus:
-        entry = page.find(attrs={"data-entry": view.focus})
+        if view.focus.startswith("#"):
+            entry = page.find(id=view.focus[1:])
+        else:
+            entry = page.find(attrs={"data-entry": view.focus})
         require(entry, "预览找不到对应条目。")
         entry["id"] = "studio-focus"
         entry["style"] = "outline: 2px solid currentColor; outline-offset: 5px; scroll-margin-top: 12vh"

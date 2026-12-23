@@ -13,7 +13,32 @@ import yaml
 
 from common import KEY, LABS, RESERVED, SLUG, Problem, checked, digest, require, safe
 from media import FEATURED, IMAGE, LAB_COVER, UPLOAD, allowed, annotations, case_cover, validate_upload
-from records import Record, shared_keys
+from records import Record, agent_rows, shared_keys
+
+AGENT_PREFIX = "zh/blog/agent-"
+AGENT_KEYS = ("agent_chapter", "agent_order", "agent_lab", "agent_project")
+
+
+def agent_options(repo):
+    projects = {}
+    for folder in safe(repo, "content/zh/projects").glob("*/index.md"):
+        name = folder.parent.name
+        if not re.fullmatch(SLUG, name):
+            continue
+        path = safe(repo, f"content/zh/projects/{name}/index.md")
+        meta, _, _ = parse(read(path))
+        if not meta.get("draft"):
+            projects[name] = meta.get("title", name)
+    return {
+        "agent_chapter": {r["id"]: r["title"] for r in sorted(agent_rows(repo, "routes"), key=lambda r: r["weight"])},
+        "agent_lab": {r["id"]: r["title"] for r in agent_rows(repo, "scenes")},
+        "agent_project": projects,
+    }
+
+
+def check_agent(repo, form):
+    for key, choices in agent_options(repo).items():
+        require(not form[key] or form[key] in choices, "关联的章节、实验或项目不存在，请重新选择。")
 
 
 def read(path):
@@ -72,6 +97,15 @@ def parts(key):
 def fields(d, lab=False, *, page_key=""):
     fallback = case_cover(page_key) if page_key else ""
     result = {}
+    if page_key.startswith(AGENT_PREFIX):
+        for key in AGENT_KEYS:
+            if key == "agent_order":
+                value = d.get(key, 100)
+                require(type(value) is int and 1 <= value <= 9999, "阅读顺序须为 1–9999 的整数。")
+            else:
+                value = d.get(key, "")
+                require(isinstance(value, str) and (not value or re.fullmatch(SLUG, value)), "无效的专题关联标识。")
+            result[key] = value
     for key, size in (("title", 200), ("summary", 1000), ("body", 600000),
                       ("date", 10), ("translationKey", 150), ("role", 160), ("status", 120)):
         val = d.get(key, "")
@@ -180,7 +214,9 @@ class Store:
             if "/ai-lab/" in key:
                 labels = [data["experiment_id"], data["research_id"], data["status"]]
                 data["tags"] = [v for v in labels if v] + data["tags"]
-            result.append({k: data.get(k) for k in ("key", "title", "title_en", "kind", "hidden", "date", "tags", "translationKey",
+            if data.get("kind") == "routes":
+                data["weight"] = data["values"]["weight"]
+            result.append({k: data.get(k) for k in (*AGENT_KEYS, "weight", "key", "title", "title_en", "kind", "hidden", "date", "tags", "translationKey",
                                                 "exists", "sourceDraft", "featured", "rev", "conflict")})
         return sorted(result, key=lambda d: d["date"], reverse=True)
 
@@ -198,6 +234,8 @@ class Store:
             saved = {"values": Record(self.repo, key).validate(d.get("values"), complete=False)}
         else:
             saved = fields({**current, **d}, "/ai-lab/" in key, page_key=key)
+        if key.startswith(AGENT_PREFIX):
+            check_agent(self.repo, saved)
         saved["base"] = current["base"]
         if undo is not None:
             saved["undo"] = undo
@@ -276,10 +314,16 @@ class Store:
             return Record(self.repo, key).plan(d["values"])
         path = self.source(key).relative_to(self.repo)
         files = self.bundle(d, preview)
+        changes = []
+        if key.startswith(AGENT_PREFIX):
+            before = self.source_form(key)
+            after = fields(d, page_key=key)
+            changes = [dict(field=k, old=before[k] if before["exists"] else None, new=after[k])
+                       for k in AGENT_KEYS if after[k] != before[k] or not before["exists"]]
         # A single-file lab also has a /<slug>/ permalink. Keep its images
         # under that URL without making the sibling lab directory the bundle.
         return {(path.as_posix() if n == "index.md" else f"content/{key}/{n}"): v
-                for n, v in files.items()}, []
+                for n, v in files.items()}, changes
 
     def bundle(self, d, preview=False):
         key = checked(d.get("key"))
@@ -325,6 +369,11 @@ class Store:
                     changes[name] = form[name]
             if raw is None:
                 changes["authors"] = ["me"]
+        if key.startswith(AGENT_PREFIX):
+            check_agent(self.repo, form)
+            for name in AGENT_KEYS:
+                if form[name] or name in meta:
+                    changes[name] = form[name]
         if "/blog/" in key and (form["picked"] or "picked" in meta):
             changes["picked"] = form["picked"]
         if raw is None and "/blog/" in key:
@@ -383,6 +432,12 @@ def image_references(body, descriptions=None, *, restoring=False):
 
 
 class Renderer(mistune.HTMLRenderer):
+    def table_cell(self, text, align=None, head=False):
+        # The editor's CSP forbids the Markdown plugin's inline alignment styles.
+        tag = "th" if head else "td"
+        attr = f' class="md-{align}"' if align in ("left", "center", "right") else ""
+        return f"<{tag}{attr}>{text}</{tag}>\n"
+
     def image(self, text, url, title=None):
         if not IMAGE.fullmatch(url):
             return "<em>图片 · " + html.escape(text) + "</em>"

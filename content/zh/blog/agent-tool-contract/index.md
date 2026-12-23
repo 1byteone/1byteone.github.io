@@ -6,6 +6,9 @@ date: "2026-05-29"
 authors: ["me"]
 listing_image: "images/studio-109de11239a805d52bc7c0a509527f60.webp"
 cover_alt: "两台气象仪并排，一台显示降雨概率 0%，另一台插头断开，窗口空白"
+agent_chapter: tools
+agent_order: 10
+agent_lab: tools
 ---
 
 ```python

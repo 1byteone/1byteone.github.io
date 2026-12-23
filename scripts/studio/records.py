@@ -23,7 +23,20 @@ def themes(repo):
     return {t["id"]: t for t in registry["themes"] if t.get("available") and t.get("preview_path")}
 
 
+AGENT_FILES = {"routes": "data/agent_roadmap.yaml", "scenes": "data/agent_lab.yaml"}
+AGENT_FIELDS = {"routes": ("title", "weight", "question", "intro", "exercise"),
+                "scenes": ("title", "chapter", "project", "question", "intro", "action", "takeaway")}
+
+
+def agent_rows(repo, group):
+    path = safe(repo, AGENT_FILES[group])
+    return yaml.safe_load(path.read_bytes()) if path.is_file() else []
+
+
 def shared_keys(repo):
+    for group in AGENT_FILES:
+        for item in agent_rows(repo, group):
+            yield checked(f"shared/{group}/{item['id']}")
     if safe(repo, "data/site.yaml").is_file():
         yield "shared/site/profile"
         yield "shared/site/navigation"
@@ -85,7 +98,8 @@ class Record:
     @staticmethod
     def path(key):
         require(checked(key).startswith("shared/"), "不是公共数据。")
-        return f"data/{key.split('/')[1]}.yaml"
+        group = key.split("/")[1]
+        return AGENT_FILES.get(group, f"data/{group}.yaml")
 
     def __init__(self, repo, key, *, snapshot=None):
         self.repo, self.key = repo, key
@@ -99,15 +113,19 @@ class Record:
             self.field = "identity" if self.kind == "profile" else "navigation"
             self.original = self.source["site"][self.field]
         else:
-            items = self.source["items"]
+            items = self.source if group in AGENT_FILES else self.source["items"]
             by_id = {item["id"]: i for i, item in enumerate(items)}
             require(len(items) == len(by_id), f"{self.file} 有重复 ID。", 409)
             self.index = by_id.get(self.slug)
+            if group in AGENT_FILES:
+                require(self.index is not None, "未注册的学习路线或交互实验。", 404)
             self.original = items[self.index] if self.index is not None else None
             self.linked = self.kind == "resources" and (self.original or {}).get("identity") == "github"
 
     def values(self):
         data = self.original or {}
+        if self.kind in AGENT_FIELDS:
+            return {k: data[k] for k in AGENT_FIELDS[self.kind]}
         if self.kind == "navigation":
             return {"rows": [{k: row[k] for k in ("key", "zh", "en")} for row in data]}
         if self.kind == "profile":
@@ -131,7 +149,9 @@ class Record:
 
     def describe(self, data):
         v = data["values"]
-        if self.kind == "navigation":
+        if self.kind in AGENT_FILES:
+            title, en, tags = v["title"], v["title"], [self.slug, v.get("project", ""), v.get("chapter", "")]
+        elif self.kind == "navigation":
             title, en, tags = "公共目录导航", "Library navigation", [r["zh"] for r in v["rows"]]
         elif self.kind == "profile":
             title, en, tags = v["name"], v["name_en"], v["skills"]
@@ -153,15 +173,23 @@ class Record:
                                   en=scalar(r["en"], "英文名称", complete, 60)) for r in rows]}
         result = {}
         for key, value in values.items():
-            if key == "draft":
+            if key == "weight":
+                require(type(value) is int and 1 <= value <= 9999, "章节排序须为 1–9999 的整数。")
+                result[key] = value
+            elif key == "draft":
                 require(isinstance(value, bool), "显示状态无效。")
                 result[key] = value
             elif key == "skills":
                 require(isinstance(value, list) and len(value) <= 40 and (value or not complete), "请填写 1–40 项技能。")
                 result[key] = list(dict.fromkeys(scalar(v, "技能", True, 80) for v in value))
             else:
-                size = 2000 if key.startswith(("description", "bio", "url")) else 200
+                size = 2000 if key in ("intro", "exercise", "takeaway") or key.startswith(("description", "bio", "url")) else 200
                 result[key] = scalar(value, key, complete, size)
+        if self.kind == "scenes":
+            require(result["chapter"] in {r["id"] for r in agent_rows(self.repo, "routes")}, "实验所选章节不存在。")
+        if self.kind == "routes":
+            require(not any(r["weight"] == result["weight"] and r["id"] != self.slug for r in self.source),
+                    "该章节排序已占用，请在相邻编号之间选择。")
         if self.kind == "profile" and complete:
             require(re.fullmatch(r"https://github\.com/[a-zA-Z0-9][a-zA-Z0-9-]{0,38}/?", result["github"]),
                     "请填写 GitHub 个人主页，例如 https://github.com/username。")
@@ -183,7 +211,10 @@ class Record:
         text = self.text
         before = self.values()
         changes = {k: v for k, v in values.items() if v != before[k] or self.original is None}
-        if self.kind == "navigation":
+        if self.kind in AGENT_FILES:
+            source[self.index].update(changes)
+            text = patch_mapping(text, tree.value[self.index], changes)
+        elif self.kind == "navigation":
             old = {r["key"]: r for r in self.original}
             rows = [{**old[r["key"]], **r} for r in values["rows"]]
             source["site"]["navigation"] = rows

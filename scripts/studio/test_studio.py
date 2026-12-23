@@ -76,8 +76,11 @@ class DraftTests(unittest.TestCase):
         self.assertEqual(source.read_bytes(), original)
 
     def test_existing_pages_round_trip(self):
+        (self.repo / "data").mkdir(exist_ok=True)
+        for name in ("agent_lab.yaml", "agent_roadmap.yaml"):
+            shutil.copyfile(ROOT / "data" / name, self.repo / "data" / name)
         for lang in ("zh", "en"):
-            for section in ("blog", "projects"):
+            for section in ("projects", "blog"):
                 for page in (ROOT / "content" / lang / section).glob("*/index.md"):
                     key = f"{lang}/{section}/{page.parent.name}"
                     original = page.read_bytes().replace(b"\r\n", b"\n")
@@ -105,6 +108,15 @@ class DraftTests(unittest.TestCase):
             self.store.upload("YnJva2Vu")
         with self.assertRaises(Problem):
             self.store.bundle(dict(form, body="![图](images/lost.png)"))
+
+    def test_preview_table_alignment_uses_local_css(self):
+        table = "| A | B | C | D |\n| :--- | :---: | ---: | --- |\n| a | b | c | <i> |"
+        markup = render(dict(self.form(), body=table))
+        self.assertNotIn("style=", markup)
+        for align in ("left", "center", "right"):
+            for tag in ("th", "td"):
+                self.assertIn(f'<{tag} class="md-{align}">', markup)
+        self.assertIn("<td>&lt;i&gt;</td>", markup)
 
     def test_translation_and_date(self):
         self.assertEqual(parse(self.store.bundle(self.form())["index.md"])[0]["tags"], [])
@@ -267,7 +279,7 @@ def init_fixture(repo, remote):
     git(repo, "config", "user.email", "test@example.invalid")
     git(repo, "config", "commit.gpgsign", "false")
     (repo / ".gitignore").write_text("/.content-studio/\n", encoding="utf8")
-    tracked = [f"data/{name}.yaml" for name in ("site", "resources", "demos", "theme_registry")
+    tracked = [f"data/{name}.yaml" for name in ("site", "resources", "demos", "theme_registry", "agent_roadmap", "agent_lab")
                if (repo / f"data/{name}.yaml").exists()]
     git(repo, "add", ".gitignore", *tracked)
     git(repo, "commit", "-m", "Initial test fixture")
@@ -335,6 +347,98 @@ class SharedTests(unittest.TestCase):
         (self.repo / f"content/{key}.md").touch()
         with self.assertRaisesRegex(Problem, "地址冲突"):
             self.store.load(key)
+
+    def agent_fixtures(self):
+        for name in ("agent_lab", "agent_roadmap"):
+            shutil.copyfile(ROOT / f"data/{name}.yaml", self.repo / f"data/{name}.yaml")
+        source = Path("content/zh/projects/agricultural-qa-agent/index.md")
+        (self.repo / source).parent.mkdir(parents=True)
+        shutil.copyfile(ROOT / source, self.repo / source)
+
+    def test_agent_note_changes_are_one_reviewed_bundle(self):
+        self.agent_fixtures()
+        key = "zh/blog/agent-review"
+        d = self.store.load(key)
+        payload = dict(d, title="测试专题", body="本地正文", date="2025-02-01", agent_chapter="tools",
+                       agent_lab="mcp", agent_order=15, agent_project="agricultural-qa-agent")
+        for change in (dict(agent_chapter="hidden"), dict(agent_lab="missing"), dict(agent_order=0),
+                       dict(agent_order=True), dict(agent_order=2.5), dict(agent_project="../invalid"),
+                       dict(agent_project="unknown")):
+            with self.assertRaises(Problem):
+                self.store.save({**payload, **change})
+        saved = self.store.save(payload)
+        files, changes = self.store.plan(saved)
+        self.assertEqual(list(files), [d["path"]])
+        self.assertEqual(len(changes), 4)
+        self.assertFalse(self.store.source(key).exists())
+        meta = parse(files[d["path"]])[0]
+        self.assertEqual((meta["agent_chapter"], meta["agent_order"], meta["agent_lab"]), ("tools", 15, "mcp"))
+        self.store.source(key).parent.mkdir(parents=True)
+        self.store.source(key).write_bytes(files[d["path"]])
+        self.store.discard(saved)
+        after = self.store.save(dict(self.store.load(key), agent_lab="", agent_project=""))
+        files, changes = self.store.plan(after)
+        self.assertEqual({c["field"] for c in changes}, {"agent_lab", "agent_project"})
+        self.assertEqual(parse(files[d["path"]])[0]["agent_lab"], "")
+
+    def test_legacy_prose_restore_keeps_associations(self):
+        self.agent_fixtures()
+        init_fixture(self.repo, self.remote)
+        key = "zh/blog/agent-legacy"
+        path = self.store.source(key)
+        path.parent.mkdir(parents=True)
+        path.write_text("---\ntitle: First\ndate: 2025-02-01\n---\n\nBefore\n", encoding="utf8")
+        git(self.repo, "add", "content/zh/blog")
+        git(self.repo, "commit", "-m", "Old prose")
+        old = git(self.repo, "rev-parse", "HEAD")
+        d = dict(self.store.load(key), body="After", agent_chapter="tools", agent_lab="mcp", agent_order=15)
+        path.write_bytes(self.store.bundle(d)["index.md"])
+        git(self.repo, "add", "content/zh/blog")
+        git(self.repo, "commit", "-m", "New prose and assignments")
+        request = dict(self.store.load(key), confirm=old)
+        request["from"] = old
+        self.app.call("restore", request)
+        restored = self.store.load(key)
+        self.assertEqual(restored["body"].strip(), "Before")
+        self.assertEqual((restored["agent_chapter"], restored["agent_lab"], restored["agent_order"]), ("tools", "mcp", 15))
+
+    def test_agent_records_preserve_ids_and_other_scenes(self):
+        self.agent_fixtures()
+        for key in ("routes/basics", "scenes/wasm-fuel"):
+            d = self.changed(key, question="补充问题？")
+            before = yaml.safe_load((self.repo / d["path"]).read_bytes())
+            rows = self.planned(d)
+            changed = [(a, b) for a, b in zip(before, rows) if a != b]
+            self.assertEqual(len(changed), 1)
+            old, new = changed[0]
+            self.assertEqual(new, dict(old, question="补充问题？"))
+        with self.assertRaises(Problem):
+            self.store.load("shared/scenes/unknown")
+        for key, change in [("routes/basics", dict(weight=20)), ("scenes/wasm-fuel", dict(chapter="missing")),
+                            ("scenes/wasm-fuel", dict(id="arbitrary")), ("routes/tools", dict(weight=0))]:
+            with self.assertRaises(Problem):
+                self.store.save(self.changed(key, **change))
+
+    def test_agent_publish_and_restore_are_scoped_to_review(self):
+        self.agent_fixtures()
+        init_fixture(self.repo, self.remote)
+        key = "shared/routes/tools"
+        initial = self.store.load(key)
+        change = self.changed("routes/tools", weight=12, title="工具协议")
+        saved = self.store.save(change)
+        request = self.request(saved)
+        self.assertEqual(request["files"], ["data/agent_roadmap.yaml"])
+        result = self.app.call("publish", request)
+        self.assertTrue(result["synced"])
+        self.assertEqual(self.store.load(key)["values"]["weight"], 12)
+        versions = self.app.call("history", {"key": key})["versions"]
+        self.assertEqual(len(versions), 2)
+        old = versions[1]["sha"]
+        restore = dict(self.store.load(key), confirm=old)
+        restore["from"] = old
+        self.app.call("restore", restore)
+        self.assertEqual(self.store.load(key)["values"], initial["values"])
+        self.assertEqual(self.store.source_form(key)["values"]["title"], "工具协议")
 
     def test_shared_round_trip_and_whitelist(self):
         rows = self.store.library()

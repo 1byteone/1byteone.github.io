@@ -6,6 +6,10 @@ date: "2026-09-27"
 authors: ["me"]
 listing_image: "images/studio-e6453ed3ba858603bea4deb6e56f0c70.webp"
 cover_alt: "天平左右两份答卷都得了 12 分，带问号的日历让平衡发生变化"
+agent_chapter: basics
+agent_order: 90
+agent_lab: prompt
+agent_project: agricultural-qa-agent
 ---
 
 规则甲在 12 道题里做对了 12 道，规则乙也是。假如评审表里只有通过数，甲的代码更短，我会很自然地选它。

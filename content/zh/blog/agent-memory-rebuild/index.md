@@ -6,6 +6,10 @@ date: "2026-11-12"
 authors: ["me"]
 listing_image: "images/studio-10f3d2de330df5529ecdeabc04468e70.webp"
 cover_alt: "三张羽毛卡片的红线汇在同一枚图钉上，另一张卡片的连线已被剪断"
+agent_chapter: architecture
+agent_order: 80
+agent_lab: knowledge
+agent_project: ai-passage-creator
 ---
 
 我给写作助手设计过一个很诱人的小功能。用户老是把长标题改短，下次就直接给他短一点的。

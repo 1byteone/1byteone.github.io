@@ -6,6 +6,10 @@ date: "2026-12-03"
 authors: ["me"]
 listing_image: "images/studio-ddb716b615fee09e08e112ff70bf8842.webp"
 cover_alt: "雨夜报社里，编辑仍能在灯下读旧稿，隔壁印刷机前的挡杆已落下，红灯亮起"
+agent_chapter: operations
+agent_order: 90
+agent_lab: inference
+agent_project: ai-passage-creator
 ---
 
 假设我正在改昨天写完的稿子。今天模型服务有点问题，点“再生成一版”失败，我能理解。可要是连昨天的草稿都打不开，我大概会先担心文章丢了。

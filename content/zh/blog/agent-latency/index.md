@@ -6,6 +6,9 @@ date: "2026-10-14"
 authors: ["me"]
 listing_image: "images/studio-aa922cc6c224ba4ec95293c22530aff8.webp"
 cover_alt: "45 毫秒时信号灯已亮，编辑想按下的标题选项还被罩在玻璃下"
+agent_chapter: operations
+agent_order: 10
+agent_lab: trace
 ---
 
 一条“正在查找资料”的提示，算不算首条响应？算。算不算用户想要的结果？我觉得要看点了什么按钮。

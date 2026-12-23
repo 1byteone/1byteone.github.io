@@ -6,6 +6,10 @@ date: "2026-10-17"
 authors: ["me"]
 listing_image: "images/studio-bfe6e18bc81852901e9d90a68ff4a0c2.webp"
 cover_alt: "放大镜把两排标本卡片上的一枚绿叶和一颗红色水滴同时放大"
+agent_chapter: rag
+agent_order: 60
+agent_lab: eval
+agent_project: agricultural-qa-agent
 ---
 
 在本地给 CropWise 的路由函数套一条规则。问句里只要有“下雨”，就先调工具。

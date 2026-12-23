@@ -6,6 +6,10 @@ date: "2026-07-07"
 authors: ["me"]
 listing_image: "images/studio-81b97a5682e6c4c9197c591fcb160391.webp"
 cover_alt: "打勾的信封已锁进档案柜，投递管道仍空着，抽屉里露出红色派单票"
+agent_chapter: architecture
+agent_order: 20
+agent_lab: recovery
+agent_project: ai-passage-creator
 ---
 
 这次读代码，我把光标停在了两次方法调用之间。

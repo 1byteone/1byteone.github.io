@@ -100,6 +100,9 @@ article blockquote{border-left:3px solid var(--accent);padding-left:15px;margin-
 article table{border-collapse:collapse;display:block;overflow:auto}
 article td,article th{padding:6px 9px;border:1px solid var(--line)}
 article th{background:#edf5f2}
+article .md-left{text-align:left}
+article .md-center{text-align:center}
+article .md-right{text-align:right}
 #paperSummary{color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:15px}
 #paperSummary:empty{display:none}
 .md-link{color:var(--accent);text-decoration:underline}
@@ -213,6 +216,15 @@ dialog #notice{position:static;transform:none;margin-top:16px;width:auto}
 }
 @media(max-width:375px){nav small,#count{display:none}.bar button{font-size:11px;padding:8px 4px}}
 #tabs{flex-wrap:wrap;gap:3px}
+#routePanel{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:16px 22px;
+  color:var(--accent);background:var(--soft);border-block:1px solid var(--line)}
+#routePanel p{margin:3px 0 0}
+#agentSettings{margin:12px 0 16px;padding:4px 16px 16px;background:#f4faf8;border:1px solid #c8e0d9;border-radius:10px;min-width:0}
+#agentSettings legend{font-size:14px;font-weight:700;color:var(--accent);padding-inline:6px}
+#agentSettings select{background:white}
+#routePosition{color:var(--accent)}
+.kind.routes,.kind.scenes{background:var(--soft);color:var(--accent)}
+@media(max-width:480px){#agentSettings .pair{grid-template-columns:1fr;gap:0}}
 #tabs button{padding-inline:9px}
 #tabs button small{margin-left:5px}
 .kind.ai-lab,.kind.demos{color:#544581;background:#f1eefc}

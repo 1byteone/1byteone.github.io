@@ -6,6 +6,10 @@ date: "2026-05-16"
 authors: ["me"]
 listing_image: "images/studio-a7ca99b7be352313b3b099e239e3410a.webp"
 cover_alt: "红色电报线已经断开，月光下的印刷机还在吐出稿纸"
+agent_chapter: architecture
+agent_order: 70
+agent_lab: stream
+agent_project: ai-passage-creator
 ---
 
 有两个按钮，我不想让它们共用一段代码。

@@ -6,6 +6,10 @@ date: "2026-05-21"
 authors: ["me"]
 listing_image: "images/studio-7d537fb6204bd87e2b3a133715f33598.webp"
 cover_alt: "两条传送带通向同一只空托盘，水稻手册在玻璃罩里，只有雨云被重试箭头环绕"
+agent_chapter: agents
+agent_order: 40
+agent_lab: agents
+agent_project: agricultural-qa-agent
 ---
 
 给一个查资料的助手加上天气查询，我最不愿意看到的情况，是天气接口慢了一次，读过的手册也要重新付费读一遍。

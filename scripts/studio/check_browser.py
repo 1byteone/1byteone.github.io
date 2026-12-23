@@ -13,6 +13,12 @@ from server import servers
 from test_studio import ROOT, KEY, init_fixture
 
 
+def back_to_library(page):
+    page.click("#back")
+    # goHome shows the previous rows before the refreshed library is interactive.
+    expect(page.locator("body:not([aria-busy]) #library")).to_be_visible(timeout=15000)
+
+
 def check(browser, origin, repo, remote, report, full, shared=False, assets=False, kit=None):
     errors = []
 
@@ -37,6 +43,7 @@ def check(browser, origin, repo, remote, report, full, shared=False, assets=Fals
         return
 
     if shared:
+        check_agent_studio(visit, capture)
         check_shared(visit, capture, repo, remote, full)
         assert not errors, errors
         return
@@ -100,7 +107,7 @@ def check(browser, origin, repo, remote, report, full, shared=False, assets=Fals
     page.click("#settings")
     page.click("#translate")
     expect(page.locator("#path")).to_contain_text("en/blog/")
-    page.click("#back")
+    back_to_library(page)
     page.click("[data-language=zh]")
     page.click("[data-tab=drafts]")
     page.fill("#search", KEY)
@@ -174,7 +181,7 @@ def check(browser, origin, repo, remote, report, full, shared=False, assets=Fals
         expect(page.locator("#media")).not_to_be_visible()
         preview(["termfolio"])
         page.once("dialog", lambda dialog: dialog.accept())
-        page.click("#back")
+        back_to_library(page)
         page.click("#create")
         page.select_option("#lang", "en")
         page.fill("#slug", "studio-test")
@@ -189,6 +196,65 @@ def check(browser, origin, repo, remote, report, full, shared=False, assets=Fals
         preview(["termfolio"])
     page.close()
     assert not errors, errors
+
+
+def check_agent_studio(visit, capture):
+    """Check the assignments, shared records and single-note review without publishing."""
+    for w, h in [(1440, 900), (768, 1024), (664, 524), (390, 844)]:
+        page = visit(w, h)
+        page.click("[data-tab=agent]")
+        capture(page, f"agent-list-{w}")
+        page.fill("#search", "agent-cache-scope")
+        page.click("#rows button[title*='zh/blog/agent-cache-scope']")
+        if w > 720:
+            expect(page.locator("#markdown td.md-right").first).to_have_css("text-align", "right")
+        page.click("#settings")
+        expect(page.locator("#agent_lab option:checked")).to_have_count(1)
+        assert page.locator("#options").evaluate("e => e.scrollWidth <= e.clientWidth")
+        capture(page, f"agent-settings-{w}")
+        page.click("#options .primary")
+        back_to_library(page)
+        page.fill("#search", "")
+        for kind, name in (("scenes", "chapter"), ("routes", "weight")):
+            page.click(f"[data-tab={kind}]")
+            page.locator("#rows button").first.click()
+            expect(page.locator(f"#recordFields [name={name}]")).to_be_visible()
+            capture(page, f"agent-{kind}-{w}")
+            back_to_library(page)
+        page.close()
+    page = visit(1440, 900)
+    page.click("[data-tab=agent]")
+    page.click("#create")
+    page.fill("#slug", "studio-review-test")
+    page.click("#newForm .primary")
+    page.select_option("#agent_chapter", "tools")
+    page.fill("#agent_order", "15")
+    page.select_option("#agent_lab", "mcp")
+    page.select_option("#agent_project", "agricultural-qa-agent")
+    page.click("#options .primary")
+    page.fill("#title", "练习稿")
+    page.fill("#body", "只使用本机草稿。")
+    page.click("#save")
+    expect(page.locator("#saved")).to_contain_text("已保存", timeout=15000)
+    back_to_library(page)
+    page.select_option("#routeFilter", "tools")
+    page.fill("#search", "agent-studio-review-test")
+    page.click("#rows button[title*='agent-studio-review-test']")
+    page.click("#settings")
+    for field, value in (("chapter", "tools"), ("order", "15"), ("lab", "mcp"), ("project", "agricultural-qa-agent")):
+        expect(page.locator(f"#agent_{field}")).to_have_value(value)
+    page.click("#options .primary")
+    page.click("#publish")
+    expect(page.locator("#files li")).to_have_count(1)
+    expect(page.locator("#files")).to_contain_text("zh/blog/agent-studio-review-test/index.md")
+    expect(page.locator("#changes")).to_contain_text("阅读顺序")
+    page.keyboard.press("Escape")
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.click("#discard")
+    expect(page.locator("body:not([aria-busy]) #library")).to_be_visible(timeout=15000)
+    expect(page.locator("#rows button")).to_have_count(0)
+    page.close()
+    print("Agent layouts, saved assignments, review and discard OK", flush=True)
 
 
 def check_shared(visit, capture, repo, remote, full):
@@ -210,12 +276,12 @@ def check_shared(visit, capture, repo, remote, full):
         expect(rows.first.locator(".down")).to_be_focused()
         capture(page, f"navigation-{w}")
         page.once("dialog", lambda dialog: dialog.accept())
-        page.click("#back")
+        back_to_library(page)
         page.click("[data-tab=profile]")
         page.click("#rows button")
         expect(page.locator("#recordFields [name]")).to_have_count(11)
         capture(page, f"profile-{w}")
-        page.click("#back")
+        back_to_library(page)
         page.click("[data-tab=resources]")
         page.click("#rows button[title*='resources/github']")
         expect(page.locator("#recordFields [name=url]")).to_have_count(0)
@@ -261,7 +327,7 @@ def check_shared(visit, capture, repo, remote, full):
     if full:
         preview(".lib-nav a:first-child", "实验工作台", "navigation-preview")
         page.keyboard.press("Escape")
-    page.click("#back")
+    back_to_library(page)
     select("profile")
     page.fill("#recordFields [name=bio]", "隔离资料测试")
     page.fill("#recordFields [name=bio_en]", "Isolated profile QA")
@@ -286,11 +352,11 @@ def check_shared(visit, capture, repo, remote, full):
         print("Isolated profile published without navigation OK", flush=True)
     else:
         page.click("#release [data-close]")
-        page.click("#back")
+        back_to_library(page)
     select("navigation")
     expect(page.locator("#navRows li:first-child [name=zh]")).to_have_value("实验工作台")
     expect(page.locator("#warning")).to_be_hidden()
-    page.click("#back")
+    back_to_library(page)
 
     page.click("[data-tab=resources]")
     page.click("#create")
@@ -307,13 +373,13 @@ def check_shared(visit, capture, repo, remote, full):
         page.click("#preview [data-close]")
     page.check("#recordFields [name=draft]")
     save()
-    page.click("#back")
+    back_to_library(page)
     page.click("[data-language=en]")
     select("resources", "QA resource")
     expect(page.locator("#recordFields [name=draft]")).to_be_checked()
     page.uncheck("#recordFields [name=draft]")
     save()
-    page.click("#back")
+    back_to_library(page)
     select("demos", "pixel-agent")
     page.fill("#recordFields [name=en]", "Agent QA")
     save()
@@ -321,13 +387,13 @@ def check_shared(visit, capture, repo, remote, full):
     if full:
         preview("#studio-focus", "Agent QA", "demo-preview")
         page.click("#preview [data-close]")
-    page.click("#back")
+    back_to_library(page)
     page.click("[data-language=zh]")
     if full:
         select("labs", "RES-2026-001")
         preview(".al-metadata", "RES-2026-001", "research-preview")
         page.click("#preview [data-close]")
-        page.click("#back")
+        back_to_library(page)
     select("labs", "retrieval-evaluation-plan")
     page.click("#settings")
     expect(page.locator("#filePath")).to_contain_text("retrieval-evaluation-plan.md")

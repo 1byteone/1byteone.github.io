@@ -6,6 +6,10 @@ date: "2026-07-29"
 authors: ["me"]
 listing_image: "images/studio-4aa70d2c9e2dd3d801d5f1f1321eb42a.webp"
 cover_alt: "三条传送带合到装订台前，四幅风景挤在同一条带上，书还摊着"
+agent_chapter: operations
+agent_order: 70
+agent_lab: image-capacity
+agent_project: ai-passage-creator
 ---
 
 我把六张配图画成一排，每张先估两秒。拿到三个并行位置，心算四秒能交稿。

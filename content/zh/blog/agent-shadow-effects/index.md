@@ -6,6 +6,10 @@ date: "2026-04-20"
 authors: ["me"]
 listing_image: "images/studio-f01fca3eb69189e5e234ad5b224cb096.webp"
 cover_alt: "红色渔船向码头交付一只木箱，水里的倒影也吊着一只透明的箱子"
+agent_chapter: delivery
+agent_order: 50
+agent_lab: mcp
+agent_project: ai-passage-creator
 ---
 
 编辑只交一次选题，我想收两份答卷。

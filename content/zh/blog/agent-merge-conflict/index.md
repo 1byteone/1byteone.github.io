@@ -6,6 +6,10 @@ date: "2026-09-24"
 authors: ["me"]
 listing_image: "images/studio-5e56ecacb45cd84abeba692a33778960.webp"
 cover_alt: "一枚夹子夹着同一座灯塔的两张照片，一张晴空日落，一张暴雨巨浪"
+agent_chapter: agents
+agent_order: 20
+agent_lab: agents
+agent_project: agricultural-qa-agent
 ---
 
 如果我先看气象站，再看现场记录，七号地是晴天。把两个窗口换个顺序，七号地开始下雨了。

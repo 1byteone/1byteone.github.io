@@ -6,6 +6,10 @@ date: "2026-05-26"
 authors: ["me"]
 listing_image: "images/studio-62429d0c9af73480f084337977cd1a05.webp"
 cover_alt: "并行的两条航道，一边以小帆船为主，另一边多是蓝色货轮"
+agent_chapter: delivery
+agent_order: 60
+agent_lab: compare
+agent_project: ai-passage-creator
 ---
 
 先给自己出一道上线题。

@@ -6,6 +6,10 @@ date: "2026-05-02"
 authors: ["me"]
 listing_image: "images/studio-35fee195edf98ae14f9e208533739e90.webp"
 cover_alt: "稻田里的雨量筒装着水，红色接头从旁边的插座上脱落"
+agent_chapter: tools
+agent_order: 60
+agent_lab: tools
+agent_project: agricultural-qa-agent
 ---
 
 我给田间日报拟了一行模板。

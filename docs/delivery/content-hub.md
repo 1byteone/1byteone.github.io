@@ -4,11 +4,14 @@
 
 ## 编辑入口
 
-运行 `npm run studio` 打开[本机内容工作室](content-studio.md)。七类内容都从这里管理。文章、项目和实验按语言编写，资源、Demo、个人资料和导航用双语表单。下表列出工作室会更新的源文件，方便检查 Git 变更。
+运行 `npm run studio` 打开[本机内容工作室](content-studio.md)。中文区还可维护 Agent 专题与实战实验。文章、项目和实验按语言编写，资源、Demo、个人资料和导航用双语表单。下表列出工作室会更新的源文件，方便检查 Git 变更。
 
 | 要更新的内容 | 唯一编辑入口 | 发布行为 |
 | --- | --- | --- |
 | 文章 | `content/{zh,en}/blog/<slug>/index.md` | 进入目录与主题文章列表。见[写作说明](shared-journal.md)。 |
+| Agent 笔记编排 | `content/zh/blog/agent-*/index.md` | 学习路线、实验与案例关联随文章发布，检索语料取自公开正文。 |
+| 学习路线 | `data/agent_roadmap.yaml` | 调整章节顺序、问题和练习。 |
+| 实战实验 | `data/agent_lab.yaml` | 调整已注册实验的展示内容和所属章节。 |
 | 项目 | `content/{zh,en}/projects/<slug>/index.md` | 进入项目目录和个人档案首页。各主题的项目详情可直接切换。 |
 | 实验、研究、评测 | `content/{zh,en}/ai-lab/{experiments,research,benchmarks}/` | 目录指向同语言的 AI Lab 正文。实验状态与是否发布分别管理。 |
 | 交互 Demo | `data/demos.yaml` | 主题注册 ID 加站内相对目标，按语言生成入口，例如 `?mode=agent#lab`。 |

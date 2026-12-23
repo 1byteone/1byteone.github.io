@@ -5,6 +5,9 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
+import yaml
+
+SOURCE = Path(__file__).resolve().parents[1]
 ROOT = Path("public")
 ORIGIN = "https://1byteone.github.io"
 HOME_ANCHORS = {"hero", "projects", "skills", "experience", "blog", "contact"}
@@ -47,9 +50,15 @@ class Page(HTMLParser):
         self.ids = set()
         self.links = set()
         self.guide_notes = []
+        self.sections = []
+        self.benches = {}
         file = require(path, path)
         if file.exists():
             self.feed(file.read_text(encoding="utf-8"))
+
+    def handle_endtag(self, tag):
+        if tag == "section" and self.sections:
+            self.sections.pop()
 
     def handle_starttag(self, tag, attributes):
         attrs = dict(attributes)
@@ -73,10 +82,19 @@ class Page(HTMLParser):
         self.classes.update(attrs.get("class", "").split())
         if "id" in attrs:
             self.ids.add(attrs["id"])
+        if tag == "section":
+            self.sections.append(attrs.get("id"))
+            if "bench" in attrs.get("class", "").split():
+                if attrs.get("id") in self.benches:
+                    errors.append(f"{self.path}: duplicate experiment {attrs.get('id')}")
+                self.benches[attrs.get("id")] = set()
         if tag == "a" and attrs.get("href"):
-            self.links.add(urljoin(self.base, attrs["href"]))
+            link = urljoin(self.base, attrs["href"])
+            self.links.add(link)
+            if self.sections and self.sections[0] in self.benches:
+                self.benches[self.sections[0]].add(link)
         if tag == "li" and attrs.get("id", "").startswith("agent-"):
-            self.guide_notes.append(attrs["id"])
+            self.guide_notes.append((self.sections[-1] if self.sections else None, attrs["id"]))
         if "data-route-node" in attrs:
             self.nodes[attrs["data-route-node"]] = urlsplit(urljoin(self.base, attrs["href"])).path
         if "data-theme-option" in attrs:
@@ -124,6 +142,28 @@ if any(not doc["paragraphs"] or not all(p.strip() for p in doc["paragraphs"]) fo
     errors.append("Agent corpus contains empty evidence")
 
 
+def agent_assignments(notes):
+    """Use published paths only. An unassigned note still belongs on the guide."""
+    chapters = yaml.safe_load((SOURCE / "data/agent_roadmap.yaml").read_bytes())
+    groups = {c["id"]: [] for c in sorted(chapters, key=lambda c: c["weight"])}
+    labs, projects = {}, {}
+    for route in notes:
+        slug = route.split("/")[1]
+        source = SOURCE / "content/zh" / route / "index.md"
+        meta = yaml.safe_load(source.read_text(encoding="utf-8-sig").split("\n---", 1)[0])
+        if meta.get("agent_lab"):
+            labs[slug] = meta["agent_lab"]
+        if meta.get("agent_project"):
+            projects[slug] = meta["agent_project"]
+        chapter = meta.get("agent_chapter")
+        if chapter:
+            groups[chapter].append((meta.get("agent_order", 99999), slug))
+    if labs != LABS:
+        errors.append("Agent lab catalog disagrees with note front matter")
+    ordered = [(chapter, slug) for chapter, rows in groups.items() for _, slug in sorted(rows)]
+    return projects, ordered
+
+
 def check_journal(home, language):
     lang = "en" if language else "zh"
     manifest = json.loads((ROOT / "journal" / f"{lang}.json").read_text(encoding="utf-8"))
@@ -132,6 +172,7 @@ def check_journal(home, language):
         errors.append(f"{lang}: missing or duplicate journal identities")
     if lang == "zh":
         notes = {item["path"]: item["title"] for item in manifest if item["path"].startswith("blog/agent-")}
+        projects, ordered = agent_assignments(notes)
         indexed = {"blog/" + doc["slug"] + "/": doc["title"] for doc in CORPUS}
         if indexed != notes or len(indexed) != len(CORPUS):
             errors.append("Agent corpus and published journal differ")
@@ -141,20 +182,26 @@ def check_journal(home, language):
             lab = Page(prefix + "agent-lab/")
             if lab.current != {theme} or lab.library != theme:
                 errors.append(f"{lab.path}: incorrect experiment theme")
-            if set(LABS.values()) != {"rag", "tools", "agents", "recovery", "trace", "prompt", "cost", "eval", "inference", "stream", "mcp", "flow", "knowledge", "compare", "dag", "monitor"}:
+            experiments = {"rag", "tools", "agents", "recovery", "trace", "prompt", "cost", "eval", "inference", "stream", "mcp", "flow", "knowledge", "compare", "dag", "monitor",
+                           "memory-scope", "cache-scope", "fair-queue", "image-capacity", "device-freshness", "cover-migration", "wasm-fuel"}
+            if not set(LABS.values()) <= experiments or set(lab.benches) != experiments:
                 errors.append(f"{lab.path}: incomplete experiments")
-            for anchor in set(LABS.values()):
+            for anchor in experiments:
                 if anchor not in lab.ids or ORIGIN + lab.path + "#" + anchor not in guide.links:
                     errors.append(f"{lab.path}: missing guide link or experiment {anchor}")
-            for slug in LABS:
-                if ORIGIN + prefix + f"blog/{slug}/" not in lab.links:
-                    errors.append(f"{lab.path}: missing experiment note {slug}")
-            expected = {route for route in routes if route.startswith("blog/agent-")}
+            for slug, scene in LABS.items():
+                links = lab.benches.get(scene, set())
+                if ORIGIN + prefix + f"blog/{slug}/" not in links:
+                    errors.append(f"{lab.path}#{scene}: missing note {slug}")
+                if slug in projects and ORIGIN + prefix + f"projects/{projects[slug]}/" not in links:
+                    errors.append(f"{lab.path}#{scene}: missing project for {slug}")
             if guide.current != {theme} or guide.library != theme:
                 errors.append(f"{guide.path}: incorrect guide theme")
-            if sorted(guide.guide_notes) != sorted(route.split("/")[1] for route in expected):
+            if sorted(slug for _, slug in guide.guide_notes) != sorted(route.split("/")[1] for route in notes):
                 errors.append(f"{guide.path}: missing, duplicated or unpublished Agent notes")
-            for route in expected:
+            if [entry for entry in guide.guide_notes if entry[0] != "new"] != ordered:
+                errors.append(f"{guide.path}: Agent chapter or reading order disagrees with note front matter")
+            for route in notes:
                 if ORIGIN + prefix + route not in guide.links:
                     errors.append(f"{guide.path}: missing local article link {route}")
         folder = ROOT / prefix.strip("/") / "blog"
@@ -183,8 +230,12 @@ def check_journal(home, language):
             if lang == "zh" and (path == "blog/" or path.startswith("blog/agent-")):
                 anchor = "#" + path.split("/")[1] if path != "blog/" else ""
                 lab_id = LABS.get(anchor[1:])
-                if lab_id and prefix + "agent-lab/#" + lab_id not in markup:
+                hrefs = set(re.findall(r'<a\b[^>]*?\shref=["\x27]?([^"\x27\s>]+)', markup))
+                if lab_id and prefix + "agent-lab/#" + lab_id not in hrefs:
                     errors.append(f"{page}: missing experiment link")
+                project = projects.get(anchor[1:])
+                if project and prefix + f"projects/{project}/" not in hrefs:
+                    errors.append(f"{page}: missing project link {project}")
                 if prefix + "agent-roadmap/" + anchor not in markup:
                     errors.append(f"{page}: missing Agent guide link")
             if theme == "termfolio" and not language:
@@ -194,6 +245,9 @@ def check_journal(home, language):
                 for attr, value in [("current", theme), ("content", path)]:
                     if not re.search(rf'data-theme-{attr}="?{re.escape(value)}"?(?:\s|>)', markup):
                         errors.append(f"{page}: missing {attr}={value}")
+    if lang == "zh":
+        count = len(home.options) + 1
+        print(f"Agent: verified {count * len(LABS)} note/experiment pairs and {count * len(projects)} project links")
     print(f"{lang}: checked {len(routes)} published posts in {len(home.options)} themes plus root")
 
 

@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 
 interface Post {
   id: string
@@ -21,6 +21,13 @@ export default function WritingHeatmap({ posts }: WritingHeatmapProps) {
     y: number
   } | null>(null)
 
+  // Use the same initial calendar in static HTML and React. Only advance the
+  // window to the reader's current date once hydration has finished.
+  const [day, setDay] = useState<string | null>(null)
+  useEffect(() => {
+    setDay(new Date().toISOString().slice(0, 10))
+  }, [])
+
   const { weeks, monthLabels, dateMap, maxCount } = useMemo(() => {
     const dateMap = new Map<string, { count: number; titles: string[] }>()
     posts.forEach((p) => {
@@ -40,21 +47,22 @@ export default function WritingHeatmap({ posts }: WritingHeatmapProps) {
     })
 
     // 最近 26 周（约 6 个月），每周一行、每天一个单元格
-    const today = new Date()
+    const latest = Array.from(dateMap.keys()).sort().at(-1)
+    const today = new Date(day ?? latest ?? "1970-01-01")
     const weeks: string[][] = []
     const startDay = new Date(today)
-    startDay.setDate(today.getDate() - 26 * 7)
+    startDay.setUTCDate(today.getUTCDate() - 25 * 7)
     // 从周日开始对齐
-    startDay.setDate(startDay.getDate() - startDay.getDay())
+    startDay.setUTCDate(startDay.getUTCDate() - startDay.getUTCDay())
 
-    let current = new Date(startDay)
+    const current = new Date(startDay)
     while (current <= today) {
       const week: string[] = []
       for (let d = 0; d < 7; d++) {
         if (current <= today) {
           week.push(current.toISOString().slice(0, 10))
         }
-        current.setDate(current.getDate() + 1)
+        current.setUTCDate(current.getUTCDate() + 1)
       }
       weeks.push(week)
     }
@@ -65,7 +73,7 @@ export default function WritingHeatmap({ posts }: WritingHeatmapProps) {
     let lastMonth = -1
     weeks.forEach((week, wi) => {
       const firstDay = new Date(week[0])
-      const month = firstDay.getMonth()
+      const month = firstDay.getUTCMonth()
       if (month !== lastMonth) {
         monthLabels.push({ label: MONTHS[month], row: wi })
         lastMonth = month
@@ -73,7 +81,7 @@ export default function WritingHeatmap({ posts }: WritingHeatmapProps) {
     })
 
     return { weeks, monthLabels, dateMap, maxCount }
-  }, [posts])
+  }, [posts, day])
 
   const getLevel = (count: number): number => {
     if (count === 0) return 0

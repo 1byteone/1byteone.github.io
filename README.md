@@ -10,11 +10,11 @@ GitHub Pages 只允许 `main` 部署。中英文首页默认展示个人档案�
 
 ## 公共内容管理
 
-**[打开本机内容工作室](docs/delivery/content-studio.md)**。安装依赖后在仓库根目录运行 `npm run studio`，在浏览器里管理文章、项目、实验、资源、Demo、个人资料和公共目录导航。通过素材中心查找图片、设置封面或插入 GIF，通过发布历史比较版本并恢复为本机草稿。预览双语目录与正文，核对变更后按条目发布。
+**[打开本机内容工作室](docs/delivery/content-studio.md)**。安装依赖后在仓库根目录运行 `npm run studio`，在浏览器里管理文章、项目、实验、资源、Demo、个人资料和公共目录导航。中文区还可调整 Agent 学习路线、阅读顺序、实战实验和关联项目。通过素材中心查找图片、设置封面或插入 GIF，通过发布历史比较版本并恢复为本机草稿。预览双语目录与正文，核对变更后按条目发布。
 
 [维护指南](docs/delivery/content-hub.md)说明各类内容的数据源和主题同步范围。查看[内容目录](https://1byteone.github.io/library/)或[英文目录](https://1byteone.github.io/en/library/)。项目和文章详情可保留语言切换主题。
 
-[Agent 实战实验室 4.0](https://1byteone.github.io/agent-lab/) 收录 16 个交互实验，关联 56 篇笔记。可在[笔记知识库](https://1byteone.github.io/agent-lab/#knowledge)检索 63 篇公开原文，拖动节点重排检索流程，查看本页运行记录。默认在浏览器里计算，首次检索按需读取本站语料。可选本机助手支持 Ollama 双模型评测与只读 MCP 调试。[维护说明](docs/delivery/agent-lab.md)包含连接步骤、运行边界和测试方法。
+[Agent 实战实验室 4.1](https://1byteone.github.io/agent-lab/) 收录 23 个交互实验，关联 63 篇笔记。可在[笔记知识库](https://1byteone.github.io/agent-lab/#knowledge)检索 63 篇公开原文，拖动节点重排检索流程，查看本页运行记录。默认在浏览器里计算，首次检索按需读取本站语料。可选本机助手支持 Ollama 双模型评测与只读 MCP 调试。[维护说明](docs/delivery/agent-lab.md)包含连接步骤、运行边界和测试方法。
 
 ## 文章发布
 
@@ -94,7 +94,7 @@ Minimal 子主题共享文章、项目和联系方式。[极简技术博客](htt
 
 主站提供[主题中心](https://1byteone.github.io/theme-center/)和 AI 实验室。工作流还构建 18 个 Hugo 预览、Matthew Trent 镜像和 Termfolio 静态站点。Termfolio 的 Agnes 等服务端 API 仍需 Next.js 服务支持。
 
-完整发布包生成后，运行 `python scripts/verify-theme-pages.py` 可检查双语默认首页、六个历史锚点、主题入口、封面、博客返回链接和镜像资源。仅构建 Hugo 主站时缺少独立预览，无法执行完整验收。
+完整发布包生成后，先安装工作室依赖（含 PyYAML），再运行 `python scripts/verify-theme-pages.py` 可检查双语默认首页、六个历史锚点、主题入口、封面、博客返回链接和镜像资源。校验还会按笔记页头核对学习路线顺序、实验双向链接和项目案例。仅构建 Hugo 主站时缺少独立预览，无法执行完整验收。
 
 Minimal 五个子主题的实现方案与验收矩阵见 [`docs/design/MINIMAL_FAMILY_PLAN.md`](docs/design/MINIMAL_FAMILY_PLAN.md)。
 

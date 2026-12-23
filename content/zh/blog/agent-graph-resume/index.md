@@ -6,6 +6,9 @@ date: "2026-09-21"
 authors: ["me"]
 listing_image: "images/studio-edd51efab2d8553293e6c57105dcf473.webp"
 cover_alt: "纸带绕成两环，经过同一道审批门两次，抽屉里只留下一次确认"
+agent_chapter: agents
+agent_order: 60
+agent_lab: flow
 ---
 
 我想做一个很平常的功能。编辑没选好标题，先关掉网页。过一阵子重新打开，选中 A，接着生成大纲。

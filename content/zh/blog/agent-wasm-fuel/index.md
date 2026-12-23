@@ -6,6 +6,10 @@ date: "2026-07-16"
 authors: ["me"]
 listing_image: "images/studio-915d5537deac7c72d604dddb4d667827.webp"
 cover_alt: "计量表指针落入红区，41 号票已打勾出机，42 号票停在红色挡杆旁"
+agent_chapter: tools
+agent_order: 70
+agent_lab: wasm-fuel
+agent_project: ecommerce-rag-search
 ---
 
 八行库存流水，每行两件，一共十六件。要是换成八十行，助手回一句“没有记录”，我会先去查筛选条件。

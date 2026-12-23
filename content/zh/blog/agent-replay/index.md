@@ -6,6 +6,10 @@ date: "2026-12-12"
 authors: ["me"]
 listing_image: "images/studio-ff9b7d9bae98797185177d22299c9a12.webp"
 cover_alt: "第 8 帧正补入第 7 帧后的空位，第 9 帧在门后等待，破损帧单独存放"
+agent_chapter: architecture
+agent_order: 100
+agent_lab: flow
+agent_project: ai-passage-creator
 ---
 
 一份大纲，星期五写到一半。周一重新打开，系统已经升级。编辑最不想听见的一句话大概是“请重新生成”。

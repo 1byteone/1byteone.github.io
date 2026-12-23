@@ -6,6 +6,9 @@ date: "2026-08-04"
 authors: ["me"]
 listing_image: "images/studio-cd3d6992e2e66c058f2a6e169546b583.webp"
 cover_alt: "两路检索都送来第 7 页，三个位置被 7、9、7 占满，第 8 页落在外面"
+agent_chapter: agents
+agent_order: 10
+agent_lab: agents
 ---
 
 给一篇技术复盘找依据时，我想把活拆开。一边读项目档案，一边查实验记录，最后汇到同一份提纲里。听起来很适合并行。可要是两边都引用了同一段，写作者究竟多得到了什么？

@@ -1,6 +1,6 @@
-# Agent 实战实验室 4.0
+# Agent 实战实验室 4.1
 
-[打开实验室](https://1byteone.github.io/agent-lab/)。16 个实验共用同一份中文内容，关联 56 篇笔记。知识库独立收录 63 篇已发布的中文 Agent 工程笔记，实验关联只决定文章回跳位置。切换主题时只保留实验编号，编辑过的 JSON、调度步骤和回执都留在当前页面内存中。没有脚本时可以阅读问题、结论和原文。
+[打开实验室](https://1byteone.github.io/agent-lab/)。23 个实验共用同一份中文内容，关联 63 篇笔记。知识库独立收录 63 篇已发布的中文 Agent 工程笔记，实验关联只决定文章回跳位置。切换主题时只保留实验编号，编辑过的 JSON、调度步骤和回执都留在当前页面内存中。没有脚本时可以阅读问题、结论和原文。
 
 | 地址片段 | 操作 | 应观察到的结果 |
 | --- | --- | --- |
@@ -21,6 +21,20 @@
 | [#dag](https://1byteone.github.io/agent-lab/#dag) | 选择先过滤，单步后运行整图。再点截断、筛选连回上游 | 第一次交稿引用 B，连回上游后报环。移除新连线可以复跑 |
 | [#monitor](https://1byteone.github.io/agent-lab/#monitor) | 停止一次流式输出，再按状态筛选，导出 JSON | 「已停止」与「失败」分开。清空按钮清除整页记录，复位只重置筛选 |
 
+## 4.1 工程演练
+
+这七项均使用浏览器内的固定样本。调整参数即时更新结果，点击运行才记入本页监控。复位时不会增加记录。
+
+| 实验 | 试一试 | 核对结果 |
+| --- | --- | --- |
+| [偏好继承](https://1byteone.github.io/agent-lab/#memory-scope) | 七号改成正式，默认改成简短，再撤销七号覆盖 | 继承最新默认会变成简短，固定快照回到平实 |
+| [缓存隔离](https://1byteone.github.io/agent-lab/#cache-scope) | 保持转出，依次选择四种缓存键 | 四次查询中的错误数依次为 3、2、1、0 |
+| [公平排队](https://1byteone.github.io/agent-lab/#fair-queue) | 甲交八篇，第一篇改成八秒 | 顺序取稿时乙等十五秒，轮流取稿等八秒 |
+| [配图调度](https://1byteone.github.io/agent-lab/#image-capacity) | 三篇按 4、1、1 分图，A 从三个名额减到两个 | 八秒一起交稿变成第 10、12、12 秒分别交稿 |
+| [设备时效](https://1byteone.github.io/agent-lab/#device-freshness) | 对比整组覆盖、后到覆盖、按采集时间 | 六种顺序分别通过 0、3、6 种，时间戳按属性显示 |
+| [封面迁移](https://1byteone.github.io/agent-lab/#cover-migration) | 旧版写入帆船，先只补空值，再重读核对 | 编号始终全满，分歧从一份变为零 |
+| [执行预算](https://1byteone.github.io/agent-lab/#wasm-fuel) | 500 格先算 41 行，再算 42 行 | 先返回 82 件，随后中断留空。使用笔记里的固定循环估算式，浏览器不运行 Wasmtime |
+
 ## 从笔记到运行记录
 
 **笔记检索**　Hugo 从已发布的中文 `agent-*` 文章提取正文段落，生成 `/catalog/agent-corpus.json`。当前共 729 段，第一次检索才下载，同一页面复用内存索引。浏览器按相邻两个汉字及英文术语切分，用 BM25 计算相关分，标题命中加权，每篇最多展示一段。搜不到时尝试原文用词。此处没有向量检索和语义重排。
@@ -31,7 +45,7 @@
 
 **画布**　固定的六个节点复用田间检索样本，按依赖执行。点两个节点增删有向边，方向键移动焦点所在节点，Esc 取消选点。移动仅调整位置，改线或改条件会清空执行进度。重叠时退回原位。提交前检查连线和环，交稿时还会检查地区、年份及条数。画布不调用外部工作流服务。
 
-**运行口径**　监控记录实验 09 至 15 的运行、发现工具和读取模型列表。只保留本页最近 50 次操作，切换实验会中止未完成的请求。一次批量评测计一条，单步执行每点一次计一条。完成表示操作正常结束，答题正确性另看评测。P95 取筛选后已结束操作按耗时升序的第 `ceil(0.95 × n)` 项，含停止和失败。平均首段只统计收到正文的操作。正文块数与模型报告的输出 Token 分开记录，缺少报告显示为横线。导出仅含筛选后的计数、耗时、序号、操作、来源和状态，不含问题、回答、模型名或配对码。实验 08 的评测报告另含模板和题目。
+**运行口径**　监控记录实验 09 至 15 的运行、发现工具、读取模型列表，以及 17 至 23 的手动运行。只保留本页最近 50 次操作，切换实验会中止未完成的请求。一次批量评测计一条，单步执行每点一次计一条。完成表示操作正常结束，答题正确性另看评测。P95 取筛选后已结束操作按耗时升序的第 `ceil(0.95 × n)` 项，含停止和失败。平均首段只统计收到正文的操作。正文块数与模型报告的输出 Token 分开记录，缺少报告显示为横线。导出仅含筛选后的计数、耗时、序号、操作、来源和状态，不含问题、回答、模型名或配对码。实验 08 的评测报告另含模板和题目。
 
 ## 接入本机
 
@@ -58,10 +72,10 @@
 
 ## 维护与验证
 
-- 在 `data/agent_lab.yaml` 维护场景、专题章节和文章 slug。标题从已发布文章获取，每篇笔记只归属一个实验。下架的文章在构建时跳过并给出警告。
+- 在[本机工作室](content-studio.md)选择「实战实验」维护场景文案和所属路线。文章页头的 `agent_lab` 指定实验，`agent_project` 指向案例，可分别留空。实验面板只展示公开文章和对应项目。未知关联会阻止构建。
 - Hugo 生成专题和独立主题的页面，向 `catalog/agent-lab.json` 输出文章到实验的映射。Termfolio 在服务端读取映射，拼接带主题前缀的返回地址。英文目录链接到同一主题的中文实验室。
-- `static/js/agent-lab/` 下的 `core.js` 与 `analysis.js` 负责计算，`ui.js` 和 `workbench.js` 处理表单，共用 `render.js`。`flow.js` 负责工作流，`knowledge.js` 和 `research.js` 负责检索与同题评测，`dag.js` 负责画布和拓扑执行，`monitor.js` 管理本页记录，`console.js` 处理新实验的交互，`runtime.js` 负责协议与流解析，`station.js` 提供可下载的本机助手和只读样本。用 Node 22 运行 `node --test scripts/validation/agent-*.test.mjs`。
-- 完成 Pages 的主题构建和独立导出后，运行 `python scripts/verify-theme-pages.py` 检查链接，运行 `python scripts/validation/check-journal.py` 验证触控、异常输入、复位、切换主题和文章回跳。
+- `static/js/agent-lab/` 下的 `fieldwork.js` 负责 4.1 的七项工程演练，`core.js` 与 `analysis.js` 负责基础计算，`ui.js` 和 `workbench.js` 处理表单，共用 `render.js`。`flow.js` 负责工作流，`knowledge.js` 和 `research.js` 负责检索与同题评测，`dag.js` 负责画布和拓扑执行，`monitor.js` 管理本页记录，`console.js` 处理新实验的交互，`runtime.js` 负责协议与流解析，`station.js` 提供可下载的本机助手和只读样本。用 Node 22 运行 `node --test scripts/validation/agent-*.test.mjs`。
+- 完成 Pages 的主题构建和独立导出后，在已安装 PyYAML 的工作室环境运行 `python scripts/verify-theme-pages.py`，逐主题比对笔记页头、章节顺序、实验内的原文链接和项目入口，运行 `python scripts/validation/check-journal.py` 验证触控、异常输入、复位、切换主题和文章回跳。
 
 ## 主图
 

@@ -6,6 +6,10 @@ date: "2026-09-09"
 authors: ["me"]
 listing_image: "images/studio-f480f0589fe80bba22c6863a80061dee.webp"
 cover_alt: "大纲已经成束送达，摊开的正文还缺一块拼图"
+agent_chapter: agents
+agent_order: 30
+agent_lab: agents
+agent_project: ai-passage-creator
 ---
 
 我给大纲起了个特别短的名字，叫“起因、复盘”。模拟断线重连时，编辑器里多了一个词。

@@ -6,6 +6,10 @@ date: "2026-10-08"
 authors: ["me"]
 listing_image: "images/studio-dd67c1b7d2ea4b9135039187b4410fdb.webp"
 cover_alt: "同一台设备的两张记录单分别显示信号采于 10:01、电量采于 10:02"
+agent_chapter: tools
+agent_order: 50
+agent_lab: device-freshness
+agent_project: zznursing
 ---
 
 如果设备查询助手回答“10 点 02 分，电量 70，信号 9”，你会觉得这两个数是在同一刻读到的吗？

@@ -5,7 +5,7 @@ import re
 LABS = ("experiments", "research", "benchmarks")
 SLUG = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 KEY = re.compile(rf"(?:zh|en)/(?:blog|projects|ai-lab/(?:{'|'.join(LABS)}))/{SLUG}"
-                 rf"|shared/(?:(?:resources|demos)/{SLUG}|site/(?:profile|navigation))")
+                 rf"|shared/(?:(?:resources|demos|routes|scenes)/{SLUG}|site/(?:profile|navigation))")
 RESERVED = re.compile(r"(?:con|prn|nul|aux|com[0-9]|lpt[0-9]|page|index|tags)$")
 
 

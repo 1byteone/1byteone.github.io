@@ -6,6 +6,10 @@ date: "2026-06-03"
 authors: ["me"]
 listing_image: "images/studio-513a8d88d6361ed9a3316c7cb68f13ae.webp"
 cover_alt: "风暴中带火漆的信封已穿过投递口，旁边的打孔机停在半截纸带上"
+agent_chapter: architecture
+agent_order: 30
+agent_lab: recovery
+agent_project: ai-passage-creator
 ---
 
 我想给写作助手加一个小功能。编辑离开页面以后，大纲准备好了就提醒他回来确认。

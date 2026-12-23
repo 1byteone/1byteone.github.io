@@ -6,6 +6,10 @@ date: "2026-11-30"
 authors: ["me"]
 listing_image: "images/studio-12518255ce77e897dc6b5f2de22f51d4.webp"
 cover_alt: "单格货架里的一件包裹打了勾，旁边九格货架里只有一件打勾"
+agent_chapter: delivery
+agent_order: 10
+agent_lab: compare
+agent_project: ecommerce-rag-search
 ---
 
 这道题我给自己留了一个陷阱。把十笔已处理的库存流水交给查数助手，标准答案写成 55.56%。它要是也答 55.56%，我能打勾吗？

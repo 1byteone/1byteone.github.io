@@ -6,6 +6,10 @@ date: "2026-03-19"
 authors: ["me"]
 listing_image: "images/studio-bf0fbcc377d39ca4a720fad2ce807ec5.webp"
 cover_alt: "三格黄铜模板下印了两张相同的山景，第三张空白被红笔圈出"
+agent_chapter: basics
+agent_order: 40
+agent_lab: stream
+agent_project: ai-passage-creator
 ---
 
 假如选题是春耕，写作助手给出三张卡片。

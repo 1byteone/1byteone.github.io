@@ -6,6 +6,9 @@ date: "2026-06-18"
 authors: ["me"]
 listing_image: "images/studio-6cc770bba966a112078917becff96f29.webp"
 cover_alt: "载着水稻手册的小车在环形轨道上被挡住，沙漏旁的预报站还在等结果"
+agent_chapter: basics
+agent_order: 50
+agent_lab: cost
 ---
 
 任务很小，查一段手册，再取一份当地预报。第一轮找到了手册，第二轮计划器又写下“查手册”。假如两次都返回成功，我该让它继续吗？

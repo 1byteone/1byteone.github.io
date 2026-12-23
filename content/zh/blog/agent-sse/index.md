@@ -6,6 +6,10 @@ date: "2026-09-12"
 authors: ["me"]
 listing_image: "images/studio-d8c2d92d8743854bdaaefde2096a7e34.webp"
 cover_alt: "旧红线已经拔下，收线钩却伸向了仍在亮灯的新连接"
+agent_chapter: architecture
+agent_order: 60
+agent_lab: trace
+agent_project: ai-passage-creator
 ---
 
 我把写作进度推送的代码缩到只剩三次操作。先不用浏览器，连网络也不需要。

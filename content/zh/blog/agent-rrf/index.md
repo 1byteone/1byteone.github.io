@@ -6,6 +6,10 @@ date: "2026-04-17"
 authors: ["me"]
 listing_image: "images/studio-a016aa1b3d7ab8432c19333b1c961b6f.webp"
 cover_alt: "放大镜下第一列卡片依次为 A、A、B，右侧另一路也找到了 B"
+agent_chapter: rag
+agent_order: 30
+agent_lab: rag
+agent_project: agricultural-qa-agent
 ---
 
 这次最有用的输出只有一行。

@@ -98,6 +98,8 @@ class Preview:
 
     def build(self, key, files, theme=None):
         lang, kind, slug = parts(key)
+        if kind in ("routes", "scenes"):
+            require(theme in (None, "zh"), "工程专题仅提供中文预览。")
         if lang == "shared":
             require(theme in (None, "zh", "en"), "请选择中文或英文目录。")
             lang, theme = theme or "zh", None
@@ -155,7 +157,18 @@ class Preview:
             _, kind, slug = parts(key)
             folders = ["en"] if lang == "en" else []
             focus = None
-            if shared:
+            if kind in ("routes", "scenes"):
+                section = "agent-roadmap" if kind == "routes" else "agent-lab"
+                page = output / section / "index.html"
+                focus = "#" + slug
+                require(page.is_file(), "未生成专题页面。")
+                html = BeautifulSoup(page.read_bytes(), "html.parser", from_encoding="utf8")
+                block = html.find("section", id=slug)
+                records = yaml.safe_load((base / self.store.source(key).relative_to(repo)).read_bytes())
+                row = next(r for r in records if r["id"] == slug)
+                title = block.h2.get_text() if block and block.h2 else ""
+                require(title.split() == row["question"].split(), "专题预览与编辑内容不一致。")
+            elif shared:
                 row = verify_catalog(base, kind, slug)
                 page = output.joinpath(*folders, "library", "index.html")
                 if kind == "site":

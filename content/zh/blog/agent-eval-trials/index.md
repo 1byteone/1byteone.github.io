@@ -6,6 +6,10 @@ date: "2026-10-02"
 authors: ["me"]
 listing_image: "images/studio-82d5a0759d199581ed4c9d13f0f93fd9.webp"
 cover_alt: "两张九宫格各有六个绿点，左边第三行全红，右边第三列全红"
+agent_chapter: delivery
+agent_order: 30
+agent_lab: eval
+agent_project: agricultural-qa-agent
 ---
 
 把封面右边那张卡旋转九十度，红点就能从一列变成一行。红点还是三个，轮到用户来用，区别可就大了。

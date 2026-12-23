@@ -1,106 +1,43 @@
-# 从上到下为建议阅读顺序。文章信息取自已发布的中文博客。
+# 章节按 weight 升序排列，文章归属与阅读顺序由笔记页头维护。
 - id: basics
+  weight: 10
   title: 基础开发
   question: 农户说「叶子黄了」，先追问，还是先查资料？
   intro: 在 CropWise 里，只加上「今天」两个字，同一个病害问题就可能跑去查天气。先把第一轮对话走对，再看第二轮能不能纠正第一轮。
   exercise: 取一条真实提问，分别给它加上时间、否定和更正。写下你希望系统下一步做什么，再把四句话交给同一个路由器。
-  notes:
-    - agent-intake
-    - agent-routing
-    - agent-skill-routing
-    - agent-title-validation
-    - agent-loop-budget
-    - agent-memory
-    - agent-spring-window
-    - agent-memory-scope
-    - agent-eval
 - id: rag
+  weight: 20
   title: RAG 检索
   question: 明明搜到了，答案怎么还引错了手册？
   intro: 我把一次问答拆开，沿着文档编号往回查。索引里有没有，改写后还剩哪些条件，合并排名时算了几票，到了回答里又丢了哪句话？
   exercise: 准备两份都写着「仅供示例」的手册，限定其中一份的地区。记录原始查询、候选文档编号和最终引用页，找出第一次偏离的地方。
-  notes:
-    - agent-index-coverage
-    - agent-rewrite-filters
-    - agent-rrf
-    - agent-citation
-    - agent-context-receipt
-    - agent-eval-diff
-    - agent-eval-gate
 - id: tools
+  weight: 30
   title: 工具调用
   question: 工具返回了 0，页面该显示什么？
   intro: 雨量为零、设备断线、读数过期，在田间日报里是三种情况。沿着工具发现、参数校验和结果处理走一遍，最后再试一次会改库存的请求。
   exercise: 给同一个天气工具写三条契约测试，分别返回零雨量、缺失值和过期读数。逐条检查日报里用户实际看到的句子。
-  notes:
-    - agent-tool-contract
-    - agent-empty-cursor
-    - agent-mcp-arguments
-    - agent-tool-context
-    - agent-device-freshness
-    - agent-weather-fallback
-    - agent-wasm-fuel
-    - agent-write-replay
 - id: agents
+  weight: 40
   title: 多智能体
   question: 两个分支交回来两份材料，能算两份证据吗？
   intro: 查手册和查天气可以并行，合并结果却很费心。这里从重复和矛盾的证据读起，再看其中一个分支超时、用户改口或编辑重新审批时，哪些工作还能沿用。
   exercise: 让一个分支成功，另一个分支第一次超时。恢复后核对两个分支各调用了几次，再把作物从水稻改成玉米，检查引用有没有跟着换。
-  notes:
-    - agent-parallel-evidence
-    - agent-merge-conflict
-    - agent-a2a-artifacts
-    - agent-pending-writes
-    - agent-checkpoint-fork
-    - agent-graph-resume
-    - agent-review-revision
-    - agent-budget-reservation
 - id: architecture
+  weight: 50
   title: 架构设计
   question: 编辑点了确认，谁负责让这篇稿子继续写下去？
   intro: 沿着灵犀写作里的一次确认，从数据库事务走到任务投递、模型网关和 SSE 连接。把进程停在每个交接点，看重启后手里还剩哪些凭据。
   exercise: 画出确认、入队、生成、回执四步时序图。在每两步之间标出一次宕机，写清由谁重试、用什么标识查重、读哪条记录判断结果。
-  notes:
-    - agent-confirm
-    - agent-dispatch-gap
-    - agent-resume-receipt
-    - agent-worker-handover
-    - agent-gateway-stream
-    - agent-sse
-    - agent-cancel-worker
-    - agent-memory-rebuild
-    - agent-cache-scope
-    - agent-replay
 - id: operations
+  weight: 60
   title: 生产运维
   question: 接口很快，编辑为什么还在等第一个字？
   intro: 我先找编辑真正开始等待的时刻，再顺着队列、线程池和网关往下量。监控里看不到失败时，还得回过头查一下指标标签和采样规则。
   exercise: 给一批任务记录提交、出队、首字和完成时间，按租户拆开看。再模拟一次 429，算算剩下的时间够不够重试。
-  notes:
-    - agent-latency
-    - agent-async-observation
-    - agent-meter-tags
-    - agent-trace-sampling
-    - agent-caller-runs
-    - agent-fair-queue
-    - agent-image-capacity
-    - agent-retry-window
-    - agent-readiness
-    - agent-cache-bill
 - id: delivery
+  weight: 70
   title: 企业交付
   question: 结果好看了，今天能给所有人用吗？
   intro: 先弄清成功率的分母和一稿被选中的成本，再给新版本分流。最后用一次封面迁移和一次恢复演练，检查老稿件还能不能原样打开。
   exercise: 用同一批稿件比较两个版本，分别列出短稿和长稿的采纳成本。写下一条停止放量的条件，再挑一篇旧稿验证回滚后的正文和封面。
-  notes:
-    - agent-stock-denominator
-    - agent-grader-calibration
-    - agent-eval-trials
-    - agent-accepted-cost
-    - agent-shadow-effects
-    - agent-canary-mix
-    - agent-sticky-rollout
-    - agent-rollout
-    - agent-publishing-harness
-    - agent-cover-migration
-    - agent-restore-drill

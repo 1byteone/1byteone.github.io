@@ -6,6 +6,10 @@ date: "2026-09-06"
 authors: ["me"]
 listing_image: "images/studio-7c0deb65b683d34f58c01cd8ce43a959.webp"
 cover_alt: "稻作手册翻起一角，带一对空引号的红签后露出雨云和风向标"
+agent_chapter: tools
+agent_order: 20
+agent_lab: mcp
+agent_project: agricultural-qa-agent
 ---
 
 我给农事助手准备了两个工具，查手册的叫 `read_manual`，查天气的叫 `check_weather`。跑完工具发现，实验结果里只有前一个名字，旁边还写着 `complete=True`。

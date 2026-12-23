@@ -1,0 +1,32 @@
+{{ if eq .id "memory-scope" }}
+  <label>七号稿的临时语气<select name="temporary"><option>正式</option><option>亲切</option><option>简短</option></select></label>
+  <label>修改作者默认语气<select name="updated"><option>简短</option><option>平实</option><option>亲切</option></select></label>
+  <label>撤销时<select name="policy"><option value="current">继承最新默认</option><option value="snapshot">取打开时的快照</option></select></label>
+{{ else if eq .id "cache-scope" }}
+  <p>固定查询 · 待审稿，第 1 页，每页 10 条</p>
+  <label>缓存键包含<select name="scope"><option value="filter">仅筛选条件</option><option value="desk">加工作区</option><option value="reader">加工作区与读者</option><option value="version">再加权限版本</option></select></label>
+  <label class="lab-check"><input type="checkbox" name="transfer" checked>最后转出甲 7 的稿件</label>
+{{ else if eq .id "fair-queue" }}
+  <label>甲部一次提交<select name="count"><option>8</option><option>2</option><option>4</option><option>12</option></select></label>
+  <label>甲部第一篇耗时<select name="seconds"><option value="1">1 秒</option><option value="4">4 秒</option><option value="8">8 秒</option></select></label>
+  <p>乙部提交一篇。除甲部第一篇外，每篇耗时 1 秒。</p>
+{{ else if eq .id "image-capacity" }}
+  <label>每篇六张图 · A / B / C<select name="mix"><option value="4">4 / 1 / 1</option><option value="2">2 / 2 / 2</option><option value="6">6 / 0 / 0</option></select></label>
+  <label>同时交稿<select name="count"><option>3</option><option>1</option><option>2</option></select></label>
+  <label>A 每轮最多处理几篇<select name="slots"><option>2</option><option>1</option><option>3</option></select></label>
+  <p>B 和 C 各有三个名额。合并耗时忽略不计。</p>
+{{ else if eq .id "device-freshness" }}
+  <label>覆盖方式<select name="strategy"><option value="arrival">每个属性取后到值</option><option value="device">按设备整组覆盖</option><option value="time">每个属性取最新采集值</option></select></label>
+  <label>消息到达顺序<select name="sequence">
+    <option>201</option><option>012</option><option>021</option><option>102</option><option>120</option><option>210</option>
+  </select></label>
+  <p>数字代表 10 点过几分。201 表示第 2 分钟的消息最先到。</p>
+{{ else if eq .id "cover-migration" }}
+  <label>回填后旧版写入<select name="cover"><option>帆船</option><option>港口</option><option>灯塔</option></select></label>
+  <label>后续操作<select name="repair"><option value="empty">只补空编号</option><option value="stale">用旧清单核对地址再更新</option><option value="fresh">停旧写入，重读地址再更新</option></select></label>
+  <p>模拟地址稳定且唯一的素材表。旧服务退场前以地址列为准。</p>
+{{ else if eq .id "wasm-fuel" }}
+  <label>流水行数<input type="number" name="count" min="0" max="10000" step="1" value="42" required></label>
+  <label>本次 fuel<input type="number" name="budget" min="0" max="200000" step="1" value="500" required></label>
+  <p>建议对照 8、41、42、80 行。每批独立计算，fuel 不能换算成毫秒。</p>
+{{ end }}

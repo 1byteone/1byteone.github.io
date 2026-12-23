@@ -26,9 +26,9 @@
   <main>
     <div class="lab-hero">
       <div>
-        <span class="lib-kicker">FIELD LAB &nbsp; / &nbsp; 4.0</span>
+        <span class="lib-kicker">FIELD LAB &nbsp; / &nbsp; 4.1</span>
         <h1>{{ .page.Title }}</h1>
-        <p>从真实笔记里找证据，让两个模型答同一道题。重连检索流程，再看每次运行的记录。</p>
+        <p>{{ len .model.experiments }} 个实验，从一次不该命中的缓存，到一张时间对不上的设备卡片。改一个条件，看看哪一步开始出错。</p>
       </div>
       <img src="{{ "media/agent-lab/signal-room.webp" | relURL }}" width="1902" height="827" alt="海岸铁路信号室的窗台上，放大镜压着稻叶索引卡，旁边是雨量计、电报机和信封" fetchpriority="high">
     </div>
@@ -42,12 +42,17 @@
     <noscript>启用 JavaScript 可动手操作。下方仍可阅读实验说明、结论和项目笔记。</noscript>
     {{ range $i, $lab := .model.experiments }}
       <section id="{{ .id }}" class="bench" tabindex="-1" aria-labelledby="{{ .id }}-title">
+        <a class="lab-back" href="#experiments">↑ 选择实验</a>
         <div class="lib-kicker">{{ printf "%02d" (add 1 $i) }} / {{ .project }} · {{ .title }}</div>
         <h2 id="{{ .id }}-title">{{ .question }}</h2>
         <p>{{ .intro }}</p>
         <div class="lab-work" hidden>
           <form autocomplete="off" aria-label="{{ .title }}参数">
-            {{ partial (printf "agent-lab/%s.html" .id) . }}
+            {{ if in (slice "memory-scope" "cache-scope" "fair-queue" "image-capacity" "device-freshness" "cover-migration" "wasm-fuel") .id }}
+              {{ partial "agent-lab/fieldwork.html" . }}
+            {{ else }}
+              {{ partial (printf "agent-lab/%s.html" .id) . }}
+            {{ end }}
             <div class="lab-actions">
               <button type="submit">{{ .action }}</button>
               {{ if eq .id "tools" }}<button type="button" data-all>跑 10 组样例</button>{{ end }}
@@ -69,6 +74,15 @@
           {{ range .posts }}
             <a href="{{ $home }}{{ strings.TrimPrefix .Site.Home.RelPermalink .RelPermalink }}">{{ .Title }} <span aria-hidden="true">↗</span></a>
           {{ end }}
+          {{ $projects := slice }}
+          {{ range .posts }}{{ with .Params.agent_project }}
+            {{ if not (in $projects .) }}
+              {{ $projects = $projects | append . }}
+              {{ with $.page.Site.GetPage (printf "/projects/%s" .) }}
+                <a href="{{ $home }}projects/{{ .File.ContentBaseName }}/">项目案例 · {{ .Title }} ↗</a>
+              {{ end }}
+            {{ end }}
+          {{ end }}{{ end }}
           <a href="{{ $home }}agent-roadmap/#{{ .chapter }}">查看这条学习路线 →</a>
         </div>
       </section>

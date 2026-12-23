@@ -74,6 +74,9 @@ for (const dialog of document.querySelectorAll('dialog')) {
 const shared = key => key.startsWith('shared/');
 const lab = key => key.includes('/ai-lab/');
 const labLabels = {experiments: '实验', research: '研究', benchmarks: '评测'};
+const isAgent = key => key.startsWith('zh/blog/agent-');
+const agentRecord = kind => ['routes', 'scenes'].includes(kind);
+const agentTabs = ['agent', 'routes', 'scenes'];
 const filters = {
   all: ['全部', () => true],
   blog: ['文章', row => row.key.includes('/blog/')],
@@ -83,6 +86,9 @@ const filters = {
   demos: ['Demo', row => row.kind === 'demos'],
   profile: ['个人资料', row => row.kind === 'profile'],
   navigation: ['导航', row => row.kind === 'navigation'],
+  agent: ['Agent 笔记', row => isAgent(row.key)],
+  routes: ['学习路线', row => row.kind === 'routes'],
+  scenes: ['实战实验', row => row.kind === 'scenes'],
   drafts: ['草稿', row => row.rev || row.sourceDraft],
 };
 for (const [id, [name]] of Object.entries(filters)) {
@@ -95,20 +101,41 @@ for (const [id, [name]] of Object.entries(filters)) {
 
 function showRows() {
   if (!library) return;
-  const rows = library.rows.filter(row => shared(row.key) || row.key.startsWith(language + '/'));
+  if (language === 'en' && agentTabs.includes(tab)) tab = 'all';
+  const rows = library.rows.filter(row => shared(row.key) ? language === 'zh' || !agentRecord(row.kind)
+    : row.key.startsWith(language + '/'));
+  const notes = rows.filter(filters.agent[1]);
+  $('routePanel').hidden = tab !== 'agent';
+  $('order').hidden = agentTabs.includes(tab);
+  $('routeCount').textContent = notes.length + ' 篇笔记 · ' + notes.filter(r => r.agent_lab).length + ' 篇已关联实验';
+  const {agent_chapter: chapters, agent_lab: labs, agent_project: projects} = library.agent;
+  const chapterOrder = [...Object.keys(chapters), ''];
+  const related = r => [chapters[r.agent_chapter], labs[r.agent_lab], projects[r.agent_project]];
   const titleOf = row => language === 'en' && row.title_en || row.title || row.key.split('/').at(-1);
   press('language', 'language', language);
   press('tabs', 'tab', tab);
   for (const button of $('tabs').children) {
+    button.hidden = language === 'en' && agentTabs.includes(button.dataset.tab);
     button.lastChild.textContent = rows.filter(filters[button.dataset.tab][1]).length;
   }
   const terms = $('search').value.trim().toLowerCase().split(/\s+/);
   const items = rows.filter(filters[tab][1]).filter(row => {
-    const text = [row.title, row.title_en, row.key, ...row.tags].join(' ').toLowerCase();
+    if (tab === 'agent') {
+      const route = $('routeFilter').value;
+      if (route === 'unlinked' ? row.agent_lab : route && (row.agent_chapter || 'new') !== route) return false;
+    }
+    const text = [row.title, row.title_en, row.key, ...row.tags, ...related(row)].join(' ').toLowerCase();
     return terms.every(term => text.includes(term));
   });
-  if ($('order').value === 'old') items.reverse();
-  if ($('order').value === 'title') items.sort((a, b) => titleOf(a).localeCompare(titleOf(b), language));
+  if (tab === 'agent') items.sort((a, b) => chapterOrder.indexOf(a.agent_chapter) - chapterOrder.indexOf(b.agent_chapter)
+    || a.agent_order - b.agent_order || (a.key < b.key ? -1 : 1));
+  else if (tab === 'routes') items.sort((a, b) => a.weight - b.weight);
+  else if (tab === 'scenes') {
+    const ids = Object.keys(labs);
+    items.sort((a, b) => ids.indexOf(a.tags[0]) - ids.indexOf(b.tags[0]));
+  }
+  else if ($('order').value === 'old') items.reverse();
+  else if ($('order').value === 'title') items.sort((a, b) => titleOf(a).localeCompare(titleOf(b), language));
   const total = Math.max(1, Math.ceil(items.length / perPage));
   page = Math.min(total, Math.max(1, page));
   $('prev').disabled = page === 1;
@@ -122,14 +149,16 @@ function showRows() {
     const button = element('button', '', 'row');
     button.title = titleOf(row) + ' · ' + row.key;
     const name = element('span', '', 'name');
-    name.append(element('span', label, 'kind ' + (kind === 'projects' ? 'project' : kind)),
+    const badge = tab === 'agent' ? (chapters[row.agent_chapter] || '待编排') + ' · ' + row.agent_order : label;
+    name.append(element('span', badge, 'kind ' + (kind === 'projects' ? 'project' : kind)),
       element('strong', titleOf(row)));
     const labels = element('span', '', 'labels');
-    for (const tag of row.tags.filter(Boolean).slice(0, 3)) labels.append(element('span', tag, 'tag'));
+    const tags = tab === 'agent' ? related(row).slice(1) : row.tags;
+    for (const tag of tags.filter(Boolean).slice(0, 3)) labels.append(element('span', tag, 'tag'));
     const draft = filters.drafts[1](row);
     const state = row.conflict ? '有冲突' : row.rev ? '本地草稿' : row.hidden ? '已隐藏' : draft ? '源稿' : '已收录';
     button.append(name, labels, element('span', state, 'state' + (row.conflict ? ' bad' : draft ? ' draft' : '')),
-      element('span', row.date || '中英共用', 'date'), element('span', '→', 'arrow'));
+      element('span', row.weight ? '顺序 ' + row.weight : row.date || (row.kind === 'scenes' ? '中文' : '中英共用'), 'date'), element('span', '→', 'arrow'));
     button.onclick = () => run(() => openDoc(row.key));
     $('rows').append(button);
   }
@@ -137,6 +166,9 @@ function showRows() {
 
 async function refresh() {
   library = await api('library');
+  const selectedRoute = $('routeFilter').value;
+  fillChoices('routeFilter', '全部路线', {...library.agent.agent_chapter, new: '待编排', unlinked: '未关联实验'}, selectedRoute);
+  $('routeFilter').onchange = filter;
   $('branch').textContent = [library.branch || library.head.slice(0, 8), library.workspace].filter(Boolean).join(' / ');
   showRows();
 }
@@ -150,6 +182,9 @@ for (const [id, delta] of [['prev', -1], ['next', 1]]) {
 }
 
 const fieldLabels = {
+  agent_chapter: '学习路线', agent_order: '阅读顺序', agent_lab: '实战实验', agent_project: '项目案例',
+  weight: '章节顺序 · 1–9999', chapter: '所属路线', intro: '导语', exercise: '动手练习',
+  question: '引导问题', project: '项目署名', action: '运行按钮', takeaway: '复盘结论',
   title: '中文标题', title_en: '英文标题', type: '中文类型', type_en: '英文类型',
   description: '中文说明', description_en: '英文说明', category: '资源分类', icon: '图标',
   url: '资源网址 · HTTPS', zh: '中文名称', en: '英文名称', theme: '所属主题', target: '站内目标',
@@ -165,7 +200,7 @@ function field(name, value, options, label = fieldLabels[name]) {
   if (options) {
     input = element('select');
     for (const [id, title] of Object.entries(options)) input.add(new Option(title, id));
-  } else if (name.startsWith('description') || name.startsWith('bio')) {
+  } else if (name.startsWith('description') || name.startsWith('bio') || ['intro', 'exercise', 'takeaway'].includes(name)) {
     input = element('textarea');
     input.rows = 3;
     input.maxLength = 2000;
@@ -189,6 +224,7 @@ function recordValues() {
     return {rows: Array.from($('navRows').children, row => ({key: row.dataset.key, ...readGroup(row)}))};
   }
   const values = readGroup($('recordFields'));
+  if (doc.kind === 'routes') values.weight = Number(values.weight);
   if (doc.kind === 'profile') values.skills = values.skills.split(/[,，]/).map(x => x.trim()).filter(Boolean);
   return values;
 }
@@ -233,6 +269,8 @@ function navRows(items) {
 function showRecord() {
   const {kind, values} = doc;
   const hints = {
+    routes: '调整章节顺序、引导问题和练习。数值小的排在前面。笔记归属可在各篇文稿设置中调整。',
+    scenes: '调整实验说明和所属路线。项目署名为展示文字，案例链接来自笔记。交互逻辑与实验编号保持不变。',
     resources: '中英文目录、Alxian 和 BlogGPT 资源页共用此条目。',
     demos: '填写主题首页下的相对路径，例如 playground/ 或 ?mode=agent#lab。预览时会核对双语页面和锚点。',
     profile: '这里的资料会公开展示。修改 GitHub 主页后，关联资源会同步更新。',
@@ -249,6 +287,11 @@ function showRecord() {
     fields.append(group);
   };
   const input = (name, opts) => field(name, values[name], opts);
+  if (agentRecord(kind)) {
+    pair(input('title'), kind === 'routes' ? input('weight') : input('chapter', library.agent.agent_chapter));
+    if (kind === 'scenes') pair(input('project'), input('action'));
+    fields.append(input('question'), input('intro'), input(kind === 'routes' ? 'exercise' : 'takeaway'));
+  }
   if (kind === 'navigation') navRows(values.rows);
   if (kind === 'profile') {
     for (const key of ['name', 'role', 'location', 'bio']) pair(input(key), input(key + '_en'));
@@ -301,6 +344,7 @@ function showDiff(changes) {
   box.replaceChildren();
   function pretty(key, value) {
     if (value == null) return '新增';
+    if (Object.hasOwn(library.agent, key)) return library.agent[key][value] || value || '未关联';
     if (key === 'rows') return value.map(r => r.key + ' · ' + r.zh + ' / ' + r.en).join('\n');
     if (typeof value === 'boolean') return value ? '隐藏' : '显示';
     return Array.isArray(value) ? value.join('、') : value;
@@ -313,9 +357,31 @@ function showDiff(changes) {
   }
 }
 
+function fillChoices(id, empty, options, value) {
+  const field = $(id);
+  field.replaceChildren(new Option(empty, ''));
+  for (const [key, label] of Object.entries(options)) field.add(new Option(label, key));
+  if (value && !Object.hasOwn(options, value)) field.add(new Option('失效 · ' + value, value));
+  field.value = value || '';
+}
+
+function positionHint() {
+  const chapter = $('agent_chapter').value;
+  const weight = $('agent_order').valueAsNumber;
+  const notes = library.rows.filter(r => isAgent(r.key) && r.key !== doc.key && r.agent_chapter === chapter);
+  const before = notes.filter(r => r.agent_order < weight || (r.agent_order === weight && r.key < doc.key));
+  $('routePosition').textContent = !chapter ? '暂存于「新笔记」，按内容日期排列。' :
+    !$('agent_order').checkValidity() ? '请输入 1–9999 的整数。' :
+      '预计在本章第 ' + (before.length + 1) + ' / ' + (notes.length + 1) + ' 位，含本机草稿。';
+}
+
 function current() {
   const data = { key: doc.key, rev: doc.rev, base: doc.base };
   if (shared(doc.key)) return {...data, values: recordValues()};
+  if (isAgent(doc.key)) {
+    for (const id of Object.keys(library.agent)) data[id] = $(id).value;
+    data.agent_order = $('agent_order').valueAsNumber;
+  }
   data[coverField()] = coverPath;
   data.cover_alt = $('coverAlt').value;
   data.cover_credit = $('coverCredit').value;
@@ -358,7 +424,7 @@ async function openDoc(key, creating = false, translationKey = '') {
   $('editor').hidden = false;
   $('notice').hidden = true;
   $('panes').hidden = $('settings').hidden = $('writeTools').hidden = $('count').hidden = shared(key);
-  $('showTheme').textContent = shared(key) ? '目录预览' : lab(key) ? '实验预览' : '主题预览';
+  $('showTheme').textContent = agentRecord(doc.kind) ? '专题预览' : shared(key) ? '目录预览' : lab(key) ? '实验预览' : '主题预览';
   window.scrollTo(0, 0);
   status();
   if (shared(key)) {
@@ -367,6 +433,14 @@ async function openDoc(key, creating = false, translationKey = '') {
     return;
   }
   setCover(doc[coverField()], doc.cover_alt, doc.cover_credit);
+  $('agentSettings').hidden = !isAgent(key);
+  if (isAgent(key)) {
+    for (const [name, options] of Object.entries(library.agent)) {
+      fillChoices(name, name === 'agent_chapter' ? '新笔记 · 待编排' : '暂不关联', options, doc[name]);
+    }
+    $('agent_order').value = doc.agent_order;
+    positionHint();
+  }
   $('labSettings').hidden = !lab(key);
   $('stackSetting').hidden = key.includes('/blog/');
   $('projectSettings').hidden = !key.includes('/projects/');
@@ -407,7 +481,7 @@ async function goHome() {
 }
 $('back').onclick = $('home').onclick = () => run(goHome);
 $('create').onclick = () => {
-  $('kind').value = tab === 'labs' ? 'ai-lab/experiments' :
+  $('kind').value = agentTabs.includes(tab) ? 'agent' : tab === 'labs' ? 'ai-lab/experiments' :
     ['projects', 'resources', 'demos'].includes(tab) ? tab : 'blog';
   $('lang').value = language;
   $('kind').onchange();
@@ -417,14 +491,24 @@ $('create').onclick = () => {
 };
 $('kind').onchange = () => {
   const both = ['resources', 'demos'].includes($('kind').value);
-  $('lang').disabled = both;
+  const agent = $('kind').value === 'agent';
+  $('lang').disabled = both || agent;
+  if (agent) $('lang').value = 'zh';
   if (both || $('lang').value === 'shared') $('lang').value = both ? 'shared' : language;
-  $('slugLabel').textContent = both ? '唯一 ID' : '网址标识';
+  $('slug').placeholder = agent ? '例如 retry-budget' : '例如 rag-evaluation';
+  $('slugLabel').textContent = agent ? '网址标识 · 自动补上 agent- 前缀' : both ? '唯一 ID' : '网址标识';
   $('newHint').textContent = '使用小写英文、数字和连字符。' + (both ? '两种语言共用一个 ID，创建后固定。' : '译文可沿用原文的网址标识。');
 };
 $('newForm').onsubmit = e => {
   e.preventDefault();
-  run(() => openDoc([$('lang').value, $('kind').value, $('slug').value].join('/'), true));
+  const agent = $('kind').value === 'agent';
+  const slug = $('slug').value;
+  const key = agent ? 'zh/blog/' + (slug.startsWith('agent-') ? '' : 'agent-') + slug
+    : [$('lang').value, $('kind').value, slug].join('/');
+  run(async () => {
+    await openDoc(key, true);
+    if (agent) $('options').showModal();
+  });
 };
 $('settings').onclick = () => $('options').showModal();
 $('translate').onclick = () => run(async () => {
@@ -486,6 +570,7 @@ function changed() {
   status();
   updatePaper();
 }
+$('agentSettings').oninput = () => { positionHint(); changed(); };
 for (const id of [...inputs, ...lists, ...flags, 'labSettings', 'record']) $(id).oninput = changed;
 
 function insert(text, offset = text.length, length = 0) {
@@ -563,7 +648,7 @@ $('showTheme').onclick = () => {
   const previous = $('theme').value;
   $('theme').replaceChildren();
   const both = shared(doc.key);
-  const choices = both ? {zh: '中文目录', en: '英文目录'} : lab(doc.key) ? {'ai-lab': 'AI Lab'} : library.themes;
+  const choices = agentRecord(doc.kind) ? {zh: '中文专题'} : both ? {zh: '中文目录', en: '英文目录'} : lab(doc.key) ? {'ai-lab': 'AI Lab'} : library.themes;
   $('preview').querySelector('h2').textContent = $('showTheme').textContent;
   for (const [id, label] of Object.entries(choices)) {
     const disabled = id === 'termfolio' && doc.key.startsWith('zh/blog/');

@@ -35,6 +35,10 @@
       <div class="search"><input id="search" type="search" placeholder="搜索标题、标签或网址" aria-label="搜索内容" autocomplete="off"><kbd>/</kbd></div>
       <select id="order" aria-label="排序"><option value="new">日期从新到旧</option><option value="old">日期从旧到新</option><option value="title">按标题排序</option></select>
     </div>
+    <section id="routePanel" hidden aria-label="专题编排">
+      <div><strong id="routeCount"></strong><p class="hint">含本机草稿。打开笔记，在「文稿设置」中调整阅读顺序和关联。</p></div>
+      <select id="routeFilter" aria-label="筛选学习路线"></select>
+    </section>
     <div class="row headings"><span>标题</span><span class="labels">标签</span><span>状态</span><span class="date">内容日期</span><span></span></div>
     <div id="rows" aria-live="polite"><p class="empty">正在读取内容…</p></div>
     <footer><span id="pages"></span><div class="spacer"></div><button id="prev">上一页</button><button id="next">下一页</button></footer>
@@ -90,7 +94,7 @@
 <dialog id="newDoc">
   <form id="newForm">
     <div class="dialog-title"><h2>新建内容</h2><button type="button" data-close aria-label="关闭">×</button></div>
-    <div class="pair"><label>类型<select id="kind"><option value="blog">文章</option><option value="projects">项目</option>
+    <div class="pair"><label>类型<select id="kind"><option value="agent">Agent 笔记</option><option value="blog">文章</option><option value="projects">项目</option>
       <option value="ai-lab/experiments">实验</option><option value="ai-lab/research">研究</option>
       <option value="ai-lab/benchmarks">评测</option><option value="resources">资源</option>
       <option value="demos">Demo</option></select></label>
@@ -103,6 +107,15 @@
 <dialog id="options">
   <div class="dialog-title"><h2>文稿设置</h2><button data-close aria-label="关闭">×</button></div>
   <p class="mono" id="filePath"></p>
+  <fieldset id="agentSettings" hidden>
+    <legend>Agent 专题编排</legend>
+    <div class="pair"><label>学习路线<select id="agent_chapter"></select></label>
+      <label>阅读顺序<input id="agent_order" type="number" min="1" max="9999" required></label></div>
+    <p class="hint" id="routePosition" role="status"></p>
+    <label>实战实验<select id="agent_lab"></select></label>
+    <label>项目案例<select id="agent_project"></select></label>
+    <p class="hint">排序数值小的在前，同值按网址标识排列。项目请选用文章直接涉及的案例。</p>
+  </fieldset>
   <label>内容日期<input type="date" required id="date"></label>
   <label>标签<input id="tags" placeholder="用逗号分隔，例如 RAG, Agent"></label>
   <label>译文关联键<input id="translationKey" placeholder="同名路径留空，不同路径填写相同的键"></label>
