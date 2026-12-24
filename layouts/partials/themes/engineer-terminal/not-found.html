@@ -6,7 +6,10 @@
     // GitHub Pages serves this document for retired preview paths.
     const target = new URL(location.href);
     const original = target.pathname;
-    target.pathname = original.replace(/^\/themes\/minimal\/(?:astro-blog|astro-erudite|pudding|miniblog)(?:\/|$)/, "/themes/minimal/");
+    target.pathname = original
+      .replace(/^\/themes\/minimal(?:\/(?:astro-blog|astro-erudite|pudding|miniblog|astropaper))?(?:\/|$)/, "/themes/ai-minimal-tech/")
+      .replace(/^\/themes\/engineer-terminal\/astro-tui-portfolio\/?(en\/?)?$/, (_, lang) => lang ? "/en/terminal-lab/" : "/terminal-lab/")
+      .replace(/^\/themes\/engineer-terminal\/astro-tui-portfolio\//, "/themes/engineer-terminal/");
     if (target.pathname !== original) location.replace(target.href);
   </script>
   {{ end }}

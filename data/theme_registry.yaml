@@ -121,37 +121,6 @@ themes:
     available: true
     default_selectable: true
     supports: [home, list, single, projects, logs]
-  - id: astro-tui-portfolio
-    label: Astro TUI Portfolio
-    label_zh: Astro TUI 终端作品集
-    description: A retro Astro terminal interface for presenting projects, writing, and developer identity
-    description_zh: 基于 Astro 的复古 TUI 终端界面，用命令行式导航呈现项目、文章与开发者身份
-    short_label: ASTRO TUI
-    version: 0.1.0
-    status: preview
-    scope: site
-    category: terminal
-    preview_style: terminal
-    tags: [terminal, tui, astro, portfolio]
-    family: ai-engineering
-    parent: ai-terminal
-    role: child
-    focus: Terminal-first portfolio navigation and project discovery
-    focus_zh: 终端优先的作品集导航与项目探索
-    available: true
-    default_selectable: true
-    base_path: /themes/engineer-terminal/astro-tui-portfolio/
-    preview_path: /themes/engineer-terminal/astro-tui-portfolio/
-    showcase_image: /images/theme-center/astro-tui-portfolio.webp
-    showcase_alt_zh: Astro TUI 终端作品集真实首页截图
-    showcase_alt_en: Real Astro TUI portfolio homepage screenshot
-    dev_preview_path: http://localhost:1316/
-    remote_demo: https://astro-tui-portfolio.netlify.app/
-    source_repository: https://github.com/nivinvysakh/astro-tui-portfolio
-    reference_url: https://portal.astro.build/themes/retro-tui-portfolio/
-    reference_note: Astro/Tailwind reference adapted into the Hugo terminal family; content remains shared with the core site
-    reference_note_zh: 已将 Astro/Tailwind 参考实现适配到 Hugo 终端家族，文章与项目继续复用主站内容
-    supports: [home, list, single, projects, logs]
   - id: termfolio
     label: Termfolio Terminal Portfolio
     label_zh: Termfolio 终端作品集
@@ -320,59 +289,6 @@ themes:
     showcase_alt_zh: 杨劲松的像素工作站、AI 工程项目与本地检索实验
     showcase_alt_en: Pixel Lab workstation with AI projects and a local retrieval experiment
     supports: [home, list, single, projects, blog]
-  - id: minimal
-    label: Minimal
-    label_zh: Minimal
-    description: Existing Minimal theme and its established layout variants
-    description_zh: 既有 Minimal 主题及其现有布局变体
-    short_label: MIN
-    version: 1.0.0
-    status: production
-    scope: home-only
-    category: knowledge
-    preview_style: minimal
-    tags: [minimal, technical writing, reading]
-    family: minimal
-    role: parent
-    variant: minimal
-    home_template: themes/minimal/variants/minimal.html
-    stylesheet: css/minimal-theme.css
-    script: js/minimal-theme.js
-    base_path: /themes/minimal/
-    preview_path: /themes/minimal/
-    showcase_image: /images/theme-center/minimal.webp
-    showcase_alt_zh: Minimal 主题真实首页截图
-    showcase_alt_en: Real Minimal theme homepage screenshot
-    available: true
-    default_selectable: true
-    supports: [home]
-  - id: astropaper
-    label: AstroPaper
-    label_zh: AstroPaper
-    description: A documentation-first engineering blog
-    description_zh: 以文章阅读和知识归档为核心
-    short_label: PAPER
-    version: 1.0.0
-    status: preview
-    scope: home-only
-    category: knowledge
-    preview_style: paper
-    tags: [documentation, articles, reading]
-    family: minimal
-    parent: minimal
-    role: child
-    variant: astropaper
-    home_template: themes/minimal/variants/astropaper.html
-    stylesheet: css/minimal-theme.css
-    script: js/minimal-theme.js
-    base_path: /themes/minimal/astropaper/
-    preview_path: /themes/minimal/astropaper/
-    showcase_image: /images/theme-center/astropaper.webp
-    showcase_alt_zh: AstroPaper 主题真实首页截图
-    showcase_alt_en: Real AstroPaper theme homepage screenshot
-    available: true
-    default_selectable: true
-    supports: [home]
   - id: oil
     label: Oil
     label_zh: Oil

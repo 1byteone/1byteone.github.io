@@ -401,7 +401,7 @@ for language in ("", "en/"):
     missing = HOME_ANCHORS - home.ids
     if missing:
         errors.append(f"{home.path}: missing home anchors {sorted(missing)}")
-    if len(home.options) != 17 or set(home.options) & {"astro-blog", "astro-erudite", "pudding", "miniblog"}:
+    if len(home.options) != 14 or set(home.options) & {"astro-blog", "astro-erudite", "pudding", "miniblog"}:
         errors.append(f"{home.path}: unexpected theme directory {sorted(home.options)}")
     if home.options.get("lzw-archive") != "/themes/lzw-archive/" + language:
         errors.append(f"{home.path}: incorrect personal archive route")

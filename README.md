@@ -20,7 +20,7 @@ GitHub Pages 只允许 `main` 部署。中英文首页默认展示个人档案�
 
 ## 文章发布
 
-[一份 Markdown 发布到 17 套主题](docs/delivery/shared-journal.md) 包含草稿模板、双语目录和验收命令。发布后各主题首页同步近期文章与精选项目。读者可以带着搜索条件换主题，也可以在正文中点击「换主题续读」回到相同章节。仅发布一种语言的文章或项目在另一语言目录底部提供原文链接。
+[一份 Markdown 发布到 14 套主题](docs/delivery/shared-journal.md) 包含草稿模板、双语目录和验收命令。发布后各主题首页同步近期文章与精选项目。读者可以带着搜索条件换主题，也可以在正文中点击「换主题续读」回到相同章节。仅发布一种语言的文章或项目在另一语言目录底部提供原文链接。
 
 ## 主要内容
 
@@ -62,11 +62,7 @@ hugo server --disableFastRender
 hugo --gc --minify
 ```
 
-根路径默认使用「杨劲松个人档案」(`lzw-archive`)，中文版位于 `/`，英文版位于 `/en/`。已设置浏览器默认主题的访客会保留自己的选择。`config/_default/params.yaml` 中的 `site_theme` 控制默认主题，Minimal 的 `minimal_variant` 仅在 Minimal 主题下生效。Minimal 家族保留以下子主题预览。
-
-- `/themes/minimal/astropaper/`
-
-Minimal 子主题共享文章、项目和联系方式。[极简技术博客](https://1byteone.github.io/themes/ai-minimal-tech/)属于 AI 工程系列，提供[英文入口](https://1byteone.github.io/themes/ai-minimal-tech/en/)、本地标题和标签检索、文章目录及明暗配色。旧分支和归档标签的对应关系见[主题分支归档记录](docs/audit/theme-branches-20261214.md)。
+根路径默认使用「杨劲松个人档案」(`lzw-archive`)，中文版位于 `/`，英文版位于 `/en/`。已设置浏览器默认主题的访客会保留自己的选择。`config/_default/params.yaml` 中的 `site_theme` 控制默认主题，[极简技术博客](https://1byteone.github.io/themes/ai-minimal-tech/)属于 AI 工程系列，提供[英文入口](https://1byteone.github.io/themes/ai-minimal-tech/en/)、本地标题和标签检索、文章目录及明暗配色。旧分支和归档标签的对应关系见[主题分支归档记录](docs/audit/theme-branches-20261214.md)。
 
 [技术杂志 Byte Review](https://1byteone.github.io/themes/ai-editorial/) 和[英文版](https://1byteone.github.io/themes/ai-editorial/en/)按期组织封面、专题与项目。选稿与双语导读在 `data/editorial.yaml`，日期、正文和项目链接来自共享内容。更换选稿时请核对两种语言的文章路径，更新[插画记录](docs/design/ai-editorial-artwork.md)，并重新截取首页作为主题中心封面。设计与交互见[验收约定](docs/design/ai-editorial-reference-contract.md)。
 

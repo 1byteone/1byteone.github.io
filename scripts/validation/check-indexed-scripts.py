@@ -25,7 +25,7 @@ def check(page, origin, lang):
 
     visit("/" + lang)
     options = directory(page)
-    assert len(options) == 17 and len({entry["themeId"] for entry in options}) == len(options)
+    assert len(options) == 14 and len({entry["themeId"] for entry in options}) == len(options)
     visit("/" + lang + "blog/ai-engineering-blog-content-system/")
     assert directory(page) == options
     panel = page.locator("[data-theme-manager]").first

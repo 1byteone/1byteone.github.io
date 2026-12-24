@@ -2,7 +2,7 @@
 {{- $page := . -}}
 <header class="at-header">
   <div class="at-header-inner">
-    <a class="at-brand" href="{{ .Site.Home.RelPermalink }}"><span>astro</span><i>://</i>yoyo</a>
+    <a class="at-brand" href="/themes/engineer-terminal/termfolio/{{ if not $zh }}en/{{ end }}"><span>termfolio</span><i>://</i>lab</a>
     <nav class="at-nav" aria-label="{{ if $zh }}主要导航{{ else }}Primary navigation{{ end }}">
       <a href="{{ .Site.Home.RelPermalink }}">{{ if $zh }}首页{{ else }}home{{ end }}</a>
       <a href="{{ "blog/" | relLangURL }}">{{ if $zh }}文章{{ else }}notes{{ end }}</a>

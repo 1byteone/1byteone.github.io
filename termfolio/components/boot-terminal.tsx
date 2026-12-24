@@ -25,6 +25,10 @@ const BOOT_LINES = [
 
 // ── Help Menu ──────────────────────────────────────────────────────
 const COMMANDS: { cmd: string; desc: string; action: string; icon: string }[] = [
+  { cmd: "tui", desc: "复古终端 · CRT / Matrix / Pong", action: "tui", icon: "▣" },
+  { cmd: "notes", desc: "打开工程笔记", action: "/blog", icon: "≡" },
+  { cmd: "projects", desc: "工程案例与架构", action: "projects", icon: "◇" },
+  { cmd: "neofetch", desc: "显示终端运行环境", action: "neofetch", icon: ">" },
   { cmd: "about", desc: "打开个人档案", action: "/about", icon: "📋" },
   { cmd: "blog", desc: "阅读技术文章", action: "/blog", icon: "📝" },
   { cmd: "lab", desc: "浏览公开实验", action: "/lab", icon: "⌁" },
@@ -254,6 +258,17 @@ export default function BootTerminal() {
     setInput("")
     setShowHelp(false)
 
+    if (cmd === "neofetch") {
+      const info = `Termfolio · ${navigator.language} · ${window.innerWidth}×${window.innerHeight} · ${location.hostname}`
+      setOutput(prev => [...prev, { text: info, color: "cyan" }])
+      return
+    }
+    if (cmd === "ls notes") { router.push("/blog"); return }
+    if (cmd === "projects" || cmd === "ls projects" || cmd === "repos") {
+      window.location.assign("/portfolio/")
+      return
+    }
+    if (cmd === "tui") { window.location.assign("/terminal-lab/"); return }
     if (cmd === "help") { setShowHelp(true); return }
     if (cmd === "clear") {
       setOutput([])
@@ -546,6 +561,7 @@ export default function BootTerminal() {
             </div>
             <div className="text-term-gray text-xs mb-1">
               输入{" "}
+              <button onClick={() => execCommand("tui")} className="text-term-cyan font-bold hover:underline cursor-pointer min-h-6">/tui</button>
               <button onClick={() => execCommand("help")} className="text-term-cyan font-bold hover:underline cursor-pointer min-h-6">/help</button>
               {" "}查看命令 ·{" "}
               <button onClick={() => execCommand("theme")} className="text-term-cyan font-bold hover:underline cursor-pointer min-h-6">/theme</button>

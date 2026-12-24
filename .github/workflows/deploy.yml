@@ -112,11 +112,10 @@ jobs:
           TZ: America/New_York
         run: |
           set -euo pipefail
-          for theme in oil minimal alxian bloggpt engineer-terminal cyberpunk2077 lzw-archive ai-product-studio ai-minimal-tech ai-editorial ai-pixel-world \
-            astro-tui-portfolio emil-pixel-terminal minimal-astropaper; do
+          for theme in oil alxian bloggpt engineer-terminal cyberpunk2077 lzw-archive ai-product-studio ai-minimal-tech ai-editorial ai-pixel-world \
+            emil-pixel-terminal; do
             case "$theme" in
-              minimal-*) path="minimal/${theme#minimal-}" ;;
-              astro-tui-portfolio|emil-pixel-terminal) path="engineer-terminal/$theme" ;;
+              emil-pixel-terminal) path="engineer-terminal/$theme" ;;
               *) path="$theme" ;;
             esac
             hugo --gc --minify --cleanDestinationDir --environment "$theme" \
@@ -174,24 +173,6 @@ jobs:
           input="$(mktemp -d "$RUNNER_TEMP/pages-input.XXXXXXXX")"
           mv public "$input/site"
           python3 -B scripts/stage_pages.py "$input/site" public "$RUNNER_TEMP/pages-capacity/assets.json"
-
-      - name: Verify Minimal family previews
-        run: |
-          set -euo pipefail
-          test -s "public/themes/minimal/index.html"
-          test -s "public/themes/minimal/en/index.html"
-          test -s "public/themes/minimal/blog/rag-basic-pipeline/index.html"
-          test -s "public/themes/minimal/en/blog/rag-basic-pipeline/index.html"
-          test -s "public/theme-center/index.html"
-          test -s "public/en/theme-center/index.html"
-          test -s "public/themes/minimal/css/minimal-theme.css"
-          for variant in astropaper; do
-            test -s "public/themes/minimal/${variant}/index.html"
-            test -s "public/themes/minimal/${variant}/en/index.html"
-            test -s "public/themes/minimal/${variant}/blog/rag-basic-pipeline/index.html"
-            test -s "public/themes/minimal/${variant}/en/blog/rag-basic-pipeline/index.html"
-            test -s "public/themes/minimal/${variant}/css/minimal-theme.css"
-          done
 
       - name: Verify theme route matrix
         run: |
@@ -255,13 +236,10 @@ jobs:
           test -s public/themes/matthewtrent/media/blog-library/photos/pexels/13054497-pexels.jpg
           test -s public/themes/matthewtrent/songs/1.mp3
           test -s public/themes/engineer-terminal/css/theme-center.css
-          test -s public/themes/engineer-terminal/astro-tui-portfolio/index.html
-          test -s public/themes/engineer-terminal/astro-tui-portfolio/en/index.html
-          test -s public/themes/engineer-terminal/astro-tui-portfolio/blog/index.html
-          test -s public/themes/engineer-terminal/astro-tui-portfolio/blog/fastapi-ai-streaming-api/index.html
-          test -s public/themes/engineer-terminal/astro-tui-portfolio/en/blog/fastapi-ai-streaming-api/index.html
-          test -s public/themes/engineer-terminal/astro-tui-portfolio/css/astro-tui.css
-          test -s public/themes/engineer-terminal/astro-tui-portfolio/js/astro-tui.js
+          test -s public/terminal-lab/index.html
+          test -s public/en/terminal-lab/index.html
+          test ! -e public/themes/minimal/index.html
+          test ! -e public/themes/engineer-terminal/astro-tui-portfolio/index.html
           test -s public/themes/engineer-terminal/emil-pixel-terminal/index.html
           test -s public/themes/engineer-terminal/emil-pixel-terminal/en/index.html
           test -s public/themes/engineer-terminal/emil-pixel-terminal/blog/index.html
@@ -274,11 +252,6 @@ jobs:
           test -s public/themes/engineer-terminal/termfolio/blog/fastapi-ai-streaming-api/index.html
           test -s public/themes/engineer-terminal/termfolio/engineer-terminal-avatar.png
           test -s public/themes/engineer-terminal/termfolio/images/blog/bitmap/bitmap-planet-earth.png
-          test -s public/themes/minimal/index.html
-          test -s public/themes/minimal/en/index.html
-          test -s public/themes/minimal/blog/rag-basic-pipeline/index.html
-          test -s public/themes/minimal/en/blog/rag-basic-pipeline/index.html
-          test -s public/themes/minimal/css/minimal-theme.css
           test -s public/index.html
           for home in public/index.html public/en/index.html; do
             grep -Eq 'data-theme-current="?lzw-archive"?[ >]' "$home"
