@@ -2,12 +2,12 @@
 zh:
   contentDir: content/zh
   locale: zh-Hans
-  languageName: 中文
+  label: 中文
   title: 杨劲松 / YOYO Pixel Terminal
   weight: 1
 en:
   contentDir: content/en
   locale: en-us
-  languageName: English
+  label: English
   title: YOYO / Pixel Terminal
   weight: 2
