@@ -10,7 +10,6 @@ const serverOrigin = 'http://127.0.0.1:1330';
 const themes = [
   ['lzw-archive', '/themes/lzw-archive/'],
   ['cyberpunk2077', '/themes/cyberpunk2077/'],
-  ['ai-terminal', '/themes/engineer-terminal/'],
   ['emil-pixel-terminal', '/themes/engineer-terminal/emil-pixel-terminal/'],
   ['oil', '/themes/oil/'],
   ['alxian', '/themes/alxian/'],

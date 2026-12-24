@@ -137,7 +137,7 @@ class Capacity(Fixture):
                      "themes/bloggpt/index.html", "pagefind/search.pf", "linear-mirror/index.html"):
             self.write(name, b"123")
         report = cap.measure(self.source, cap.REPO / "data/theme_registry.yaml")
-        self.assertEqual(len(report["themes"]), 15)
+        self.assertEqual(len(report["themes"]), 13)
         self.assertEqual(report["themes"]["ai-lab"], 6)
         for key in ("oil", "emil-pixel-terminal", "termfolio", "bloggpt"):
             self.assertEqual(report["themes"][key], 3)

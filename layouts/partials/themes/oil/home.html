@@ -155,10 +155,18 @@
             <div class="section-heading"><span class="eyebrow">A LITTLE ABOUT ME</span><h2>{{ if $zh }}你好，我是劲松{{ else }}Hi, I'm Jinsong{{ end }}</h2></div>
             <div class="about-intro reveal"><div class="about-copy"><p class="about-lead">{{ if $zh }}软件工程专业学生，正在 Java 后端与 AI 应用的交叉处持续构建。{{ else }}A software engineering student building at the intersection of Java backend systems and AI applications.{{ end }}</p><p>{{ if $zh }}我喜欢把模糊的问题拆成清楚的接口、可靠的数据流和可衡量的结果。做过高并发交易链路、企业级中间件集成，也独立搭建过带多轮记忆和证据溯源的知识问答 Agent。{{ else }}I like turning unclear problems into clear interfaces, dependable data flows, and measurable results. My work spans high-concurrency commerce, enterprise middleware, and a knowledge assistant with memory and grounded answers.{{ end }}</p><div class="about-tags"><span>{{ if $zh }}软件工程 · 2027 届{{ else }}Software Engineering · Class of 2027{{ end }}</span><span>{{ if $zh }}南昌 / 中国{{ else }}Nanchang / China{{ end }}</span><span>INFJ</span></div></div><div class="about-mark"><span>Y</span><i>J</i><small>BUILD WITH INTENT</small></div></div>
             <div class="timeline-heading"><span class="eyebrow">EXPERIENCE / EDUCATION</span><span>2023 — {{ now.Format "2006" }}</span></div>
-            <div class="timeline">
+            <div class="timeline" id="oil-story">
               <article class="timeline-item reveal"><time>2026 — {{ if $zh }}现在{{ else }}PRESENT{{ end }}</time><div><h3>{{ if $zh }}AI 应用开发实习生{{ else }}AI Application Developer Intern{{ end }}</h3><p>{{ if $zh }}江西传习教育科技有限公司 · 南昌{{ else }}Jiangxi Chuanxi Education Technology · Nanchang{{ end }}</p><small>{{ if $zh }}构建 RAG 检索服务与 AI 搜索推荐能力，连接 Python 服务和 Spring Cloud 微服务。{{ else }}Building RAG retrieval and AI search capabilities across Python services and Spring Cloud microservices.{{ end }}</small></div><span class="timeline-dot"></span></article>
               <article class="timeline-item reveal"><time>2023 — 2027</time><div><h3>{{ if $zh }}软件工程 · 本科{{ else }}B.S. Software Engineering{{ end }}</h3><p>{{ if $zh }}江西农业大学{{ else }}Jiangxi Agricultural University{{ end }}</p><small>{{ if $zh }}专注分布式系统、后端工程与智能应用。{{ else }}Focused on distributed systems, backend engineering, and intelligent applications.{{ end }}</small></div><span class="timeline-dot"></span></article>
             </div>
+            <style>
+              @media (prefers-reduced-motion: no-preference) and (min-width: 720px) {
+                @supports (animation-timeline: view()) {
+                  #oil-story .timeline-item > div { animation: oil-chapter linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+                  @keyframes oil-chapter { from { transform: translateY(18px); opacity:.65 } to { transform:none; opacity:1 } }
+                }
+              }
+            </style>
             <div class="about-download"><p>{{ if $zh }}正在寻找 AI 应用开发或 Java 后端方向的机会。{{ else }}Open to AI application development and Java backend opportunities.{{ end }}</p><a class="pill-link" href="{{ "uploads/resume.pdf" | relURL }}" target="_blank" rel="noopener">{{ if $zh }}查看简历{{ else }}View résumé{{ end }} <span aria-hidden="true">↗</span></a></div>
           </div>
 

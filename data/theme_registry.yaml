@@ -92,35 +92,6 @@ themes:
     available: true
     default_selectable: true
     supports: [home, list, single, projects, blog]
-  - id: ai-terminal
-    label: Engineer Terminal
-    label_zh: 工程师终端
-    description: Show implementation, deployment, debugging, and incident response
-    description_zh: 展示实现、部署、调试、排障与故障复盘
-    short_label: TERMINAL
-    version: 0.1.0
-    status: preview
-    scope: site
-    category: terminal
-    preview_style: terminal
-    tags: [deployment, debugging, incident review]
-    family: ai-engineering
-    parent: ai-engineering
-    role: child
-    focus: Build and operate reliable systems
-    focus_zh: 构建并运维可靠系统
-    home_template: themes/engineer-terminal/home.html
-    stylesheet: css/engineer-terminal.css
-    script: js/engineer-terminal.js
-    base_path: /themes/engineer-terminal/
-    preview_path: /themes/engineer-terminal/
-    showcase_image: /images/theme-center/ai-terminal.webp
-    showcase_alt_zh: 工程师终端主题真实首页截图
-    showcase_alt_en: Real Engineer Terminal theme homepage screenshot
-    dev_preview_path: http://localhost:1314/
-    available: true
-    default_selectable: true
-    supports: [home, list, single, projects, logs]
   - id: termfolio
     label: Termfolio Terminal Portfolio
     label_zh: Termfolio 终端作品集
@@ -134,7 +105,7 @@ themes:
     preview_style: terminal
     tags: [termfolio, terminal, bitmap, tools]
     family: ai-engineering
-    parent: ai-terminal
+    parent: ai-engineering
     role: child
     focus: Terminal-native engineering archive and local visual assets
     focus_zh: 终端工程档案、本地图片素材与可交互工具
@@ -163,7 +134,7 @@ themes:
     preview_style: terminal
     tags: [terminal, pixel, CRT, interactive]
     family: ai-engineering
-    parent: ai-terminal
+    parent: ai-engineering
     role: child
     focus: Pixel-first terminal portfolio and interactive work archive
     focus_zh: 像素优先的终端作品集与交互式工程档案
@@ -361,28 +332,3 @@ themes:
     available: true
     default_selectable: true
     supports: [home, list, single, resource, chat, friends, tech-stack, categories, archives, about, search, status, 404]
-  - id: matthewtrent
-    label: Matthew Trent Mirror
-    label_zh: Matthew Trent 镜像
-    description: A motion-rich personal archive with glass UI, polaroid galleries, scroll scenes, and local audio
-    description_zh: 保留玻璃拟态、拍立得图集、滚动叙事与本地音频交互的个人档案镜像
-    short_label: MATT / MIRROR
-    version: 1.0.0
-    status: preview
-    scope: site
-    category: creative
-    preview_style: editorial
-    tags: [motion, glass, gallery, audio, mirror]
-    role: standalone
-    base_path: /themes/matthewtrent/
-    preview_path: /themes/matthewtrent/
-    showcase_image: /images/theme-center/matthewtrent.webp
-    showcase_alt_zh: Matthew Trent 镜像主题真实首页截图
-    showcase_alt_en: Real Matthew Trent mirror homepage screenshot
-    source_repository: https://matthewtrent.me/
-    reference_url: https://matthewtrent.me/
-    reference_note: A local static capture of the public reference site with the personal blog content and portrait adapted for 1byteone.
-    reference_note_zh: 将公开参考站静态镜像接入主题中心，内容与人物形象已适配 1byteone 个人博客。
-    available: true
-    default_selectable: true
-    supports: [home, blog, projects, gallery, audio, bilingual]

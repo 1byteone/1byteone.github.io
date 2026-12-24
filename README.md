@@ -20,7 +20,7 @@ GitHub Pages 只允许 `main` 部署。中英文首页默认展示个人档案�
 
 ## 文章发布
 
-[一份 Markdown 发布到 14 套主题](docs/delivery/shared-journal.md) 包含草稿模板、双语目录和验收命令。发布后各主题首页同步近期文章与精选项目。读者可以带着搜索条件换主题，也可以在正文中点击「换主题续读」回到相同章节。仅发布一种语言的文章或项目在另一语言目录底部提供原文链接。
+[一份 Markdown 发布到 12 套主题](docs/delivery/shared-journal.md) 包含草稿模板、双语目录和验收命令。发布后各主题首页同步近期文章与精选项目。读者可以带着搜索条件换主题，也可以在正文中点击「换主题续读」回到相同章节。仅发布一种语言的文章或项目在另一语言目录底部提供原文链接。
 
 ## 主要内容
 
@@ -68,7 +68,7 @@ hugo --gc --minify
 
 [像素世界 YOYO / Pixel Lab](https://1byteone.github.io/themes/ai-pixel-world/) 和[英文版](https://1byteone.github.io/themes/ai-pixel-world/en/)提供检索、Agent 路由和 AI Coding 三个本地实验。用 Ctrl / ⌘ K 聚焦检索框，输入「项目 RAG」可在 Agent 路由中限定项目。AI Coding 按 Top-K 组装带文档出处的提示词，供手动复制。实验使用浏览器内的关键词规则，不调用远端模型。学习地图 Byte Isles 把 Java、检索与智能体开发分成三条路线。读者可在文章和项目页标记或撤销完成状态，进度按内容目录名保存在当前浏览器，中英文共用。路线配置在 `data/pixel_routes.yaml`，插画与处理方式见[素材记录](docs/design/ai-pixel-world-artwork.md)。
 
-`ai-engineering` 是六种 AI 工程视觉方向共用的父级底座，统一内容模型与能力证据链，不依赖 Minimal 主题。个人档案首页链接到人物志 `/about.html` 与简历 `/resume.html`。文章使用个人档案阅读页，项目和 404 页面沿用 Engineer Terminal 模板。主题中心 `/theme-center/` 汇总注册主题，支持按场景和状态筛选、双语名称搜索、收藏、预览及设置浏览器默认主题；主题默认值保存在当前浏览器中。`Astro TUI 终端作品集`、`Termfolio` 与 `Emil 像素终端` 已作为终端家族的可预览子主题集中接入 `/themes/engineer-terminal/` 下，复用同一套文章、项目和双语内容源。
+`ai-engineering` 是多种 AI 工程视觉方向共用的父级底座，统一内容模型与能力证据链，不依赖 Minimal 主题。个人档案首页链接到人物志 `/about.html` 与简历 `/resume.html`。文章使用个人档案阅读页，项目和 404 页面沿用 Engineer Terminal 模板。主题中心 `/theme-center/` 汇总注册主题，支持按场景和状态筛选、双语名称搜索、收藏、预览及设置浏览器默认主题；主题默认值保存在当前浏览器中。`Termfolio` 与 `Emil 像素终端` 已作为终端家族的可预览子主题集中接入 `/themes/engineer-terminal/` 下，复用同一套文章、项目和双语内容源。
 
 ## 内容维护
 

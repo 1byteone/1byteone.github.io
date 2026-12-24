@@ -25,6 +25,9 @@ const BOOT_LINES = [
 
 // ── Help Menu ──────────────────────────────────────────────────────
 const COMMANDS: { cmd: string; desc: string; action: string; icon: string }[] = [
+  { cmd: "logs", desc: "查看工程日志", action: "logs", icon: "≡" },
+  { cmd: "incidents", desc: "故障复盘", action: "incidents", icon: "!" },
+  { cmd: "decisions", desc: "架构决策记录", action: "decisions", icon: "◇" },
   { cmd: "tui", desc: "复古终端 · CRT / Matrix / Pong", action: "tui", icon: "▣" },
   { cmd: "notes", desc: "打开工程笔记", action: "/blog", icon: "≡" },
   { cmd: "projects", desc: "工程案例与架构", action: "projects", icon: "◇" },
@@ -258,6 +261,10 @@ export default function BootTerminal() {
     setInput("")
     setShowHelp(false)
 
+    if (["logs", "incidents", "decisions"].includes(cmd)) {
+      window.location.assign("/" + cmd + "/")
+      return
+    }
     if (cmd === "neofetch") {
       const info = `Termfolio · ${navigator.language} · ${window.innerWidth}×${window.innerHeight} · ${location.hostname}`
       setOutput(prev => [...prev, { text: info, color: "cyan" }])

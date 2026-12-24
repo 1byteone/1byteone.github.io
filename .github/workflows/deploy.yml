@@ -112,7 +112,7 @@ jobs:
           TZ: America/New_York
         run: |
           set -euo pipefail
-          for theme in oil alxian bloggpt engineer-terminal cyberpunk2077 lzw-archive ai-product-studio ai-minimal-tech ai-editorial ai-pixel-world \
+          for theme in oil alxian bloggpt cyberpunk2077 lzw-archive ai-product-studio ai-minimal-tech ai-editorial ai-pixel-world \
             emil-pixel-terminal; do
             case "$theme" in
               emil-pixel-terminal) path="engineer-terminal/$theme" ;;
@@ -131,18 +131,9 @@ jobs:
             exit 1
           fi
           python3 scripts/compact-previews.py
-
-      - name: Build Matthew Trent mirror preview
-        run: |
-          set -euo pipefail
-          python3 scripts/prepare-matthewtrent-preview.py \
-            --source clones/matthewtrent.me \
-            --destination public/themes/matthewtrent \
-            --prefix /themes/matthewtrent/
-          find public/themes/matthewtrent -type f -name '*.js' -print0 \
-            | xargs -0 -n1 node --check
-          ! grep -R -E -q '/themes/matthewtrent/(\^|\\b)' \
-            public/themes/matthewtrent --include='*.js'
+          mkdir -p public/media/archive-radio
+          cp clones/matthewtrent.me/songs/{1,2,3}.mp3 public/media/archive-radio/
+          cp clones/matthewtrent.me/media/gallery-thumb/competition-{1,2,3}.jpg public/media/archive-radio/
 
       - name: Build Termfolio static terminal preview
         working-directory: termfolio
@@ -207,17 +198,18 @@ jobs:
           test -s public/themes/bloggpt/index.html
           test -s public/themes/bloggpt/en/index.html
           test -s public/themes/bloggpt/css/bloggpt-theme.css
-          test -s public/themes/engineer-terminal/index.html
-          test -s public/themes/engineer-terminal/en/index.html
-          test -s public/themes/engineer-terminal/blog/index.html
-          test -s public/themes/engineer-terminal/projects/index.html
-          test -s public/themes/engineer-terminal/logs/index.html
-          test -s public/themes/engineer-terminal/incidents/index.html
-          test -s public/themes/engineer-terminal/decisions/index.html
-          test -s public/themes/engineer-terminal/en/incidents/index.html
-          test -s public/themes/engineer-terminal/en/decisions/index.html
-          test -s public/themes/engineer-terminal/css/engineer-terminal.css
-          test -s public/themes/engineer-terminal/js/engineer-terminal.js
+          test ! -e public/themes/engineer-terminal/index.html
+          test ! -e public/themes/matthewtrent/index.html
+          test -s public/en/index.html
+          test -s public/blog/index.html
+          test -s public/projects/index.html
+          test -s public/logs/index.html
+          test -s public/incidents/index.html
+          test -s public/decisions/index.html
+          test -s public/en/incidents/index.html
+          test -s public/en/decisions/index.html
+          test -s public/css/engineer-terminal.css
+          test -s public/js/engineer-terminal.js
           test -s public/themes/cyberpunk2077/index.html
           test -s public/themes/cyberpunk2077/en/index.html
           test -s public/themes/cyberpunk2077/blog/index.html
@@ -230,12 +222,6 @@ jobs:
           test -s public/themes/lzw-archive/resume.html
           test -s public/themes/lzw-archive/lzw-archive.css
           test -s public/themes/lzw-archive/lzw-archive.js
-          test -s public/themes/matthewtrent/index.html
-          test -s public/themes/matthewtrent/en/index.html
-          test -s public/themes/matthewtrent/_app/immutable/entry/start.Dnsen9PA.js
-          test -s public/themes/matthewtrent/media/blog-library/photos/pexels/13054497-pexels.jpg
-          test -s public/themes/matthewtrent/songs/1.mp3
-          test -s public/themes/engineer-terminal/css/theme-center.css
           test -s public/terminal-lab/index.html
           test -s public/en/terminal-lab/index.html
           test ! -e public/themes/minimal/index.html

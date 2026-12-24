@@ -25,7 +25,7 @@ def check(page, origin, lang):
 
     visit("/" + lang)
     options = directory(page)
-    assert len(options) == 14 and len({entry["themeId"] for entry in options}) == len(options)
+    assert len(options) == 12 and len({entry["themeId"] for entry in options}) == len(options)
     visit("/" + lang + "blog/ai-engineering-blog-content-system/")
     assert directory(page) == options
     panel = page.locator("[data-theme-manager]").first
@@ -40,7 +40,7 @@ def check(page, origin, lang):
     page.keyboard.press("Escape")
 
     for prefix, kind, trigger, field, results in (
-        ("/themes/engineer-terminal/", "terminal", None, "[data-palette-input]", "[data-palette-results] a"),
+        ("/", "terminal", None, "[data-palette-input]", "[data-palette-results] a"),
         ("/themes/ai-product-studio/", "studio", None, "[data-aps-search-input]",
          "[data-aps-search-results] a"),
         ("/", "lab", "[data-lab-search-open]", "[data-lab-global-search]", "[data-lab-search-results] a"),

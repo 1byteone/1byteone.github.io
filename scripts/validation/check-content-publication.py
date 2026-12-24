@@ -52,7 +52,7 @@ def verify(dest, prefix, lang):
 
     originals(library, prefix + opposite)
     if not prefix:
-        for path in ("ai-lab/", "themes/matthewtrent/", "themes/engineer-terminal/termfolio/"):
+        for path in ("ai-lab/", "themes/engineer-terminal/termfolio/"):
             def localized(part):
                 return part + path if path == "ai-lab/" else path + part
             originals(page(dest / "reader-exports" / localized(folder) / "library"), localized(opposite))

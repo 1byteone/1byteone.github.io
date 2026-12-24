@@ -9,7 +9,9 @@
     target.pathname = original
       .replace(/^\/themes\/minimal(?:\/(?:astro-blog|astro-erudite|pudding|miniblog|astropaper))?(?:\/|$)/, "/themes/ai-minimal-tech/")
       .replace(/^\/themes\/engineer-terminal\/astro-tui-portfolio\/?(en\/?)?$/, (_, lang) => lang ? "/en/terminal-lab/" : "/terminal-lab/")
-      .replace(/^\/themes\/engineer-terminal\/astro-tui-portfolio\//, "/themes/engineer-terminal/");
+      .replace(/^\/themes\/engineer-terminal\/(?:astro-tui-portfolio\/)?(?!(?:termfolio|emil-pixel-terminal)(?:\/|$))(?:(en)\/?)?$/, (_, lang) => "/themes/engineer-terminal/termfolio/" + (lang ? "en/" : ""))
+      .replace(/^\/themes\/engineer-terminal\/(?!(?:termfolio|emil-pixel-terminal)(?:\/|$))(?:astro-tui-portfolio\/)?/, "/")
+      .replace(/^\/themes\/matthewtrent\//, "/themes/lzw-archive/");
     if (target.pathname !== original) location.replace(target.href);
   </script>
   {{ end }}

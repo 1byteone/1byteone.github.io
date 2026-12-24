@@ -401,7 +401,7 @@ for language in ("", "en/"):
     missing = HOME_ANCHORS - home.ids
     if missing:
         errors.append(f"{home.path}: missing home anchors {sorted(missing)}")
-    if len(home.options) != 14 or set(home.options) & {"astro-blog", "astro-erudite", "pudding", "miniblog"}:
+    if len(home.options) != 12 or set(home.options) & {"ai-terminal", "matthewtrent", "minimal", "minimal-astropaper", "astro-tui-portfolio", "astro-blog", "astro-erudite", "pudding", "miniblog"}:
         errors.append(f"{home.path}: unexpected theme directory {sorted(home.options)}")
     if home.options.get("lzw-archive") != "/themes/lzw-archive/" + language:
         errors.append(f"{home.path}: incorrect personal archive route")
@@ -504,20 +504,9 @@ for language in ("", "en/"):
             errors.append(f"{path}: mismatched catalog routes or covers")
     print(f"{home.path}: checked {len(home.options)} previews and {len(centers)} catalogs")
 
-mirror = "/themes/matthewtrent/"
-for entry in (mirror, mirror + "en/"):
-    index = require(entry, mirror)
-    if index.is_file() and 'bannerImgUrl:"https://raw.githubusercontent.com/' in index.read_text(encoding="utf-8"):
-        errors.append(f"{entry}: external thumbnail in mirror data")
-for asset in ("resume-yang-jinsong.html", "media/gallery-thumb/img-5592.jpg",
-              "media/blog-library/article-covers/agriculture-rag.jpg",
-              "media/blog-library/article-covers/fastapi-ai-streaming.jpg",
-              "media/blog-library/article-covers/java-high-concurrency.jpg",
-              "media/blog-library/article-covers/rag-basic-pipeline.jpg"):
-    require(mirror + asset, mirror)
-for file in ("index.original.html", "index.test-hydrate.html"):
-    if (ROOT / mirror[1:] / file).exists():
-        errors.append("Unexpected mirror snapshot " + file)
+for number in range(1, 4):
+    for name in (f"{number}.mp3", f"competition-{number}.jpg"):
+        require("/media/archive-radio/" + name, "Alxian radio")
 # A path boundary distinguishes the inaccessible repository from its public
 # -demo and -ui-comparison siblings, including minified, unquoted hrefs.
 private_repo = re.compile(rb'github\.com/1byteone/ai-passage-creator(?:\.git)?(?=[/?#\s"\x27<>]|$)', re.I)

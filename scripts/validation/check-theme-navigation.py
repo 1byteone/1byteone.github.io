@@ -65,8 +65,8 @@ def previews(page, origin, out):
         images = page.locator("img.tc-preview-image")
         expect(images).to_have_count(len(paths))
         search = page.locator("[data-theme-search]")
-        search.fill("matthew")
-        match = page.locator('.tc-preview-real[data-theme-id="matthewtrent"] img')
+        search.fill("alxian")
+        match = page.locator('.tc-preview-real[data-theme-id="alxian"] img')
         expect(match).to_be_visible()
         match.scroll_into_view_if_needed()
         page.wait_for_function("img => img.naturalWidth > 0", arg=match.element_handle())
@@ -151,53 +151,6 @@ def layouts(page, origin, out):
     print("Oil and Cyberpunk layouts passed at five widths in both languages", flush=True)
 
 
-def mirror(browser, origin, out, errors):
-    for lang in ("", "en/", None):
-        page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True,
-                                reduced_motion="reduce", java_script_enabled=lang is not None)
-        page.on("pageerror", lambda error: errors.append([page.url, str(error)]))
-        # The unrelated gallery is large. Keep article covers and all same-site scripts.
-        page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(origin + "/")
-                   and (r.request.resource_type not in ("image", "media") or "article-covers" in r.request.url)
-                   else r.abort())
-        page.add_init_script("addEventListener('mirror-hydrated', () => window.mirrorReady = true)")
-        page.goto(origin + "/themes/matthewtrent/" + (lang or ""), wait_until="domcontentloaded")
-        if lang is None:
-            expect(page.locator("[data-home-highlights] [data-latest]").first).to_be_visible()
-        else:
-            page.wait_for_function("window.mirrorReady", timeout=16000)
-            feed = page.locator('[aria-labelledby="blog"] [data-home-highlights]')
-            expect(feed).to_have_attribute("lang", "en" if lang else "zh")
-            page.evaluate("document.fonts.ready")
-            feed.evaluate("el => el.scrollIntoView({block:'center', behavior:'instant'})")
-            # Cover thumbnails are in the original post list, a sibling of the text-only feed.
-            covers = page.locator('[aria-labelledby="blog"] img[src*="article-covers/"]')
-            expect(covers.first).to_be_in_viewport()
-            decoded = covers.evaluate_all("""async images => {
-                const visible = images.filter(img => {
-                    const r = img.getBoundingClientRect()
-                    return img.checkVisibility({opacityProperty: true, visibilityProperty: true})
-                        && r.width && r.height && r.top < innerHeight && r.bottom > 0
-                        && r.left < innerWidth && r.right > 0
-                })
-                await Promise.all(visible.map(img => img.decode()))
-                return visible.length
-            }""")
-            assert decoded > 0, page.url
-            print(f"{lang or 'zh'} {decoded} visible covers decoded", flush=True)
-            page.screenshot(path=out / f"mirror-{lang[:2] or 'zh'}.png")
-            for expected in (("zh", "en") if lang else ("en", "zh")):
-                page.locator(".mirror-language-toggle").first.evaluate("el => el.click()")
-                expect(feed).to_have_attribute("lang", expected)
-            link = feed.locator("[data-latest]" if lang else "[data-project-pick]").first
-            href = link.get_attribute("href")
-            link.tap()
-            expect(page).to_have_url(origin + href)
-            expect(page.locator("main h1")).to_be_visible()
-        page.close()
-    print("Mirror languages, shared links and no-script fallback passed", flush=True)
-
-
 def check(browser, origin, out):
     errors = []
     page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce", has_touch=True)
@@ -217,7 +170,17 @@ def check(browser, origin, out):
         raise
     finally:
         page.close()
-    mirror(browser, origin, out, errors)
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    for lang in ("", "en/"):
+        page.goto(origin + "/" + lang + "terminal-lab/", wait_until="domcontentloaded")
+        expect(page.locator("[data-at-app]")).to_be_visible()
+        page.goto(origin + "/themes/alxian/" + lang, wait_until="domcontentloaded")
+        page.locator("#archive-radio summary").click()
+        expect(page.locator("#archive-radio audio")).to_have_count(3)
+        page.goto(origin + "/" + lang, wait_until="domcontentloaded")
+        page.locator("#career summary").click()
+        expect(page.locator("#career nav")).to_be_visible()
+    page.close()
     assert not errors, errors
 
 

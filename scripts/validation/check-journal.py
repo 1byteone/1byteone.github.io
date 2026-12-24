@@ -262,11 +262,11 @@ def check_reading_state(page, origin, lang):
     expect(page.locator("#lookup")).to_have_value("FastAPI LangGraph")
     manager.locator("summary").tap()
     open_theme_center(page, manager, pixel + "theme-center/", "library/", "#q=FastAPI+LangGraph&section=projects")
-    page.locator('.tc-preview-link[data-theme-id="ai-terminal"]').tap()
+    page.locator('.tc-preview-link[data-theme-id="lzw-archive"]').tap()
     expect(page.locator("#lookup")).to_have_value("FastAPI LangGraph")
     expect(page.locator("#projects")).to_be_in_viewport()
     page.locator("button[type=reset]").click()
-    expect(page).to_have_url(origin + "/themes/engineer-terminal/" + lang + "library/")
+    expect(page).to_have_url(origin + "/themes/lzw-archive/" + lang + "library/")
 
     page.goto(root + "blog/page/2/")
     first = page.locator(".jr-row h2 a").first.inner_text()
@@ -278,7 +278,7 @@ def check_reading_state(page, origin, lang):
     page.locator("[data-reader-search] input").fill("RAG")
     manager.locator("summary").tap()
     manager.locator(".theme-manager-center-link").tap()
-    target = page.locator('.tc-preview-link[data-theme-id="ai-terminal"]')
+    target = page.locator('.tc-preview-link[data-theme-id="lzw-archive"]')
     expect(target).to_have_attribute("href", re.compile(r"blog/\?tag=RAG#q=RAG$"))
     target.tap()
     expect(page.locator(".jr-query")).to_have_value("RAG")
@@ -384,7 +384,7 @@ def check(browser, origin):
         assert set(cards.evaluate_all("items => items.map(a => a.pathname)")) == set(expected)
         assert page.evaluate("localStorage.getItem('ai-engineering-theme-default-v2')") is None
 
-        for prefix in ["/", "/themes/engineer-terminal/"]:
+        for prefix in ["/", "/themes/lzw-archive/"]:
             blog = prefix + lang + "blog/"
             visit(blog)
             rows = page.locator(".jr-row")
@@ -423,6 +423,7 @@ def check(browser, origin):
             expect(page.locator(".rich-lightbox")).to_be_visible()
             page.keyboard.press("Escape")
             if prefix != "/":
+                visit(prefix + lang + "logs/")
                 page.keyboard.press("Control+k")
                 expect(page.locator("[data-palette-input]")).to_be_focused()
                 page.keyboard.press("Escape")
@@ -432,7 +433,7 @@ def check(browser, origin):
 
     offline = browser.new_context(java_script_enabled=False, viewport={"width": 320, "height": 740})
     page = offline.new_page()
-    for blog in ["/blog/", "/themes/engineer-terminal/en/blog/"]:
+    for blog in ["/blog/", "/themes/lzw-archive/en/blog/"]:
         visit(blog)
         page.locator(".jr-pages a").nth(1).click()
         expect(page).to_have_url(origin + blog + "page/2/")

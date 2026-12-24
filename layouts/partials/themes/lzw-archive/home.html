@@ -93,6 +93,17 @@
                 </div>
                 {{ end }}
             </div>
+            {{ $author := cond $zh hugo.Data.authors.me hugo.Data.authors.en.me }}
+            <details id="career" style="margin-top:2rem;border-top:1px solid currentColor">
+              <summary style="cursor:pointer;padding:1rem 0">{{ cond $zh "经历时间线" "Career timeline" }}　↘</summary>
+              {{ range $author.experience }}<p class="progress-desc">{{ substr .start 0 7 }} — {{ substr .end 0 7 }} · {{ .role }} · {{ .org }}</p>{{ end }}
+              {{ range $author.education }}<p class="progress-desc">{{ substr .start 0 7 }} — {{ substr .end 0 7 }} · {{ .degree }} · {{ .institution }}</p>{{ end }}
+              <nav style="display:flex;gap:1rem;flex-wrap:wrap;padding:1rem 0">
+                <a href="{{ "logs/" | relLangURL }}">{{ cond $zh "工程日志" "Logs" }}</a>
+                <a href="{{ "incidents/" | relLangURL }}">{{ cond $zh "故障复盘" "Incidents" }}</a>
+                <a href="{{ "decisions/" | relLangURL }}">{{ cond $zh "架构决策" "Decisions" }}</a>
+              </nav>
+            </details>
         </div>
     </main>
     <section class="lab" id="blog">
