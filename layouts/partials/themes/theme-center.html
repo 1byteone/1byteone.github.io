@@ -1,7 +1,7 @@
 {{- $page := . -}}
 {{- $zh := hasPrefix .Lang "zh" -}}
-{{- $catalog := where .Site.Data.theme_registry.themes "id" "ne" "ai-engineering" -}}
-{{- $categories := .Site.Data.theme_categories.categories -}}
+{{- $catalog := where hugo.Data.theme_registry.themes "id" "ne" "ai-engineering" -}}
+{{- $categories := hugo.Data.theme_categories.categories -}}
 {{- $activeTheme := lower (default "ai-terminal" (index .Site.Params "site_theme")) -}}
 {{- $activeVariant := lower (default "minimal" (index .Site.Params "minimal_variant")) -}}
 {{- $activeID := $activeTheme -}}
@@ -65,7 +65,7 @@
       </dl>
     </section>
 
-    {{- $family := .Site.Data.theme_families.ai_engineering -}}
+    {{- $family := hugo.Data.theme_families.ai_engineering -}}
     <aside id="terminal-family" class="tc-family-note" aria-label="{{ if $zh }}AI 工程主题家族{{ else }}AI engineering theme family{{ end }}">
       <div><span>{{ if $zh }}终端家族 / 共享主题底座{{ else }}TERMINAL FAMILY / SHARED FOUNDATION{{ end }}</span><strong>{{ if $zh }}{{ $family.name_zh }} · 终端主题集中管理{{ else }}{{ $family.name }} · terminal themes in one directory{{ end }}</strong><p>{{ if $zh }}Engineer Terminal、Astro TUI、Termfolio 与 Emil Pixel 都复用同一套文章、项目、实验和学习记录模型。{{ else }}Engineer Terminal, Astro TUI, Termfolio, and Emil Pixel share one model for articles, projects, experiments, and learning notes.{{ end }}</p></div>
       <div class="tc-family-capabilities">{{- range $family.capabilities -}}<span>{{ if $zh }}{{ .label_zh }}{{ else }}{{ .label }}{{ end }}</span>{{- end -}}</div>

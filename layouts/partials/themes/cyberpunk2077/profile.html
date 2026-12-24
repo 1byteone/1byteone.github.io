@@ -1,6 +1,6 @@
 {{- $zh := hasPrefix .Lang "zh" -}}
-{{- $profile := .Site.Data.authors.me -}}
-{{- if not $zh }}{{ $profile = .Site.Data.authors.en.me }}{{ end -}}
+{{- $profile := hugo.Data.authors.me -}}
+{{- if not $zh }}{{ $profile = hugo.Data.authors.en.me }}{{ end -}}
 {{- $projects := where .Site.RegularPages "Section" "projects" -}}
 {{- $projects = $projects.ByDate.Reverse -}}
 {{- $evidence := slice

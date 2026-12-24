@@ -1,4 +1,4 @@
-{{- $site := .Site.Data.site.site -}}
+{{- $site := hugo.Data.site.site -}}
 {{- $zh := hasPrefix .Lang "zh" -}}
 {{- $isBlog := eq .Section "blog" -}}
 {{- $isTech := eq .Section "tech-stack" -}}
@@ -38,7 +38,7 @@
       <header class="docs-heading"><span class="eyebrow">{{ if $isBlog }}{{ if $zh }}NOTES / AI / BACKEND{{ else }}NOTES / AI / BACKEND{{ end }}{{ else }}{{ if $zh }}SELECTED WORK{{ else }}SELECTED WORK{{ end }}{{ end }}</span><h1>{{ .Title }}</h1>{{ with .Description }}<p>{{ . }}</p>{{ else }}<p>{{ .Content | plainify | strings.TrimSpace }}</p>{{ end }}</header>
       {{ if $isTech }}
         <div class="docs-list tech-list">
-          {{ range $index, $item := site.Data.tech_learning }}
+          {{ range $index, $item := hugo.Data.tech_learning }}
             {{ $category := $item.category }}{{ if and (not $zh) $item.category_en }}{{ $category = $item.category_en }}{{ end }}
             <article class="docs-item tech-item">
               <a class="docs-cover" href="{{ printf "tech-stack/%s/" $item.slug | relLangURL }}" data-index="{{ printf "%02d" (add $index 1) }}" aria-label="{{ $item.name }}">

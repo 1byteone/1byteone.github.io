@@ -1,5 +1,5 @@
 {{- $zh := hasPrefix .Lang "zh" -}}
-{{- $site := .Site.Data.site.site -}}
+{{- $site := hugo.Data.site.site -}}
 {{- partial "themes/emil-pixel-terminal/head.html" . -}}
 <body class="emil-pixel-terminal ep-contact-page" data-ep-fx-mode="full"{{ if .Site.Params.theme_preview }} data-pagefind-ignore{{ end }}>
   <canvas class="ep-canvas" data-ep-canvas aria-hidden="true"></canvas><div class="ep-scanlines" aria-hidden="true"></div>

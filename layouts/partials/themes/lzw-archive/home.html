@@ -1,5 +1,5 @@
 {{- $zh := hasPrefix .Lang "zh" -}}
-{{- $profile := .Site.Data.lzw_archive -}}
+{{- $profile := hugo.Data.lzw_archive -}}
 {{- $identity := hugo.Data.site.site.identity -}}
 {{- $name := cond $zh $identity.name $identity.name_en -}}
 {{- $role := cond $zh $identity.role $identity.role_en -}}

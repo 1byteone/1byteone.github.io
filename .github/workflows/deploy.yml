@@ -124,6 +124,14 @@ jobs:
               --destination "public/themes/$path" \
               --baseURL "${{ steps.pages.outputs.base_url }}/themes/$path/"
           done
+          # Check both media mount configurations before preview deduplication.
+          for root in public public/themes/ai-product-studio; do
+            test -s "$root/media/cyberpunk2077/ui/hero-desktop.webp"
+          done
+          if [[ -n "$(find public -type f -path '*/media/ai-lab/library/*' -print -quit)" ]]; then
+            echo "Unexpected research library file in Hugo output" >&2
+            exit 1
+          fi
           python3 scripts/compact-previews.py
 
       - name: Build Matthew Trent mirror preview

@@ -13,7 +13,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="{{ cond $archive "#ebe3d2" "#0c0f12" }}">
-  <meta name="author" content="{{ .Site.Data.site.site.identity.name_en }}">
+  <meta name="author" content="{{ hugo.Data.site.site.identity.name_en }}">
   <meta name="description" content="{{ $summary }}">
   {{ if .Site.Params.theme_preview }}<meta name="robots" content="noindex,follow">{{ end }}
   <title>{{ .Title }} · {{ $brand }}</title>

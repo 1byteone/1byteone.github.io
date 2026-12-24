@@ -1,6 +1,6 @@
 {{- $page := . -}}
 {{- $zh := hasPrefix $page.Lang "zh" -}}
-{{- $site := $page.Site.Data.site.site -}}
+{{- $site := hugo.Data.site.site -}}
 {{- $avatar := "/media/authors/me.png" -}}
 {{- $translationURL := "/en/" -}}
 {{- if not $zh }}{{- $translationURL = "/" -}}{{- end -}}

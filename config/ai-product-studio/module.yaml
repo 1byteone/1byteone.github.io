@@ -16,5 +16,5 @@ mounts:
     target: static
   - source: assets/media
     target: static/media
-    excludeFiles:
-      - "ai-lab/library/**"
+    files:
+      - "! ai-lab/library/**"

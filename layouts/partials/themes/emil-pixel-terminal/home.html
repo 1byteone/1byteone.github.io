@@ -1,5 +1,5 @@
 {{- $zh := hasPrefix .Lang "zh" -}}
-{{- $site := .Site.Data.site.site -}}
+{{- $site := hugo.Data.site.site -}}
 {{- $translationURL := .Site.Home.RelPermalink -}}
 {{- with .Site.Home.Translations -}}{{- $translationURL = (index . 0).RelPermalink -}}{{- end -}}
 {{- partial "themes/emil-pixel-terminal/head.html" . -}}

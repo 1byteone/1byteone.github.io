@@ -1,6 +1,6 @@
 {{- $page := . -}}
 {{- $zh := hasPrefix .Lang "zh" -}}
-{{- $site := .Site.Data.site.site -}}
+{{- $site := hugo.Data.site.site -}}
 {{- $pages := .RegularPages.ByDate.Reverse -}}
 {{- $isProject := eq .Section "projects" -}}
 {{- if eq .Section "works" -}}

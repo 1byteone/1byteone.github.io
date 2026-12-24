@@ -1,6 +1,6 @@
 {{- $requested := lower (default "ai-terminal" (index .Site.Params "site_theme")) -}}
 {{- $theme := "ai-terminal" -}}
-{{- range .Site.Data.theme_registry.themes -}}
+{{- range hugo.Data.theme_registry.themes -}}
   {{- if eq .id $requested }}{{- $theme = .id -}}{{- end -}}
 {{- end -}}
 {{- if eq $theme "lzw-archive" -}}

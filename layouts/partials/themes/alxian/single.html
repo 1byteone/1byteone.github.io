@@ -1,6 +1,6 @@
 {{- $page := . -}}
 {{- $zh := hasPrefix .Lang "zh" -}}
-{{- $site := .Site.Data.site.site -}}
+{{- $site := hugo.Data.site.site -}}
 {{- $isProject := eq .Section "projects" -}}
 {{- $cover := partial "article-cover.html" . -}}
 <!doctype html>

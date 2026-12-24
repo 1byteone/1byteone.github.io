@@ -1,5 +1,5 @@
 {{- $zh := hasPrefix .Lang "zh" -}}
-{{- $site := .Site.Data.site.site -}}
+{{- $site := hugo.Data.site.site -}}
 {{- $copy := index $site.copy (cond $zh "zh" "en") -}}
 {{- $age := sub now.Year $site.identity.birth_year -}}
 {{- $asset := "assets/alxian/" | relURL -}}

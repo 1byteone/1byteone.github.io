@@ -1,5 +1,5 @@
 {{- $zh := hasPrefix .Lang "zh" -}}
-{{- $site := .Site.Data.site.site -}}
+{{- $site := hugo.Data.site.site -}}
 {{- $posts := where .Site.RegularPages "Section" "blog" -}}
 {{- $posts = $posts.ByDate.Reverse -}}
 {{- $projects := where .Site.RegularPages "Section" "projects" -}}
@@ -64,8 +64,8 @@
       </div>
     </section>
 
-    {{- $profile := .Site.Data.authors.me -}}
-    {{- if not $zh }}{{ $profile = .Site.Data.authors.en.me }}{{ end -}}
+    {{- $profile := hugo.Data.authors.me -}}
+    {{- if not $zh }}{{ $profile = hugo.Data.authors.en.me }}{{ end -}}
     <section class="cp77-profile-strip" aria-labelledby="cp77-profile-strip-title" data-cp77-reveal>
       <div><span>03 / PERSONAL DOSSIER</span><h2 id="cp77-profile-strip-title">{{ $profile.name.display }}</h2><strong>{{ $profile.role }}</strong><p>{{ $profile.bio | plainify | truncate 230 }}</p></div>
       <div class="cp77-profile-strip-actions"><a class="cp77-button cp77-button-primary" href="{{ "about/" | relLangURL }}">{{ if $zh }}查看个人档案{{ else }}VIEW PROFILE{{ end }} <b aria-hidden="true">↗</b></a><a class="cp77-text-link" href="{{ "uploads/resume.pdf" | relURL }}" target="_blank" rel="noopener">{{ if $zh }}打开简历{{ else }}OPEN RESUME{{ end }} ↗</a></div>

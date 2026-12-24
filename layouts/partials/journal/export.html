@@ -13,7 +13,7 @@
   {{- $index := resources.FromString (printf "journal/%s.json" $page.Lang) ($articles | jsonify) -}}
   {{- $published := $index.RelPermalink -}}
 {{- end -}}
-{{- range $theme := $page.Site.Data.theme_registry.themes -}}
+{{- range $theme := hugo.Data.theme_registry.themes -}}
   {{- if or (in (slice "ai-lab" "matthewtrent") $theme.id) (and (eq $theme.id "termfolio") (not $zh)) -}}
     {{- $home := partial "theme-path.html" (dict "theme" $theme "zh" $zh) -}}
     {{- $path := printf "reader-exports%s%sindex.html" $home $route -}}

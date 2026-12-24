@@ -1,6 +1,6 @@
 {{- $zh := hasPrefix .Lang "zh" -}}
-{{- $catalog := .Site.Data.emil_work_catalog.categories -}}
-{{- $capeAnimations := .Site.Data.emil_cape_animations -}}
+{{- $catalog := hugo.Data.emil_work_catalog.categories -}}
+{{- $capeAnimations := hugo.Data.emil_cape_animations -}}
 {{- $routeMap := dict "minecraft" "minecraft-ui" "capes" "capes" "art" "art" "other" "other" -}}
 {{- $categoryID := default "minecraft-ui" .Params.hobby_category -}}
 {{- $sourceID := $categoryID -}}

@@ -1,6 +1,6 @@
 {{- $zh := hasPrefix .Lang "zh" -}}
 {{- $kind := .Params.lab_page -}}
-{{- $identity := site.Data.site.identity -}}
+{{- $identity := hugo.Data.site.identity -}}
 {{- $projects := where (where site.RegularPages "Section" "projects") "Lang" .Lang -}}
 <!doctype html><html lang="{{ .Lang }}" data-theme="light">{{ partial "ai-lab/head.html" . }}<body class="ai-lab-page ai-lab-info-page">
 {{ partial "ai-lab/header.html" . }}

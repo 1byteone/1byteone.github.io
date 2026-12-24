@@ -1,5 +1,5 @@
 {{- $zh := hasPrefix .Lang "zh" -}}
-{{- $site := .Site.Data.site.site -}}
+{{- $site := hugo.Data.site.site -}}
 {{- $section := lower .Section -}}
 {{- $translationURL := "/en/" -}}
 {{- if not $zh }}{{- $translationURL = "/" -}}{{- end -}}

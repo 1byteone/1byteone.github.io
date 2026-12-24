@@ -1,5 +1,5 @@
 {{- $zh := hasPrefix .Lang "zh" -}}
-{{- $site := .Site.Data.site.site -}}
+{{- $site := hugo.Data.site.site -}}
 {{- $copy := index $site.copy (cond $zh "zh" "en") -}}
 {{- $posts := first 6 (where .Site.RegularPages "Section" "blog") -}}
 {{- $projects := first 3 (where .Site.RegularPages "Section" "projects") -}}

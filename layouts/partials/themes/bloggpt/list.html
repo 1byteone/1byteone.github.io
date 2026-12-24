@@ -1,5 +1,5 @@
 {{- $zh := hasPrefix .Lang "zh" -}}
-{{- $site := .Site.Data.site.site -}}
+{{- $site := hugo.Data.site.site -}}
 {{- $pages := .RegularPages.ByDate.Reverse -}}
 {{- if eq .Section "posts" }}{{- $pages = where .Site.RegularPages "Section" "blog" -}}{{- $pages = $pages.ByDate.Reverse -}}{{- end -}}
 {{- if eq .Section "works" }}{{- $pages = where .Site.RegularPages "Section" "projects" -}}{{- end -}}

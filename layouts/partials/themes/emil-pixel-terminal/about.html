@@ -1,7 +1,7 @@
 {{- $zh := hasPrefix .Lang "zh" -}}
-{{- $site := .Site.Data.site.site -}}
-{{- $profile := .Site.Data.authors.me -}}
-{{- if not $zh }}{{ $profile = .Site.Data.authors.en.me }}{{ end -}}
+{{- $site := hugo.Data.site.site -}}
+{{- $profile := hugo.Data.authors.me -}}
+{{- if not $zh }}{{ $profile = hugo.Data.authors.en.me }}{{ end -}}
 {{- $projects := where .Site.RegularPages "Section" "projects" -}}
 {{- $projects = $projects.ByDate.Reverse -}}
 {{- partial "themes/emil-pixel-terminal/head.html" . -}}

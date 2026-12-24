@@ -1,4 +1,4 @@
-{{- $site := .Site.Data.site.site -}}
+{{- $site := hugo.Data.site.site -}}
 {{- $zh := hasPrefix .Lang "zh" -}}
 {{- $home := .Site.Home.RelPermalink -}}
 {{- $isProject := eq .Section "projects" -}}
