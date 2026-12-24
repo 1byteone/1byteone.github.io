@@ -20,7 +20,7 @@ GitHub Pages 只允许 `main` 部署。中英文首页默认展示个人档案�
 
 ## 文章发布
 
-[一份 Markdown 发布到 21 套主题](docs/delivery/shared-journal.md) 包含草稿模板、双语目录和验收命令。发布后各主题首页同步近期文章与精选项目。读者可以带着搜索条件换主题，也可以在正文中点击「换主题续读」回到相同章节。仅发布一种语言的文章或项目在另一语言目录底部提供原文链接。
+[一份 Markdown 发布到 17 套主题](docs/delivery/shared-journal.md) 包含草稿模板、双语目录和验收命令。发布后各主题首页同步近期文章与精选项目。读者可以带着搜索条件换主题，也可以在正文中点击「换主题续读」回到相同章节。仅发布一种语言的文章或项目在另一语言目录底部提供原文链接。
 
 ## 主要内容
 
@@ -62,13 +62,9 @@ hugo server --disableFastRender
 hugo --gc --minify
 ```
 
-根路径默认使用「杨劲松个人档案」(`lzw-archive`)，中文版位于 `/`，英文版位于 `/en/`。已设置浏览器默认主题的访客会保留自己的选择。`config/_default/params.yaml` 中的 `site_theme` 控制默认主题，Minimal 的 `minimal_variant` 仅在 Minimal 主题下生效。Minimal 家族包含以下五个子主题预览。
+根路径默认使用「杨劲松个人档案」(`lzw-archive`)，中文版位于 `/`，英文版位于 `/en/`。已设置浏览器默认主题的访客会保留自己的选择。`config/_default/params.yaml` 中的 `site_theme` 控制默认主题，Minimal 的 `minimal_variant` 仅在 Minimal 主题下生效。Minimal 家族保留以下子主题预览。
 
-- `/themes/minimal/astro-blog/`
 - `/themes/minimal/astropaper/`
-- `/themes/minimal/astro-erudite/`
-- `/themes/minimal/pudding/`
-- `/themes/minimal/miniblog/`
 
 Minimal 子主题共享文章、项目和联系方式。[极简技术博客](https://1byteone.github.io/themes/ai-minimal-tech/)属于 AI 工程系列，提供[英文入口](https://1byteone.github.io/themes/ai-minimal-tech/en/)、本地标题和标签检索、文章目录及明暗配色。旧分支和归档标签的对应关系见[主题分支归档记录](docs/audit/theme-branches-20261214.md)。
 
@@ -100,7 +96,7 @@ Minimal 子主题共享文章、项目和联系方式。[极简技术博客](htt
 
 完整发布包生成后，先安装工作室依赖（含 PyYAML），再运行 `python scripts/verify-theme-pages.py` 可检查双语默认首页、六个历史锚点、主题入口、封面、博客返回链接和镜像资源。校验还会按笔记页头核对学习路线顺序、实验双向链接和项目案例。仅构建 Hugo 主站时缺少独立预览，无法执行完整验收。
 
-Minimal 五个子主题的实现方案与验收矩阵见 [`docs/design/MINIMAL_FAMILY_PLAN.md`](docs/design/MINIMAL_FAMILY_PLAN.md)。
+历史版本中 Minimal 五个子主题的实现方案与验收矩阵见 [`docs/design/MINIMAL_FAMILY_PLAN.md`](docs/design/MINIMAL_FAMILY_PLAN.md)。
 
 ## 联系方式
 

@@ -133,13 +133,13 @@ class Stage(Fixture):
 class Capacity(Fixture):
     def test_real_registry_longest_path_and_search(self):
         for name in ("ai-lab/index.html", "en/ai-lab/index.html", "themes/minimal/index.html",
-                     "themes/minimal/astro-blog/index.html", "themes/engineer-terminal/termfolio/en/index.html",
+                     "themes/minimal/astropaper/index.html", "themes/engineer-terminal/termfolio/en/index.html",
                      "themes/bloggpt/index.html", "pagefind/search.pf", "linear-mirror/index.html"):
             self.write(name, b"123")
         report = cap.measure(self.source, cap.REPO / "data/theme_registry.yaml")
-        self.assertEqual(len(report["themes"]), 22)
+        self.assertEqual(len(report["themes"]), 18)
         self.assertEqual(report["themes"]["ai-lab"], 6)
-        for key in ("minimal", "astro-blog", "termfolio", "bloggpt"):
+        for key in ("minimal", "astropaper", "termfolio", "bloggpt"):
             self.assertEqual(report["themes"][key], 3)
         self.assertEqual(report["themes"][cap.MAIN], 12)
         self.assertEqual(report["pagefind"], 3)

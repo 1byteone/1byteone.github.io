@@ -113,8 +113,7 @@ jobs:
         run: |
           set -euo pipefail
           for theme in oil minimal alxian bloggpt engineer-terminal cyberpunk2077 lzw-archive ai-product-studio ai-minimal-tech ai-editorial ai-pixel-world \
-            astro-tui-portfolio emil-pixel-terminal minimal-astro-blog minimal-astropaper \
-            minimal-astro-erudite minimal-pudding minimal-miniblog; do
+            astro-tui-portfolio emil-pixel-terminal minimal-astropaper; do
             case "$theme" in
               minimal-*) path="minimal/${theme#minimal-}" ;;
               astro-tui-portfolio|emil-pixel-terminal) path="engineer-terminal/$theme" ;;
@@ -186,7 +185,7 @@ jobs:
           test -s "public/theme-center/index.html"
           test -s "public/en/theme-center/index.html"
           test -s "public/themes/minimal/css/minimal-theme.css"
-          for variant in astro-blog astropaper astro-erudite pudding miniblog; do
+          for variant in astropaper; do
             test -s "public/themes/minimal/${variant}/index.html"
             test -s "public/themes/minimal/${variant}/en/index.html"
             test -s "public/themes/minimal/${variant}/blog/rag-basic-pipeline/index.html"

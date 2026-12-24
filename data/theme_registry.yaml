@@ -346,33 +346,6 @@ themes:
     available: true
     default_selectable: true
     supports: [home]
-  - id: astro-blog
-    label: Astro Blog
-    label_zh: Astro Blog
-    description: An open editorial grid for technical writing
-    description_zh: 开放式编辑网格，突出技术写作
-    short_label: AST
-    version: 1.0.0
-    status: preview
-    scope: home-only
-    category: knowledge
-    preview_style: editorial
-    tags: [open grid, technical writing, minimal]
-    family: minimal
-    parent: minimal
-    role: child
-    variant: astro-blog
-    home_template: themes/minimal/variants/astro-blog.html
-    stylesheet: css/minimal-theme.css
-    script: js/minimal-theme.js
-    base_path: /themes/minimal/astro-blog/
-    preview_path: /themes/minimal/astro-blog/
-    showcase_image: /images/theme-center/astro-blog.webp
-    showcase_alt_zh: Astro Blog 主题真实首页截图
-    showcase_alt_en: Real Astro Blog theme homepage screenshot
-    available: true
-    default_selectable: true
-    supports: [home]
   - id: astropaper
     label: AstroPaper
     label_zh: AstroPaper
@@ -397,87 +370,6 @@ themes:
     showcase_image: /images/theme-center/astropaper.webp
     showcase_alt_zh: AstroPaper 主题真实首页截图
     showcase_alt_en: Real AstroPaper theme homepage screenshot
-    available: true
-    default_selectable: true
-    supports: [home]
-  - id: astro-erudite
-    label: Astro Erudite
-    label_zh: Astro Erudite
-    description: Research notes with a structured index
-    description_zh: 研究札记、目录索引与术语整理
-    short_label: ERU
-    version: 1.0.0
-    status: preview
-    scope: home-only
-    category: knowledge
-    preview_style: research
-    tags: [research, index, glossary]
-    family: minimal
-    parent: minimal
-    role: child
-    variant: erudite
-    home_template: themes/minimal/variants/erudite.html
-    stylesheet: css/minimal-theme.css
-    script: js/minimal-theme.js
-    base_path: /themes/minimal/astro-erudite/
-    preview_path: /themes/minimal/astro-erudite/
-    showcase_image: /images/theme-center/astro-erudite.webp
-    showcase_alt_zh: Astro Erudite 主题真实首页截图
-    showcase_alt_en: Real Astro Erudite theme homepage screenshot
-    available: true
-    default_selectable: true
-    supports: [home]
-  - id: pudding
-    label: Pudding
-    label_zh: Pudding
-    description: A knowledge garden connecting projects and notes
-    description_zh: 连接项目、笔记与学习路径的知识花园
-    short_label: PUD
-    version: 1.0.0
-    status: preview
-    scope: home-only
-    category: creative
-    preview_style: garden
-    tags: [knowledge garden, backlinks, learning]
-    family: minimal
-    parent: minimal
-    role: child
-    variant: pudding
-    home_template: themes/minimal/variants/pudding.html
-    stylesheet: css/minimal-theme.css
-    script: js/minimal-theme.js
-    base_path: /themes/minimal/pudding/
-    preview_path: /themes/minimal/pudding/
-    showcase_image: /images/theme-center/pudding.webp
-    showcase_alt_zh: Pudding 主题真实首页截图
-    showcase_alt_en: Real Pudding theme homepage screenshot
-    available: true
-    default_selectable: true
-    supports: [home]
-  - id: miniblog
-    label: Miniblog
-    label_zh: Miniblog
-    description: A quiet, writing-first personal archive
-    description_zh: 以精选文章和时间归档为主的轻量博客
-    short_label: MINI
-    version: 1.0.0
-    status: preview
-    scope: home-only
-    category: knowledge
-    preview_style: minimal
-    tags: [archive, writing, personal]
-    family: minimal
-    parent: minimal
-    role: child
-    variant: miniblog
-    home_template: themes/minimal/variants/miniblog.html
-    stylesheet: css/minimal-theme.css
-    script: js/minimal-theme.js
-    base_path: /themes/minimal/miniblog/
-    preview_path: /themes/minimal/miniblog/
-    showcase_image: /images/theme-center/miniblog.webp
-    showcase_alt_zh: Miniblog 主题真实首页截图
-    showcase_alt_en: Real Miniblog theme homepage screenshot
     available: true
     default_selectable: true
     supports: [home]
