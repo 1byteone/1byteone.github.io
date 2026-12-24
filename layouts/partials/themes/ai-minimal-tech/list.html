@@ -20,6 +20,7 @@
       {{ if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>{{ end }}
       <div>
         <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+        {{ if and .IsPage (eq .Section "blog") }}<small class="mt-duration">{{ .ReadingTime }} {{ cond $zh "分钟阅读" "min read" }}</small>{{ end }}
         {{ with .Params.summary }}<p>{{ . | plainify | truncate 115 }}</p>{{ end }}
       </div>
       {{ with .Params.tags }}<span class="mt-tag">{{ index . 0 }}</span>{{ end }}

@@ -13,7 +13,14 @@
   <header class="jr-heading">
     <div>
       <div class="jr-kicker">{{ if eq .Site.Params.site_theme "ai-terminal" }}~/blog $ ls -t{{ else if eq .Site.Params.site_theme "lzw-archive" }}§03 &nbsp; / &nbsp; FIELD NOTES{{ else }}{{ if eq .Site.Params.site_theme "minimal" }}{{ .Site.Params.minimal_variant | upper }}{{ else }}{{ .Site.Params.site_theme | upper }}{{ end }} / {{ cond $zh "文章索引" "INDEX" }}{{ end }}</div>
-      <h1>{{ cond $zh "技术文章" "Articles" }}</h1>
+      {{ $labels := dict "oil" (slice "手绘工程笔记" "Sketchbook") "cyberpunk2077" (slice "任务档案" "Mission files") "emil-pixel-terminal" (slice "笔记文件夹" "Note files") "alxian" (slice "写作动态" "Writing feed") "bloggpt" (slice "查找工程笔记" "Find a note") }}
+      {{ $label := index $labels .Site.Params.site_theme | default (slice "技术文章" "Articles") }}
+      {{ if eq .Site.Params.site_theme "oil" }}
+        {{ with resources.Get "journal/oil-notebook.png" }}{{ with .Resize "480x webp q92" }}
+          <img class="oil-notebook" width="{{ .Width }}" height="{{ .Height }}" src="{{ .RelPermalink }}" alt="">
+        {{ end }}{{ end }}
+      {{ end }}
+      <h1>{{ index $label (cond $zh 0 1) }}</h1>
       {{ if $zh }}{{ partial "roadmap/entry.html" . }}{{ end }}
     </div>
     <div class="jr-tools">
@@ -25,6 +32,14 @@
       </select>
     </div>
   </header>
+  {{ if eq .Site.Params.site_theme "bloggpt" }}
+    <div class="jr-prompts" hidden>
+      {{ range slice "RAG" "Agent" "Java" }}<button type="button" data-jr-query="{{ . }}">{{ . }}</button>{{ end }}
+      <button type="button" data-jr-query="">{{ cond $zh "清除筛选" "Reset" }}</button>
+    </div>
+  {{ else if eq .Site.Params.site_theme "emil-pixel-terminal" }}
+    <button type="button" class="jr-toggle" hidden aria-pressed="false">{{ cond $zh "显示文件摘要" "Show summaries" }}</button>
+  {{ end }}
   <div class="jr-rows">
     {{ range $pager.Pages }}{{ partial "journal/row.html" . }}{{ end }}
   </div>

@@ -7,7 +7,7 @@
         <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
       {{ end }}
       <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-      <span aria-hidden="true">↗</span>
+      {{ if and .IsPage (eq .Section "blog") }}<span class="pw-time">{{ .ReadingTime }} min</span>{{ else }}<span aria-hidden="true">↗</span>{{ end }}
     </li>
   {{ end }}
 </ul>

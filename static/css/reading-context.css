@@ -51,3 +51,12 @@ body .aps-article-aside > span { font-size: 12px; }
   .variant-miniblog, .aps-article-page { --article-scale: 7.4vw; }
   .variant-pudding, .alxian-page { --article-scale: 8.5vw; }
 }
+body .mt-duration { display:block; margin-top:6px; color:var(--muted); font: 13px/1.6 system-ui,sans-serif; }
+body .pw-rows .pw-time { white-space:nowrap; padding:2px 6px; border:1px solid currentColor; font-size:12px; }
+body .pw-rows li:focus-within, body .pw-rows li:hover { background:color-mix(in srgb,currentColor 5%,transparent); }
+body .pw-prose h2 { padding-inline-start:12px; border-inline-start:6px solid currentColor; }
+body .ep-prose h2::before { content:"// "; color:var(--ep-lime); }
+body .cp77-prose h2 { border-top:1px solid var(--cp-yellow); padding-top:.65em; }
+body .post-body h2 { text-decoration:underline; text-decoration-color:#d49b4d88; text-underline-offset:.2em; }
+body .alxian-article-body blockquote { padding:1em; border-radius:14px; background:color-mix(in srgb,currentColor 6%,transparent); }
+body .mt-prose h2 { line-height:1.5; text-wrap:balance; }

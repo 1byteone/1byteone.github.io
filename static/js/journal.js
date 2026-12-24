@@ -55,6 +55,27 @@
   const tags = new Map(rows.map(row => [row, (JSON.parse(row.dataset.readerTags || row.dataset.tags) || []).map(normalize)]));
   const archive = document.body.classList.contains("jr-archive");
   if (archive && search) search.placeholder = document.documentElement.lang.startsWith("zh") ? "标题、标签或档案号" : "Title, tag or ID";
+  const prompts = index?.querySelector(".jr-prompts");
+  if (prompts) {
+    prompts.hidden = false;
+    search.placeholder = document.documentElement.lang.startsWith("zh") ? "标题、摘要或标签" : "Title, summary or tag";
+    prompts.addEventListener("click", event => {
+      const button = event.target.closest("[data-jr-query]");
+      if (!button) return;
+      select.value = "";
+      search.value = button.dataset.jrQuery;
+      change("pushState");
+      search.focus();
+    });
+  }
+  const toggle = index?.querySelector(".jr-toggle");
+  if (toggle) {
+    toggle.hidden = false;
+    index.classList.add("jr-compact");
+    toggle.addEventListener("click", () => {
+      toggle.setAttribute("aria-pressed", String(!index.classList.toggle("jr-compact")));
+    });
+  }
   const urls = pages.map(link => link.href);
 
   function render() {
@@ -67,7 +88,7 @@
     const matches = rows.filter(row => {
       const fields = tags.get(row);
       const ref = archive ? row.querySelector(".jr-reference")?.textContent || "" : "";
-      const text = normalize([row.querySelector("a").textContent, ...fields, ref].join(" "));
+      const text = normalize([row.querySelector("a").textContent, ...fields, ref, prompts ? row.querySelector("p")?.textContent : ""].join(" "));
       return (!tag || fields.includes(tag)) && words.every(word => text.includes(word));
     });
     const count = Math.ceil(matches.length / size);
