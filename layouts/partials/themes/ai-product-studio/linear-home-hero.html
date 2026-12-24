@@ -2,16 +2,32 @@
 <section class="linear-contract-hero" data-linear-hero aria-labelledby="linear-hero-title">
   <div class="linear-hero-copy">
     <h1 id="linear-hero-title" data-linear-reveal>
-      <span>{{ if $zh }}面向 AI 应用的{{ else }}The product development{{ end }}</span>
-      <span>{{ if $zh }}产品工程系统{{ else }}system for teams and agents{{ end }}</span>
+      <span>{{ if $zh }}面向 AI 应用的{{ else }}Building AI applications{{ end }}</span>
+      <span>{{ if $zh }}产品工程系统{{ else }}from intent to delivery{{ end }}</span>
     </h1>
-    <p data-linear-reveal>{{ if $zh }}把问题、实验、协作和交付放进同一个可验证的工作面。{{ else }}A product engineering system for turning ideas, experiments, and evidence into reliable software.{{ end }}</p>
+    <p data-linear-reveal>{{ if $zh }}从检索选路到消息顺序，换一个输入，看看系统在哪一步改变了结果。{{ else }}Change an input and trace the outcome through retrieval, streaming, transactions and device events.{{ end }}</p>
     <div class="linear-hero-actions" data-linear-reveal>
-      <a class="linear-hero-primary" href="{{ "projects/" | relLangURL }}">{{ if $zh }}开始构建{{ else }}Get started{{ end }} <span class="linear-icon linear-icon-arrow-up-right" aria-hidden="true"></span></a>
-      <a class="linear-hero-secondary" href="#linear-demo">{{ if $zh }}查看工作面{{ else }}Explore the system{{ end }} <span class="linear-icon linear-icon-arrow-down" aria-hidden="true"></span></a>
+      <a class="linear-hero-primary" href="#case-replays">{{ if $zh }}对照工程案例{{ else }}Compare cases{{ end }} <span class="linear-icon linear-icon-arrow-up-right" aria-hidden="true"></span></a>
+      <a class="linear-hero-secondary" href="#linear-demo">{{ if $zh }}查看演示{{ else }}View demo{{ end }} <span class="linear-icon linear-icon-arrow-down" aria-hidden="true"></span></a>
     </div>
   </div>
+  <div id="case-replays" class="case-replays">
+    {{ range $i, $item := hugo.Data.portfolio }}
+      {{ $copy := index $item $.Lang }}
+      <details name="studio-cases">
+        <summary><small>0{{ add $i 1 }}</small><strong>{{ $copy.topic }}</strong><span>{{ $copy.evidence }}</span></summary>
+        <p>{{ $copy.setup }}</p>
+        <div class="case-outcomes">
+        {{ range $j, $trace := $copy.traces }}
+          <a href="{{ "portfolio/" | relLangURL }}#{{ $item.slug }}--{{ index $item.scenes $j }}"><span>{{ $trace.label }} ↗</span><strong>{{ $trace.result }}</strong></a>
+        {{ end }}
+        </div>
+        <a class="case-source" href="{{ "portfolio/" | relLangURL }}#{{ $item.slug }}">{{ cond $zh "核对架构与源码" "Inspect architecture and source" }} · {{ substr $item.revision 0 7 }} ↗</a>
+      </details>
+    {{ end }}
+  </div>
   <div class="linear-loop-switcher" data-linear-loop-switcher aria-label="{{ if $zh }}主视觉切换{{ else }}Hero mode{{ end }}">
+    <span>{{ cond $zh "界面演示" "UI demo" }} ·</span>
     <strong data-linear-loop-label>{{ if $zh }}新建工作面{{ else }}New workspace{{ end }}</strong>
     <button type="button" data-linear-loop-next aria-label="{{ if $zh }}切换主视觉工作面{{ else }}Switch hero workspace{{ end }}">{{ if $zh }}下一项{{ else }}Next{{ end }} <span class="linear-icon linear-icon-arrow-up-right" aria-hidden="true"></span></button>
   </div>

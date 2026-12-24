@@ -372,3 +372,29 @@ body.ai-product-studio.aps-home .legacy-aps-hero { display: none !important; }
 .aps-home :is(.aps-surface-sidebar-label, .aps-activity-item p small, .aps-story-window-bar small, .aps-story-row div small, .aps-story-note > span, [data-aps-issue-id] > div > span, .aps-issue-avatar, .aps-issue-tag) { color: #a3abb7; }
 .aps-home .aps-archive-band { background: #15171c; color: #f5f5f5; }
 .aps-home .aps-archive-band .aps-button-dark { background: #30343b; color: #fff; }
+
+.linear-contract-hero .linear-hero-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+.linear-hero-actions a { min-height:44px; font-size:14px; }
+.linear-contract-hero .linear-loop-switcher { position:static; justify-content:flex-end; padding:0 20px; min-height:44px; flex-wrap:wrap; }
+.linear-contract-hero .linear-loop-switcher button { min-height:44px; }
+.linear-contract-hero .linear-stage-wrap { margin-top:6px; scroll-margin-top:88px; }
+.linear-hero-copy h1:lang(zh) { line-height:1.2; }
+.case-replays { margin:32px 38px 12px; scroll-margin-top:90px; color:#f0f2f5; border-top:1px solid #343941; }
+.case-replays details { border-bottom:1px solid #343941; }
+.case-replays summary { display:grid; grid-template-columns:auto 1fr auto auto; align-items:center; gap:16px; min-height:56px; padding-block:10px; cursor:pointer; }
+.case-replays summary::after { content:"+"; font:18px monospace; }
+.case-replays details[open] summary::after { content:"−"; }
+.case-replays summary small { font:13px monospace; color:#9badff; }
+.case-replays strong { font-size:16px; line-height:1.5; font-weight:550; }
+.case-replays span { font-size:13px; color:#bec5d0; }
+.case-replays p { color:#c8cdd4; font-size:15px; line-height:1.7; max-width:68ch; margin:4px 0 16px; }
+.case-outcomes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.case-outcomes a { display:grid; gap:6px; padding:14px; color:inherit; background:#191c21; border-radius:8px; overflow-wrap:anywhere; }
+.case-outcomes a:is(:hover,:focus-visible) { background:#282e39; }
+.case-replays .case-source { display:inline-block; color:#afc1ff; padding:14px 0; font-size:14px; }
+@media(max-width:700px){
+  .case-replays { margin-inline:20px; }
+  .case-replays summary { gap:8px; }
+  .case-outcomes { grid-template-columns:1fr; }
+  .linear-contract-hero .linear-hero-actions a { padding-inline:10px; }
+}

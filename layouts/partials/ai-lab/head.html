@@ -11,7 +11,7 @@
   <meta property="og:description" content="{{ .Description | default .Site.Params.description | plainify | htmlEscape }}">
   <meta property="og:url" content="{{ .Permalink }}">
   <title>{{ .Title }} · AI LAB / 01</title>
-  <link rel="stylesheet" href="{{ "css/ai-lab.css?v=20261106-scroll-story-1" | relURL }}">
+  <link rel="stylesheet" href="{{ "css/ai-lab.css?v=lab-compare-1" | relURL }}">
   {{- if hasSuffix .RelPermalink "/ai-lab/" -}}
     {{- with resources.Get "media/ai-lab/anthropic-home/hero-sprite.webp" }}<link rel="preload" as="image" href="{{ .RelPermalink }}" fetchpriority="high">{{ end -}}
     {{- with resources.Get "media/ai-lab/anthropic-home/tiles.webp" }}<link rel="preload" as="image" href="{{ .RelPermalink }}" fetchpriority="high">{{ end -}}

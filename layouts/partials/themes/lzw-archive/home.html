@@ -71,6 +71,9 @@
                     {{ with cond $zh $project.scenario $project.scenario_en }}<div class="card-scenario"><span class="scenario-label">{{ if $zh }}使用情景{{ else }}Use case{{ end }} ▸</span><span class="scenario-text">{{ . }}</span></div>{{ end }}
                     <div class="card-actions">
                         <a class="card-link" href="{{ .RelPermalink }}">{{ cond $zh "阅读案例" "Read case" }} <span aria-hidden="true">→</span></a>
+                        {{ with index (where hugo.Data.portfolio "slug" .File.ContentBaseName) 0 }}
+                          <a class="card-link" data-architecture href="{{ "portfolio/" | relLangURL }}#{{ .slug }}">{{ cond $zh "架构与验证" "Architecture & tests" }} →</a>
+                        {{ end }}
                         {{ range where (.Params.links | default slice) "type" "github" }}
                         <a class="card-link" href="{{ .url }}" target="_blank" rel="noopener">{{ .label }} <span aria-hidden="true">↗</span></a>
                         {{ end }}

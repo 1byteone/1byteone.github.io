@@ -1108,3 +1108,11 @@ body.ai-lab-home-page .al-ref-header[data-scrolled="true"] .al-ref-brand-compact
   .al-ref-brand-yoyo > span { clip-path: none; }
   .al-home-intro h1 { animation: none !important; }
 }
+
+.lab-compare { padding-block:20px 32px; }
+.lab-compare h2 { font:600 clamp(22px,3vw,32px)/1.4 Georgia,serif; margin:0; }
+.lab-compare p { margin:10px 0 16px; line-height:1.8; font-size:16px; max-width:68ch; }
+.lab-compare details { border-top:1px solid color-mix(in srgb,currentColor 25%,transparent); }
+.lab-compare summary { cursor:pointer; font-size:16px; line-height:1.6; padding:14px 0; }
+.lab-compare code { display:inline-block; padding:2px 6px; font-size:14px; background:color-mix(in srgb,currentColor 8%,transparent); }
+.lab-compare a { display:inline-block; padding:12px 0; color:inherit; text-decoration:underline; text-underline-offset:4px; }

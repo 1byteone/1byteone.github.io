@@ -15,9 +15,25 @@
 <main id="main-content" class="al-home-main">
   <section class="al-home-intro al-home-shell" aria-labelledby="al-home-title">
     <p class="al-home-intro-index">AI LAB <span aria-hidden="true">/</span> ENGINEERING JOURNAL <span aria-hidden="true">·</span> 01</p>
-    <h1 id="al-home-title"><strong>{{ if $zh }}让 AI 工程的每个判断，都回到证据。{{ else }}Build AI systems with evidence at every step.{{ end }}</strong><em>{{ if $zh }}从模型、数据到 Agent 工作流，用可复现的实验解释真实工程判断。{{ else }}Repeatable experiments behind real engineering decisions in models, data, and agent workflows.{{ end }}</em></h1>
+    <h1 id="al-home-title"><strong>{{ if $zh }}让 AI 工程的每个<span style="white-space:nowrap">判断，</span>都回到证据。{{ else }}Build AI systems with evidence at every step.{{ end }}</strong><em>{{ if $zh }}从模型、数据到 Agent 工作流，用可复现的实验解释真实工程判断。{{ else }}Repeatable experiments behind real engineering decisions in models, data, and agent workflows.{{ end }}</em></h1>
   </section>
 
+  <section class="al-home-shell lab-compare" aria-labelledby="lab-compare-title">
+    <h2 id="lab-compare-title">{{ cond $zh "同一个路由器，三种问法" "One router, three questions" }}</h2>
+    {{ with index (where hugo.Data.portfolio "slug" "agricultural-qa-agent") 0 }}
+      {{ $case := . }}
+      {{ $copy := index . $.Lang }}
+      <p>{{ cond $zh "展开问题，对照路由器的实际返回值。这次测试只运行了选路逻辑，未执行检索或生成。" "Expand a question to compare recorded router outputs. Retrieval and generation were disabled for this test." }}</p>
+      {{ range $i, $trace := $copy.traces }}
+        <details>
+          <summary>{{ index $trace.steps 0 }}</summary>
+          <p><code>{{ $trace.result }}</code> {{ index $trace.steps 1 }} {{ index $trace.steps 2 }}</p>
+          <a href="{{ $.RelPermalink }}portfolio/#{{ $case.slug }}--{{ index $case.scenes $i }}">{{ cond $zh "逐步核对" "Inspect trace" }} ↗</a>
+        </details>
+      {{ end }}
+      <a href="{{ $.RelPermalink }}portfolio/#service">{{ cond $zh "在本机复现四个案例" "Reproduce four cases locally" }} →</a>
+    {{ end }}
+  </section>
   {{ if and $heroSprite $tileAtlas $featured }}
   {{- $heroCells := slice 4 7 2 8 3 -}}
   <section class="al-home-sizzle-track" data-home-sizzle-track aria-label="{{ if $zh }}精选研究主视觉{{ else }}Featured research visual{{ end }}">
