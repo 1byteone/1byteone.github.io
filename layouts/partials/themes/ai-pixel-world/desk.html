@@ -11,6 +11,7 @@
     <p>{{ cond $zh "我用 Java 和 Python 构建智能体与检索系统，也在这里分享独立开发中的 AI 编程实践。" "I build agents and retrieval systems in Java and Python. Explore my open-source projects and see how I use AI to ship them." }}</p>
     <div class="pw-actions">
       <a class="pw-action" href="#lab">{{ cond $zh "打开实验室" "Open the lab" }} ↓</a>
+      <a href="#drills">{{ cond $zh "情景挑战" "Trace challenge" }} ↓</a>
       <a href="{{ $identity.github }}">GitHub ↗</a>
       <a href="mailto:{{ $identity.email }}">{{ cond $zh "邮件" "Email" }} ↗</a>
     </div>
@@ -74,6 +75,7 @@
 {{ if ne $indexed (len $docs) }}
   {{ warnf "Pixel Lab %s uses %d of %d documents in fixed examples. Refresh pixel_similarity.json to include changes." .Lang $indexed (len $docs) }}
 {{ end }}
+{{ partial "themes/ai-pixel-world/drills.html" . }}
 <section class="pw-journal">
   <div class="pw-heading">
     <h2><small>03 /</small> {{ cond $zh "工程日志" "Engineering journal" }}</h2>

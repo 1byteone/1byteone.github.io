@@ -1,0 +1,8 @@
+{{- $items := slice -}}
+{{- $labs := partialCached "agent-lab/model.html" . .Lang -}}
+{{- range hugo.Data.portfolio -}}
+  {{- $lab := index $labs.links .focus -}}
+  {{- if not $lab }}{{ errorf "Missing lab for %s" .focus }}{{ end -}}
+  {{- $items = $items | append (dict "slug" .slug "note" .focus "lab" $lab "scenes" .scenes "topic" .zh.topic "name" .zh.name "traces" .zh.traces "evidence" .zh.evidence) -}}
+{{- end -}}
+{{- return $items -}}

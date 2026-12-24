@@ -1,5 +1,6 @@
 "use client"
 
+import type { CaseRecord } from "@/lib/catalog"
 import { useEffect, useState, useRef, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { DEFAULT_THEME_NAME, THEMES, type ThemeDef } from "@/components/theme-picker"
@@ -108,7 +109,15 @@ const agnesRouteClient = createAgnesRouteClient({
   retry: { maxAttempts: 1 },
 })
 
-export default function BootTerminal() {
+export default function BootTerminal({ records = [] }: { records?: CaseRecord[] }) {
+  const [selection, setSelection] = useState<[number, number] | null>(null)
+  const record = selection && records[selection[0]]
+  const scene = selection?.[1] ?? 0
+  const panel = useRef<HTMLElement>(null)
+  const showingCase = !!record
+  useEffect(() => {
+    if (showingCase) panel.current?.focus()
+  }, [showingCase])
   const router = useRouter()
   const [bootDone, setBootDone] = useState(false)
   const [bootLines, setBootLines] = useState(0)
@@ -265,6 +274,15 @@ export default function BootTerminal() {
       window.location.assign("/" + cmd + "/")
       return
     }
+    setSelection(null)
+    if (records.length && /^cases(?: |$)/.test(cmd)) {
+      const args = cmd.match(/^cases(?: (\d+)(?: (\d+))?)?$/)
+      const project = Number(args?.[1] ?? 1) - 1
+      const scenario = Number(args?.[2] ?? 1) - 1
+      if (args && records[project]?.traces[scenario]) setSelection([project, scenario])
+      else setOutput(prev => [...prev, { text: "用法 /cases 项目序号 情景序号，例如 /cases 2 1", color: "amber" }])
+      return
+    }
     if (cmd === "neofetch") {
       const info = `Termfolio · ${navigator.language} · ${window.innerWidth}×${window.innerHeight} · ${location.hostname}`
       setOutput(prev => [...prev, { text: info, color: "cyan" }])
@@ -337,7 +355,7 @@ export default function BootTerminal() {
       ...prev,
       { text: `找不到命令：${cmd}。输入 /help 查看可用命令。`, color: "amber" },
     ])
-  }, [router])
+  }, [router, records])
 
   const submitInput = useCallback(() => {
     const raw = input.trim()
@@ -347,6 +365,7 @@ export default function BootTerminal() {
       if (command) execCommand(command)
       return
     }
+    setSelection(null)
     void askAgnes(raw)
   }, [askAgnes, execCommand, input])
 
@@ -526,7 +545,7 @@ export default function BootTerminal() {
   return (
     <div
       className="terminal-english cli-panel border border-term-line bg-term-darker overflow-hidden flex flex-col h-full cursor-text relative rounded-lg"
-      onClick={focusInput}
+      onClick={event => { if (!(event.target as HTMLElement).closest("button,a")) focusInput() }}
       onKeyDown={handleGlobalKey}
       tabIndex={-1}
       dir="ltr"
@@ -568,6 +587,7 @@ export default function BootTerminal() {
             </div>
             <div className="text-term-gray text-xs mb-1">
               输入{" "}
+              {records.length > 0 && <button onClick={() => execCommand("cases")} className="text-term-cyan font-bold hover:underline min-h-8">/cases 工程回放</button>}{" "}
               <button onClick={() => execCommand("tui")} className="text-term-cyan font-bold hover:underline cursor-pointer min-h-6">/tui</button>
               <button onClick={() => execCommand("help")} className="text-term-cyan font-bold hover:underline cursor-pointer min-h-6">/help</button>
               {" "}查看命令 ·{" "}
@@ -647,6 +667,7 @@ export default function BootTerminal() {
           <div className="my-2 border border-term-line bg-term-black rounded-lg p-4">
             <div className="text-term-white text-xs uppercase tracking-[0.14em] mb-3">可用命令</div>
             <div className="grid gap-0.5">
+              {records.length > 0 && <button className="min-h-11 text-left text-term-cyan" onClick={() => execCommand("cases")}>/cases 2 1 · 按项目和情景序号回放</button>}
               {COMMANDS.map((c) => (
                 <button
                   key={c.cmd}
@@ -660,6 +681,34 @@ export default function BootTerminal() {
               ))}
             </div>
           </div>
+        )}
+
+        {record && selection && (
+          <section ref={panel} tabIndex={-1} className="my-3 border border-term-line p-3 text-sm leading-6 break-words" aria-label="工程回放">
+            <div className="flex flex-wrap gap-1">
+              {records.map((item, i) => (
+                <button key={item.slug} aria-pressed={selection[0] === i} onClick={() => setSelection([i, 0])}
+                  className="px-2 min-h-11 aria-pressed:bg-term-line aria-pressed:text-term-cyan">{i + 1} {item.name}</button>
+              ))}
+            </div>
+            <div className="my-2 text-term-gray">{record.topic} · {record.evidence}</div>
+            <div className="flex flex-wrap gap-1">
+              {record.traces.map((item, i) => (
+                <button key={item.label} aria-pressed={scene === i} onClick={() => setSelection([selection[0], i])}
+                  className="px-2 min-h-11 border border-term-line aria-pressed:text-term-cyan">{item.label}</button>
+              ))}
+            </div>
+            <div aria-live="polite" className="my-3">
+              {record.traces[scene].steps.map((step, i) => <p key={i}>{i + 1}. {step}</p>)}
+              <strong className="text-term-cyan">→ {record.traces[scene].result}</strong>
+            </div>
+            <div className="flex flex-wrap gap-3 underline">
+              <a href={`/portfolio/#${record.slug}--${record.scenes[scene]}`}>架构与源码</a>
+              <a href={`/agent-lab/#${record.lab}`}>关联实验</a>
+              <a href={`/blog/${record.note}/`}>复盘笔记</a>
+              <button onClick={() => { setSelection(null); focusInput() }}>收起</button>
+            </div>
+          </section>
         )}
 
         {/* Interactive Prompt */}
@@ -678,7 +727,7 @@ export default function BootTerminal() {
                 }
               }}
               placeholder="输入问题与 Agnes 对话，或使用 /help 查看命令"
-              className="flex-1 bg-transparent text-term-white outline-none caret-term-white text-sm"
+              className="min-w-0 flex-1 bg-transparent text-term-white outline-none caret-term-white text-sm"
               autoFocus
               spellCheck={false}
               autoComplete="off"

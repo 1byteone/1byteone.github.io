@@ -1,0 +1,35 @@
+{{ $zh := eq .Lang "zh" }}
+{{ $origin := cond $zh . (index .Translations 0) }}
+{{ $items := partial "portfolio/drills.html" $origin }}
+<section id="drills" class="pw-drills">
+  <h2>{{ cond $zh "先猜结果，再看执行记录" "Predict the outcome, then inspect the trace" }}</h2>
+  <p>{{ cond $zh "按记录中的输入和顺序推演。答案来自固定版本测试、模型推演或合成数据回放。" "Follow the recorded inputs in order. Answers come from versioned tests, models or synthetic replays." }}</p>
+  {{ range $i, $case := hugo.Data.portfolio }}
+    {{ $copy := index $case $.Lang }}
+    {{ $item := index $items $i }}
+    <details class="pw-drill">
+      <summary>{{ $copy.name }} · {{ $copy.topic }}</summary>
+      <p>{{ $copy.setup }}</p>
+      {{ range $j, $trace := $copy.traces }}
+        <details class="pw-trial">
+          <summary>{{ add $j 1 }} · {{ $trace.input | default (index $trace.steps 0) }}</summary>
+          <p>{{ cond $zh "根据以上条件，记录里的结果是什么？" "Which outcome was recorded under these conditions?" }}</p>
+          <div hidden data-choices>
+            {{ $results := slice }}
+            {{ range $copy.traces }}{{ $results = $results | append .result }}{{ end }}
+            {{ range sort (uniq $results) }}<button type="button" aria-pressed="false">{{ . }}</button>{{ end }}
+          </div>
+          <p role="status"></p>
+          <details class="pw-answer">
+            <summary>{{ cond $zh "查看推演" "Show reasoning" }}</summary>
+            <ol>{{ range $trace.steps }}<li>{{ . }}</li>{{ end }}</ol>
+            <strong>{{ $trace.result }}</strong> · {{ $copy.evidence }}
+          </details>
+          <a href="{{ "portfolio/" | relLangURL }}#{{ $case.slug }}--{{ index $case.scenes $j }}">{{ cond $zh "核对架构与源码" "Architecture & source" }} ↗</a>
+        </details>
+      {{ end }}
+      <a href="{{ $origin.Site.Home.RelPermalink }}agent-lab/#{{ $item.lab }}">{{ cond $zh "关联实验" "Related lab (中文)" }} ↗</a>
+      <a href="{{ $origin.Site.Home.RelPermalink }}blog/{{ $item.note }}/">{{ cond $zh "项目复盘" "Field notes (中文)" }} ↗</a>
+    </details>
+  {{ end }}
+</section>

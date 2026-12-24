@@ -13,6 +13,9 @@
   {{- end -}}
 {{- end -}}
 {{- if and (not .Site.Params.theme_preview) (not hugo.IsServer) -}}
+  {{- $drills := partial "portfolio/drills.html" . -}}
+  {{- $cases := resources.FromString "catalog/cases.json" ($drills | jsonify) -}}
+  {{- $publishedCases := $cases.RelPermalink -}}
   {{- $links := resources.FromString "catalog/agent-lab.json" ($model.links | jsonify) -}}
   {{- $publish := $links.RelPermalink -}}
   {{- range hugo.Data.theme_registry.themes -}}

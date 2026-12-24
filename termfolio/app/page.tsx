@@ -6,6 +6,7 @@ import TerminalFooter from "@/components/terminal-footer"
 import LiveClock from "@/components/live-clock"
 import { formatPostDate } from "@/lib/format-post-date"
 import { getAllPosts } from "@/lib/posts"
+import { caseRecords } from "@/lib/catalog"
 import BootTerminal from "@/components/boot-terminal"
 import HalftoneImage from "@/components/halftone-image"
 import ApodWidget from "@/components/apod-widget"
@@ -70,7 +71,7 @@ export default async function Home() {
               <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr] xl:items-stretch">
                 {/* Left: Interactive Boot Terminal */}
                 <div className="min-h-[320px] md:min-h-[420px]">
-                  <BootTerminal />
+                  <BootTerminal records={caseRecords()} />
                 </div>
 
                 {/* Right: Portrait + Spotify */}

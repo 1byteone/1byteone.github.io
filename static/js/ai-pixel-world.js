@@ -256,3 +256,23 @@
     if (event.persisted) search();
   });
 })();
+
+;(() => {
+  const zh = document.documentElement.lang.startsWith("zh");
+  for (const group of document.querySelectorAll("#drills [data-choices]")) {
+    const trial = group.closest(".pw-trial");
+    const answer = trial.querySelector(".pw-answer");
+    const expected = answer.querySelector("strong").textContent;
+    group.hidden = false;
+    group.addEventListener("click", event => {
+      const selected = event.target.closest("button");
+      if (!selected) return;
+      for (const button of group.children) button.setAttribute("aria-pressed", String(button === selected));
+      const hit = selected.textContent === expected;
+      trial.querySelector('[role="status"]').textContent = hit
+        ? (zh ? "与记录一致。" : "Matches the trace.")
+        : (zh ? "与记录不同，看看哪一步改变了结果。" : "Different outcome. Inspect the steps below.");
+      answer.open = true;
+    });
+  }
+})();
