@@ -2,12 +2,14 @@
 <article class="ed-article">
   <header>
     {{ with .Parent }}<a href="{{ .RelPermalink }}">← {{ .Title }}</a>{{ end }}
+    {{ if eq .Section "blog" }}<div class="ed-issue-date">BYTE REVIEW　/　{{ .Date.Format "2006 · 01" }}</div>{{ end }}
     <h1>{{ .Title }}</h1>
     <div class="ed-byline">
       {{ if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>{{ end }}
       <span>{{ .ReadingTime }} {{ if $zh }}分钟阅读{{ else }}min read{{ end }}</span>
       {{ range .GetTerms "tags" }}<a href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>{{ end }}
     </div>
+    {{ if eq .Section "blog" }}{{ with or .Description .Params.summary }}<p class="ed-standfirst">{{ . | plainify }}</p>{{ end }}{{ end }}
     {{ if eq .Section "projects" }}
       {{ with .Params.tech_stack }}<p>{{ delimit . " · " }}</p>{{ end }}
       {{ range .Params.links }}<a href="{{ .url }}">{{ .label | default .type }} ↗</a> {{ end }}

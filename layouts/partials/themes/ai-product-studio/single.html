@@ -28,6 +28,9 @@
           </section>
           <p class="aps-proof-note">{{ if $zh }}本案例只复述来源档案中已有的信息。未记录的评测数据、用户规模和线上状态保持未声明。{{ else }}This case study uses information present in its source record. Unreported evaluation data, user counts, and deployment status remain unstated.{{ end }}</p>
         {{ end }}
+        {{ if strings.Contains .TableOfContents "<a " }}
+          <details class="aps-mobile-outline"><summary>{{ cond $zh "跳转到章节" "Jump to section" }}</summary>{{ replace .TableOfContents "TableOfContents" "MobileOutline" | safeHTML }}</details>
+        {{ end }}
         <div class="aps-prose">{{ .Content }}</div>
         <nav class="aps-article-pagination" aria-label="{{ if $zh }}相邻记录{{ else }}Adjacent records{{ end }}">
           {{ with .PrevInSection }}<a href="{{ .RelPermalink }}"><span>{{ if $zh }}上一篇{{ else }}PREVIOUS{{ end }}</span><strong>{{ .Title }}</strong></a>{{ end }}

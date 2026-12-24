@@ -222,3 +222,10 @@
   .ed .theme-manager.is-leaving .theme-manager-panel { animation: ed-enter .11s ease-in reverse forwards; }
   @keyframes ed-enter { from { opacity: 0; transform: translateY(-4px); } }
 }
+
+.ed-issue-date { margin-top: 1.8rem; color: var(--accent); font: 600 13px/1.6 ui-monospace,monospace; }
+.ed-article .ed-standfirst { max-width: 58ch; font-size: clamp(17px,1.5vw,21px); line-height: 1.8; margin-block: 1.2em; }
+.ed-issues > li:first-child { border-block: 3px double currentColor; padding-block: 1.8rem; }
+.ed-issues > li:first-child a { font-size: clamp(24px,3vw,38px); line-height: 1.35; text-wrap: balance; }
+.ed-issues > li:first-child p { font-size: 16px; line-height: 1.8; }
+.ed-article .ed-prose h2 { text-wrap: balance; line-height: 1.45; }

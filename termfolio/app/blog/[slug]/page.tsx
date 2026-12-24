@@ -157,6 +157,19 @@ export default async function BlogPostPage({
                     {post.title}
                   </h1>
 
+                  {post.headings.length > 0 && (
+                    <details className="lg:hidden border-y border-[var(--term-line)]">
+                      <summary className="cursor-pointer py-3 text-sm text-[var(--term-cyan)]">~/ 文章目录 · {post.headings.length}</summary>
+                      <nav aria-label="文章目录">
+                        {post.headings.map(heading => (
+                          <a key={heading.id} href={`#${heading.id}`} className="block py-3 text-sm break-words">
+                            {heading.level > 2 ? "└ " : ""}{heading.text}
+                          </a>
+                        ))}
+                      </nav>
+                    </details>
+                  )}
+
                   {/* Meta info */}
                   <div className="flex flex-wrap gap-4 text-xs text-[var(--term-gray)]">
                     <span>📅 {formatPostDate(post.date, "en")}</span>

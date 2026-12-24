@@ -6,6 +6,7 @@
 <article class="jr-article">
   <header class="jr-article-head">
     <div class="jr-meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time> / {{ .ReadingTime }} {{ cond $zh "分钟阅读" "min read" }}</div>
+    {{ if not $case }}<span class="jr-reference-head">{{ partial "journal/reference.html" . }}</span>{{ end }}
     <h1>{{ .Title }}</h1>
     {{ with or .Description .Params.summary }}<p>{{ . | plainify }}</p>{{ end }}
     {{ if $case }}

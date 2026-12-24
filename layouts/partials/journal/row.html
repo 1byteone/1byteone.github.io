@@ -1,6 +1,7 @@
 {{- $zh := hasPrefix .Lang "zh" -}}
 <article class="jr-row" data-tags="{{ .Params.tags | jsonify }}">
   <div class="jr-meta">
+    {{ partial "journal/reference.html" . }}
     <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
     {{ if .Params.picked }}<strong>{{ cond $zh "精选" "Picked" }}</strong>{{ end }}
   </div>
@@ -10,5 +11,11 @@
     {{ with .Params.tags }}<div class="jr-tags">
       {{ range first 3 . }}<a href="{{ $.CurrentSection.RelPermalink }}?tag={{ . }}">#{{ . }}</a>{{ end }}
     </div>{{ end }}
+    {{ if and $zh (eq .Site.Params.site_theme "lzw-archive") }}
+      {{ $labs := partialCached "agent-lab/model.html" . .Lang }}
+      {{ with index $labs.links .File.ContentBaseName }}
+        <a class="jr-run" href="{{ "agent-lab/" | relLangURL }}#{{ . }}">复现实验 ↗</a>
+      {{ end }}
+    {{ end }}
   </div>
 </article>

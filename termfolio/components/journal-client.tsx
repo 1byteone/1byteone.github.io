@@ -80,6 +80,11 @@ export default function JournalClient({ posts, locale = "en", shared = false }: 
       {/* ── Main Content ────────────────────────────── */}
       <div className="space-y-6 min-w-0">
         {shared && <noscript><a className="underline" href={`${process.env.TERMFOLIO_BASE_PATH}/library/#articles`}>浏览全部文章</a></noscript>}
+        {shared && <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-mono text-[var(--term-cyan)]">
+          <span>~/notes $ ls</span>
+          <span aria-live="polite">{matches.length} 篇 · 第 {current} / {Math.max(1, count)} 页</span>
+          {(query || activeTag) && <button type="button" className="min-h-11 underline" onClick={() => change(null, "")}>清除筛选</button>}
+        </div>}
         {shared && <input type="search" id="search-posts" aria-label="搜索文章" placeholder="搜索标题或标签" value={query}
           onChange={e => change(activeTag, e.target.value, 1, true)}
           className="w-full border border-term-line bg-term-darker p-3 text-sm" />}

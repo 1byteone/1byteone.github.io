@@ -250,3 +250,42 @@ body.jr-termfolio {
 .jr-termfolio :is(.jr-mast,h1,h2) { font-family: var(--jr-mono); }
 body:is(.jr-ai-lab,.jr-matthewtrent,.jr-termfolio) { color: var(--ink); background: var(--paper); }
 .journal .jr-mast a:is(:hover,[aria-current]) { color: var(--accent); }
+
+/* Only the archive exposes searchable accession numbers. */
+.jr-reference, .jr-duration, .jr-run, .jr-reference-head { display: none; }
+.jr-archive :is(.jr-reference-head,.jr-reference) { display: inline-block; }
+.jr-archive .jr-reference {
+  font: 600 12px/1.7 ui-monospace, monospace; letter-spacing: .05em;
+  border: 1px solid; padding: 1px 7px; color: var(--jr-focus);
+}
+.jr-archive .jr-row { border-bottom-style: dashed; }
+.jr-archive .jr-row .jr-meta { flex-wrap: wrap; }
+.jr-archive .jr-reference-head { margin-top: 12px; }
+.jr-archive .jr-prose h2 { padding-top: .65em; border-top: 1px solid var(--jr-rule); }
+.jr-ai-lab .jr-rows { display: grid; gap: 16px; margin-block: 18px; }
+.jr-ai-lab .jr-row {
+  display: block; padding: clamp(16px, 2vw, 26px);
+  background: color-mix(in srgb, currentColor 3%, transparent);
+  border: 1px solid var(--jr-rule); border-top: 3px solid var(--jr-focus);
+}
+.jr-ai-lab .jr-row .jr-meta, .jr-termfolio .jr-row .jr-meta {
+  flex-flow: row wrap; justify-content: space-between; margin-bottom: 10px;
+}
+:is(.jr-ai-lab,.jr-termfolio,.aps-archive-page) .jr-row .jr-duration { display: inline; }
+.jr-ai-lab .jr-run { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--jr-focus); }
+.jr-ai-lab .jr-prose blockquote { border-inline-start: 3px solid var(--jr-focus); padding-inline: 1em; }
+.jr-ai-lab .jr-prose h2 { border-bottom: 1px solid var(--jr-rule); padding-bottom: .4em; }
+@media (min-width: 820px) {
+  .jr-ai-lab .jr-rows { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .jr-ai-lab .jr-row:first-child { grid-column: 1/-1; }
+}
+.aps-archive-page .jr-rows { border-inline-start: 1px solid var(--jr-rule); padding-inline-start: 18px; }
+.aps-archive-page .jr-row { position: relative; }
+.aps-archive-page .jr-row::before {
+  content: ""; position: absolute; top: 32px; left: -23px;
+  width: 9px; height: 9px; border-radius: 50%; background: var(--aps-blue);
+}
+.aps-archive-page .jr-meta { flex-wrap: wrap; }
+.aps-archive-page .jr-entry p { font-size: 15px; }
+.jr-termfolio .jr-row { display: block; border-bottom-style: dashed; }
+.jr-termfolio .jr-entry h2::before, .jr-termfolio .jr-article-head h1::before { content: "> "; color: var(--jr-focus); }

@@ -1,4 +1,4 @@
-<ul class="ed-rows">
+<ul class="ed-rows{{ if and (len .) (eq (index . 0).Section "blog") }} ed-issues{{ end }}">
   {{ range . }}
     <li data-reader-row data-reader-tags="{{ .Params.tags | jsonify }}" data-tags="{{ delimit (.Params.tags | default (slice)) " " }}">
       {{ if eq .Kind "term" }}

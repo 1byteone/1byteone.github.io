@@ -1098,3 +1098,12 @@ html[data-aps-mode="dark"] body.ai-product-studio:not(.aps-home) .aps-brand-mark
   .aps-catalog .aps-entry { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; }
   .aps-entry time { grid-column: 1 / -1; }
 }
+
+.aps-mobile-outline { display:none; }
+@media (max-width:920px) {
+  .aps-article-page .aps-article-aside { display:none; }
+  .aps-mobile-outline { display:block; border-block:1px solid var(--aps-line); margin-top:22px; font-size:15px; }
+  .aps-mobile-outline summary { padding:14px 0; cursor:pointer; }
+  .aps-mobile-outline a { display:block; padding:10px 0; line-height:1.6; overflow-wrap:anywhere; }
+  .aps-mobile-outline ul { padding-inline-start:1em; }
+}
