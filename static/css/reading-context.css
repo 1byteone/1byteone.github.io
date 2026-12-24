@@ -22,3 +22,32 @@ body a[data-continue-reading][hidden], [data-reader-row][hidden] { display: none
 .translation-note { display: block; margin-block: 1rem; padding: .6em 1em; border-inline-start: 2px solid currentColor; font: 400 .94rem/1.6 system-ui, sans-serif; }
 .translation-note a { color: inherit; text-decoration: underline; }
 @media print { body a[data-continue-reading] { display: none; } }
+
+/* Keep the two study routes aligned when the row wraps. */
+@media (max-width: 680px) {
+  body a.agent-route-link { display: block; width: fit-content; max-width: 100%; min-height: 44px; box-sizing: border-box; }
+  body a.agent-route-link + a.agent-route-link { margin-inline-start: 0; }
+}
+body :is(.minimal-core-body, .astro-article-body, .erudite-article-body, .pudding-article-body,
+          .mini-article-body, .at-prose, .ep-prose, .aps-prose, .post-body) {
+  font-size: max(16px, 1rem);
+}
+body .aps-prose pre { font-size: 13px; }
+body .aps-prose table { font-size: 14px; }
+body .aps-article-aside > span { font-size: 12px; }
+@media (max-width: 920px) {
+  body .aps-article-aside { grid-row: auto; }
+}
+@media (max-width: 768px) {
+  html:lang(zh) body :is(.minimal-core-heading, .astro-article-heading, .paper-article-heading,
+    .erudite-article-heading, .pudding-article-heading, .mini-article-heading, .cp77-article-heading,
+    .aps-article-heading, .post-head, .alxian-single-heading, .bloggpt-article-heading, .ep-page-heading) h1 {
+    font-size: clamp(26px, var(--article-scale, 8vw), 38px);
+    line-height: 1.3;
+    letter-spacing: -.01em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  .variant-miniblog, .aps-article-page { --article-scale: 7.4vw; }
+  .variant-pudding, .alxian-page { --article-scale: 8.5vw; }
+}

@@ -130,3 +130,15 @@
 @media (max-width: 760px) {
   :is(.astro-header, .paper-header, .erudite-header, .pudding-header, .mini-header, .minimal-header) { top: 0; }
 }
+
+/* Chinese hero lines need room for full-height glyphs. */
+@media (max-width: 768px) {
+  html:lang(zh) body :is(.minimal-hero, .astro-hero, .paper-hero-copy, .erudite-masthead, .pudding-hero, .mini-intro) h1 {
+    font-size: clamp(32px, 9vw, 48px);
+    line-height: 1.24;
+    letter-spacing: -.015em;
+    text-wrap: balance;
+  }
+  html:lang(zh) body.archive-mode h1 { line-height: 1.18; }
+  html:lang(zh) body.cp77-index h1 { line-height: 1.1; }
+}

@@ -84,7 +84,7 @@ export default function JournalClient({ posts, locale = "en", shared = false }: 
           onChange={e => change(activeTag, e.target.value, 1, true)}
           className="w-full border border-term-line bg-term-darker p-3 text-sm" />}
         {/* ── Tag Filter Chips ──────────────────────── */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex max-h-32 flex-wrap items-center gap-2 overflow-y-auto p-1 lg:max-h-none lg:overflow-visible">
           <button
             onClick={() => setActiveTag(null)}
             className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 ${

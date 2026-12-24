@@ -37,6 +37,7 @@ export default function ReadingControls({ headings, wordCount, locale = "en" }: 
   const [readingMode, setReadingMode] = useState(false)
   const [readingTheme, setReadingTheme] = useState<ReadingTheme>("terminal")
   const [lineSpacing, setLineSpacing] = useState<LineSpacing>("comfortable")
+  const [expanded, setExpanded] = useState(false)
   const [progress, setProgress] = useState(0)
 
   // Load preferences
@@ -112,115 +113,127 @@ export default function ReadingControls({ headings, wordCount, locale = "en" }: 
   const copy = localeCopy[locale].reading
 
   return (
-    <div className="space-y-4">
-      {/* Progress */}
-      <div className="space-y-1.5">
-        <div className="flex justify-between text-[10px] uppercase tracking-widest text-[var(--term-gray)]">
-          <span>{copy.progress}</span>
-          <span>{progress}%</span>
-        </div>
-        <div className="h-1 rounded-full bg-[var(--term-line)] overflow-hidden">
-          <div
-            className="h-full rounded-full bg-[var(--term-cyan)] transition-all duration-300"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-      </div>
-
-      {/* Reading Time */}
-      <div className="rounded-lg border border-[var(--term-line)] bg-[var(--term-darker)] p-3 text-center">
-        <div className="text-lg font-bold text-[var(--term-cyan)]">约 {readingTime} 分钟</div>
-        <div className="text-[10px] uppercase tracking-widest text-[var(--term-gray)] mt-0.5">{copy.readingTime}</div>
-      </div>
-
-      {/* Font Size */}
-      <div className="rounded-lg border border-[var(--term-line)] bg-[var(--term-darker)] p-3 space-y-2">
-        <div className="text-[10px] uppercase tracking-widest text-[var(--term-gray)]">{copy.fontSize}</div>
-        <div className="flex gap-1">
-          {(["sm", "md", "lg"] as const).map((size) => (
-            <button
-              key={size}
-              onClick={() => setFontSize(size)}
-              className={`flex-1 py-1.5 rounded text-xs font-bold transition-all ${
-                fontSize === size
-                  ? "bg-[var(--term-cyan)] text-[var(--term-black)]"
-                  : "bg-[var(--term-line)] text-[var(--term-gray)] hover:text-[var(--term-white)]"
-              }`}
-            >
-              {FONT_SIZES[size].label}
-            </button>
-          ))}
-        </div>
-        <div className="text-[10px] text-center text-[var(--term-gray)]">{FONT_SIZES[fontSize].px}</div>
-      </div>
-
-      {/* Reading Theme */}
-      <div className="rounded-lg border border-[var(--term-line)] bg-[var(--term-darker)] p-3 space-y-2">
-        <div className="text-[10px] uppercase tracking-widest text-[var(--term-gray)]">{copy.readingTheme}</div>
-        <div className="flex gap-1">
-          {READING_THEMES.map((theme) => (
-            <button
-              key={theme.key}
-              onClick={() => setReadingTheme(theme.key)}
-              className={`flex-1 py-1.5 rounded text-xs font-bold transition-all ${
-                readingTheme === theme.key
-                  ? "bg-[var(--term-cyan)] text-[var(--term-black)]"
-                  : "bg-[var(--term-line)] text-[var(--term-gray)] hover:text-[var(--term-white)]"
-              }`}
-            >
-              {copy.themes[theme.key]}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Line Spacing */}
-      <div className="rounded-lg border border-[var(--term-line)] bg-[var(--term-darker)] p-3 space-y-2">
-        <div className="text-[10px] uppercase tracking-widest text-[var(--term-gray)]">{copy.spacing}</div>
-        <div className="flex gap-1">
-          {LINE_SPACINGS.map((spacing) => (
-            <button
-              key={spacing.key}
-              onClick={() => setLineSpacing(spacing.key)}
-              className={`flex-1 py-1.5 rounded text-xs font-bold transition-all ${
-                lineSpacing === spacing.key
-                  ? "bg-[var(--term-cyan)] text-[var(--term-black)]"
-                  : "bg-[var(--term-line)] text-[var(--term-gray)] hover:text-[var(--term-white)]"
-              }`}
-            >
-              {copy.spacings[spacing.key]}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Reading Mode */}
+    <>
       <button
-        onClick={() => setReadingMode(!readingMode)}
-        className={`w-full rounded-lg border p-3 text-left transition-all ${
-          readingMode
-            ? "border-[var(--term-cyan)] bg-[var(--term-cyan)]/10"
-            : "border-[var(--term-line)] bg-[var(--term-darker)] hover:border-[var(--term-gray)]"
-        }`}
+        type="button"
+        className="flex min-h-11 w-full items-center justify-between rounded-lg border border-[var(--term-line)] px-3 text-sm text-[var(--term-cyan)] lg:hidden"
+        aria-expanded={expanded}
+        aria-controls="term-reading-options"
+        onClick={() => setExpanded(value => !value)}
       >
-        <div className="text-[10px] uppercase tracking-widest text-[var(--term-gray)] mb-1">
-          {readingMode ? copy.focusOn : copy.focus}
-        </div>
-        <div className="text-xs text-[var(--term-gray)]">
-          {readingMode ? copy.focusOnCopy : copy.focusCopy}
-        </div>
+        {locale === "ar" ? "إعدادات القراءة" : "阅读设置"}
+        <span aria-hidden="true">{expanded ? "−" : "+"}</span>
       </button>
+      <div id="term-reading-options" className={expanded ? "mt-4 space-y-4 lg:mt-0" : "hidden space-y-4 lg:block"}>
+        {/* Progress */}
+        <div className="space-y-1.5">
+          <div className="flex justify-between text-[10px] uppercase tracking-widest text-[var(--term-gray)]">
+            <span>{copy.progress}</span>
+            <span>{progress}%</span>
+          </div>
+          <div className="h-1 rounded-full bg-[var(--term-line)] overflow-hidden">
+            <div
+              className="h-full rounded-full bg-[var(--term-cyan)] transition-all duration-300"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
 
-      {/* Stats */}
-      <div className="rounded-lg border border-[var(--term-line)] bg-[var(--term-darker)] p-3 space-y-1.5">
-        <div className="text-[10px] uppercase tracking-widest text-[var(--term-gray)]">{copy.info}</div>
-        <div className="grid grid-cols-2 gap-1 text-xs">
-          <span className="text-[var(--term-gray)]">{copy.sections}</span>
-          <span className="text-[var(--term-white)] text-right">{headingCount}</span>
-          <span className="text-[var(--term-gray)]">{copy.words}</span>
-          <span className="text-[var(--term-white)] text-right">{wordCount.toLocaleString()}</span>
+        {/* Reading Time */}
+        <div className="rounded-lg border border-[var(--term-line)] bg-[var(--term-darker)] p-3 text-center">
+          <div className="text-lg font-bold text-[var(--term-cyan)]">约 {readingTime} 分钟</div>
+          <div className="text-[10px] uppercase tracking-widest text-[var(--term-gray)] mt-0.5">{copy.readingTime}</div>
+        </div>
+
+        {/* Font Size */}
+        <div className="rounded-lg border border-[var(--term-line)] bg-[var(--term-darker)] p-3 space-y-2">
+          <div className="text-[10px] uppercase tracking-widest text-[var(--term-gray)]">{copy.fontSize}</div>
+          <div className="flex gap-1">
+            {(["sm", "md", "lg"] as const).map((size) => (
+              <button
+                key={size}
+                onClick={() => setFontSize(size)}
+                className={`flex-1 py-1.5 rounded text-xs font-bold transition-all ${
+                  fontSize === size
+                    ? "bg-[var(--term-cyan)] text-[var(--term-black)]"
+                    : "bg-[var(--term-line)] text-[var(--term-gray)] hover:text-[var(--term-white)]"
+                }`}
+              >
+                {FONT_SIZES[size].label}
+              </button>
+            ))}
+          </div>
+          <div className="text-[10px] text-center text-[var(--term-gray)]">{FONT_SIZES[fontSize].px}</div>
+        </div>
+
+        {/* Reading Theme */}
+        <div className="rounded-lg border border-[var(--term-line)] bg-[var(--term-darker)] p-3 space-y-2">
+          <div className="text-[10px] uppercase tracking-widest text-[var(--term-gray)]">{copy.readingTheme}</div>
+          <div className="flex gap-1">
+            {READING_THEMES.map((theme) => (
+              <button
+                key={theme.key}
+                onClick={() => setReadingTheme(theme.key)}
+                className={`flex-1 py-1.5 rounded text-xs font-bold transition-all ${
+                  readingTheme === theme.key
+                    ? "bg-[var(--term-cyan)] text-[var(--term-black)]"
+                    : "bg-[var(--term-line)] text-[var(--term-gray)] hover:text-[var(--term-white)]"
+                }`}
+              >
+                {copy.themes[theme.key]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Line Spacing */}
+        <div className="rounded-lg border border-[var(--term-line)] bg-[var(--term-darker)] p-3 space-y-2">
+          <div className="text-[10px] uppercase tracking-widest text-[var(--term-gray)]">{copy.spacing}</div>
+          <div className="flex gap-1">
+            {LINE_SPACINGS.map((spacing) => (
+              <button
+                key={spacing.key}
+                onClick={() => setLineSpacing(spacing.key)}
+                className={`flex-1 py-1.5 rounded text-xs font-bold transition-all ${
+                  lineSpacing === spacing.key
+                    ? "bg-[var(--term-cyan)] text-[var(--term-black)]"
+                    : "bg-[var(--term-line)] text-[var(--term-gray)] hover:text-[var(--term-white)]"
+                }`}
+              >
+                {copy.spacings[spacing.key]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Reading Mode */}
+        <button
+          onClick={() => setReadingMode(!readingMode)}
+          className={`w-full rounded-lg border p-3 text-left transition-all ${
+            readingMode
+              ? "border-[var(--term-cyan)] bg-[var(--term-cyan)]/10"
+              : "border-[var(--term-line)] bg-[var(--term-darker)] hover:border-[var(--term-gray)]"
+          }`}
+        >
+          <div className="text-[10px] uppercase tracking-widest text-[var(--term-gray)] mb-1">
+            {readingMode ? copy.focusOn : copy.focus}
+          </div>
+          <div className="text-xs text-[var(--term-gray)]">
+            {readingMode ? copy.focusOnCopy : copy.focusCopy}
+          </div>
+        </button>
+
+        {/* Stats */}
+        <div className="rounded-lg border border-[var(--term-line)] bg-[var(--term-darker)] p-3 space-y-1.5">
+          <div className="text-[10px] uppercase tracking-widest text-[var(--term-gray)]">{copy.info}</div>
+          <div className="grid grid-cols-2 gap-1 text-xs">
+            <span className="text-[var(--term-gray)]">{copy.sections}</span>
+            <span className="text-[var(--term-white)] text-right">{headingCount}</span>
+            <span className="text-[var(--term-gray)]">{copy.words}</span>
+            <span className="text-[var(--term-white)] text-right">{wordCount.toLocaleString()}</span>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   )
 }
