@@ -303,6 +303,9 @@ jobs:
       - name: Build search index
         run: npm run pagefind
 
+      - name: Verify bilingual Pagefind results from the profile homepage
+        run: '"$RUNNER_TEMP/portfolio-checks/bin/python" scripts/validation/check-home-search.py'
+
       - name: Check final artifact size
         id: size
         run: |
